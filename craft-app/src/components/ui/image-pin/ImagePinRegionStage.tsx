@@ -35,15 +35,13 @@ import {
   REGION_DASH,
   REGION_FILL_SELECTED,
   REGION_LABEL_COLOR,
-  REGION_LABEL_HALO,
+  REGION_LABEL_FONT_SIZE,
   REGION_STROKE_SELECTED,
   REGION_STROKE_WIDTH_ACTIVE,
   regionFillFor,
-  regionLabelFontSize,
   regionStrokeFor,
   regionStrokeWidthFor,
   resolveRegionVisualState,
-  scenePixels,
   styleImagePinAnchor,
 } from "./image-pin.region-style";
 import {
@@ -320,15 +318,6 @@ export function ImagePinRegionStage({
     >
       {(fitted) => {
         const stageScale = fitted.width / sceneSize.width;
-        const px = (screen: number) => scenePixels(screen, stageScale);
-        const dash = REGION_DASH.map(px);
-        const halo = {
-          shadowColor: REGION_LABEL_HALO,
-          shadowBlur: px(2),
-          shadowOpacity: 1,
-          shadowForStrokeEnabled: true,
-          shadowEnabled: true,
-        };
         return (
           <Stage
             data-slot="image-pin-region-stage"
@@ -356,12 +345,6 @@ export function ImagePinRegionStage({
                 const regionNumber = index + 1;
                 const shape = resolveImagePinShape(rect);
                 const label = rect.label || String(regionNumber);
-                const fontSize = regionLabelFontSize(
-                  label,
-                  rect.width,
-                  rect.height,
-                  shape,
-                );
                 const visual = resolveRegionVisualState(
                   rect.id,
                   selectedRegionId,
@@ -369,7 +352,7 @@ export function ImagePinRegionStage({
                 );
                 const isSelected = visual === "selected";
                 const stroke = regionStrokeFor(visual);
-                const strokeWidth = px(regionStrokeWidthFor(visual));
+                const strokeWidth = regionStrokeWidthFor(visual);
                 const fill = regionFillFor(visual);
                 const radius = rect.width / 2;
 
@@ -386,8 +369,7 @@ export function ImagePinRegionStage({
                         fill={fill}
                         stroke={isSelected ? "transparent" : stroke}
                         strokeWidth={isSelected ? 0 : strokeWidth}
-                        dash={dash}
-                        {...halo}
+                        dash={REGION_DASH}
                         draggable
                         onMouseEnter={() => setHoveredRegionId(rect.id)}
                         onMouseLeave={() =>
@@ -446,8 +428,7 @@ export function ImagePinRegionStage({
                         fill={fill}
                         stroke={isSelected ? "transparent" : stroke}
                         strokeWidth={isSelected ? 0 : strokeWidth}
-                        dash={dash}
-                        {...halo}
+                        dash={REGION_DASH}
                         draggable
                         onMouseEnter={() => setHoveredRegionId(rect.id)}
                         onMouseLeave={() =>
@@ -508,15 +489,11 @@ export function ImagePinRegionStage({
                       width={rect.width}
                       height={rect.height}
                       text={label}
-                      fontSize={fontSize}
+                      fontSize={REGION_LABEL_FONT_SIZE}
                       fontFamily="Arial, sans-serif"
-                      fontStyle="bold"
                       align="center"
                       verticalAlign="middle"
                       fill={REGION_LABEL_COLOR}
-                      stroke={REGION_LABEL_HALO}
-                      strokeWidth={fontSize * 0.045}
-                      fillAfterStrokeEnabled
                       listening={false}
                     />
                   </Fragment>
@@ -537,9 +514,8 @@ export function ImagePinRegionStage({
                         radius={diameter / 2}
                         fill={REGION_FILL_SELECTED}
                         stroke={REGION_STROKE_SELECTED}
-                        strokeWidth={px(REGION_STROKE_WIDTH_ACTIVE)}
-                        dash={dash}
-                        {...halo}
+                        strokeWidth={REGION_STROKE_WIDTH_ACTIVE}
+                        dash={REGION_DASH}
                         listening={false}
                       />
                     );
@@ -559,9 +535,8 @@ export function ImagePinRegionStage({
                     cornerRadius={REGION_CORNER_RADIUS}
                     fill={REGION_FILL_SELECTED}
                     stroke={REGION_STROKE_SELECTED}
-                    strokeWidth={px(REGION_STROKE_WIDTH_ACTIVE)}
-                    dash={dash}
-                    {...halo}
+                    strokeWidth={REGION_STROKE_WIDTH_ACTIVE}
+                    dash={REGION_DASH}
                     listening={false}
                   />
                 )
@@ -577,8 +552,8 @@ export function ImagePinRegionStage({
                   padding={0}
                   borderEnabled
                   borderStroke={REGION_STROKE_SELECTED}
-                  borderStrokeWidth={px(REGION_STROKE_WIDTH_ACTIVE)}
-                  borderDash={dash}
+                  borderStrokeWidth={REGION_STROKE_WIDTH_ACTIVE}
+                  borderDash={REGION_DASH}
                   anchorFill={ANCHOR_FILL}
                   anchorStroke={ANCHOR_STROKE}
                   anchorStrokeWidth={ANCHOR_STROKE_WIDTH}
