@@ -1,25 +1,52 @@
 import type { Rect as KonvaRect } from 'konva/lib/shapes/Rect'
 
-/** Pale wash. Alpha is raised so the region reads without turning solid. */
-export const REGION_FILL = 'rgba(186, 213, 228, 0.34)'
-export const REGION_FILL_HOVER = 'rgba(186, 213, 228, 0.44)'
-export const REGION_FILL_SELECTED = 'rgba(96, 165, 250, 0.38)'
+/** Light wash: the photo stays visible, the outline carries the shape. */
+export const REGION_FILL = 'rgba(99, 102, 241, 0.12)'
+export const REGION_FILL_HOVER = 'rgba(99, 102, 241, 0.2)'
+export const REGION_FILL_SELECTED = 'rgba(37, 99, 235, 0.26)'
 
 export const REGION_STROKE_IDLE = '#6366F1'
 export const REGION_STROKE_HOVER = '#4F46E5'
 export const REGION_STROKE_SELECTED = '#2563EB'
 
-/** Scene pixels. Drawn in stage space; not converted through the fit-scale. */
-export const REGION_STROKE_WIDTH_IDLE = 2.5
-export const REGION_STROKE_WIDTH_ACTIVE = 3.5
+/** Screen pixels. The stage divides by its fit-scale; the board stroke does not scale. */
+export const REGION_STROKE_WIDTH_IDLE = 1.5
+export const REGION_STROKE_WIDTH_ACTIVE = 1.5
 
-/** Scene pixels, passed through as-is. */
-export const REGION_DASH: number[] = [8, 6]
-export const REGION_CORNER_RADIUS = 8
+/** Screen pixels, same split as the stroke widths. */
+export const REGION_DASH: number[] = [6, 4]
+export const REGION_CORNER_RADIUS = 6
 
-/** text-2xl, regular weight. Fixed; not scaled to the region. */
-export const REGION_LABEL_COLOR = '#2563EB'
-export const REGION_LABEL_FONT_SIZE = 24
+/** Navy with a faint white edge so it survives dark cliffs and bright water. */
+export const REGION_LABEL_COLOR = '#1E3A8A'
+export const REGION_LABEL_HALO = '#FFFFFF'
+/** Screen pixels. A number never grows past this, however big the region. */
+export const REGION_LABEL_MAX_SIZE = 16
+
+/** Scene pixels for a length that should stay `screenPx` on the fitted image. */
+export function scenePixels(screenPx: number, stageScale: number): number {
+  const scale = stageScale > 0 ? stageScale : 1
+  return screenPx / scale
+}
+
+/**
+ * Digit height tracks the region but stops at `maxSize`, so a large region
+ * gets a quiet number. A wide label shrinks to stay inside the width.
+ */
+export function regionLabelFontSize(
+  text: string,
+  width: number,
+  height: number,
+  shape: 'rectangle' | 'circle',
+  maxSize = Infinity,
+): number {
+  const heightShare = shape === 'circle' ? 0.5 : 0.6
+  const widthShare = shape === 'circle' ? 0.7 : 0.9
+  const chars = Math.max(text.length, 1)
+  const byHeight = height * heightShare
+  const byWidth = (width * widthShare) / (chars * 0.62)
+  return Math.max(1, Math.min(byHeight, byWidth, maxSize))
+}
 
 /** Corner drag thumbs — circles, same footprint as before. */
 export const ANCHOR_CORNER_SIZE = 12
