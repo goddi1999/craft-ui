@@ -11,19 +11,19 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
-  PULSE_HEART_COLORS,
-  PulseHeart,
-  type PulseHeartColor,
-  type PulseHeartIcon,
-} from '@/components/ui/pulse-heart'
+  PULSE_ICON_COLORS,
+  PulseIcon,
+  type PulseIconColor,
+  type PulseIconGlyph,
+} from '@/components/ui/pulse-icon'
 import { cn } from '@/lib/utils'
 
-const ICONS: PulseHeartIcon[] = ['heart', 'star', 'thumb', 'chat']
+const ICONS: PulseIconGlyph[] = ['heart', 'star', 'thumb', 'chat']
 
 const DEFAULTS = {
   count: 1248,
-  icon: 'heart' as PulseHeartIcon,
-  color: undefined as PulseHeartColor | undefined,
+  icon: 'heart' as PulseIconGlyph,
+  color: undefined as PulseIconColor | undefined,
   showCount: true,
   idleOutline: true,
   disabled: false,
@@ -215,7 +215,7 @@ function ColorField({ label, value, onValueChange }: ColorFieldProps) {
   )
 }
 
-export function PulseHeartPage() {
+export function PulseIconPage() {
   const settings = useDemoSettings(DEFAULTS)
   const values = settings.values
   const { count, icon, showCount, idleOutline, disabled, color } = values
@@ -223,16 +223,16 @@ export function PulseHeartPage() {
   const props = color ? { ...values, likedColor: undefined } : values
 
   const usage = toUsageSnippet({
-    component: 'PulseHeart',
-    from: '@/components/ui/pulse-heart',
+    component: 'PulseIcon',
+    from: '@/components/ui/pulse-icon',
     props,
     defaults: COMPONENT_DEFAULTS,
   })
 
   return (
     <DemoPage
-      eyebrow="ui / pulse-heart"
-      title="Pulse Heart"
+      eyebrow="ui / pulse-icon"
+      title="Pulse Icon"
       description="A like pill that swells through a bezier overshoot on toggle, while its count rolls like an odometer digit. Click it."
       align="stretch"
       bleed
@@ -254,7 +254,7 @@ export function PulseHeartPage() {
           <div className="flex flex-col gap-2.5 sm:col-span-2">
             <DemoControlLabel>Colour</DemoControlLabel>
             <div className="flex flex-wrap gap-2" role="group" aria-label="Colour">
-              {(Object.keys(PULSE_HEART_COLORS) as PulseHeartColor[]).map((tone) => (
+              {(Object.keys(PULSE_ICON_COLORS) as PulseIconColor[]).map((tone) => (
                 <button
                   key={tone}
                   type="button"
@@ -262,7 +262,7 @@ export function PulseHeartPage() {
                   aria-label={tone}
                   aria-pressed={tone === color}
                   onClick={() => settings.set('color', tone === color ? undefined : tone)}
-                  style={{ background: PULSE_HEART_COLORS[tone] }}
+                  style={{ background: PULSE_ICON_COLORS[tone] }}
                   className={cn(
                     'size-7 rounded-full ring-1 ring-border transition-transform active:scale-95',
                     'outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -362,14 +362,14 @@ export function PulseHeartPage() {
         </DemoSettings>
       }
       docs={{
-        paths: ['src/components/ui/pulse-heart/'],
+        paths: ['src/components/ui/pulse-icon/'],
         usage,
         props: PROPS,
       }}
     >
       {/* The default palette is tuned for a dark surface. */}
       <div className="flex min-h-[22rem] items-center justify-center bg-zinc-950 p-10">
-        <PulseHeart
+        <PulseIcon
           key={`${icon}-${idleOutline}-${showCount}-${disabled}`}
           {...props}
           defaultLiked={false}

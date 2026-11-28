@@ -1,4 +1,4 @@
-.pulse-heart {
+.pulse-icon {
   --ph-size: 40px;
   --ph-corner: 32px;
   --ph-pill: #232326;
@@ -30,21 +30,21 @@
   transition: transform 160ms var(--ph-ease-out);
 }
 
-.pulse-heart[data-pressed] {
+.pulse-icon[data-pressed] {
   transform: scale(0.97);
 }
 
-.pulse-heart:focus-visible {
+.pulse-icon:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--ph-liked) 60%, transparent);
   outline-offset: 3px;
 }
 
-.pulse-heart:disabled {
+.pulse-icon:disabled {
   opacity: 0.55;
   cursor: default;
 }
 
-.pulse-heart__pill {
+.pulse-icon__pill {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--ph-size) * 0.25);
@@ -55,11 +55,11 @@
   transform-origin: center;
 }
 
-.pulse-heart[data-no-count] .pulse-heart__pill {
+.pulse-icon[data-no-count] .pulse-icon__pill {
   padding-inline-end: calc(var(--ph-size) * 0.3);
 }
 
-.pulse-heart__heart {
+.pulse-icon__icon {
   display: block;
   width: var(--ph-size);
   height: var(--ph-size);
@@ -68,7 +68,7 @@
   transition: color 160ms ease;
 }
 
-.pulse-heart__heart svg {
+.pulse-icon__icon svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -80,27 +80,27 @@
   stroke-linejoin: round;
 }
 
-.pulse-heart[data-solid] .pulse-heart__heart svg,
-.pulse-heart[data-liked='true'] .pulse-heart__heart svg {
+.pulse-icon[data-solid] .pulse-icon__icon svg,
+.pulse-icon[data-liked='true'] .pulse-icon__icon svg {
   fill: currentColor;
 }
 
-.pulse-heart[data-liked='true'] .pulse-heart__heart {
+.pulse-icon[data-liked='true'] .pulse-icon__icon {
   color: var(--ph-liked);
 }
 
-.pulse-heart[data-running] .pulse-heart__heart,
-.pulse-heart[data-instant] .pulse-heart__heart {
+.pulse-icon[data-running] .pulse-icon__icon,
+.pulse-icon[data-instant] .pulse-icon__icon {
   transition: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pulse-heart:not([data-liked='true']):not(:disabled):hover .pulse-heart__heart {
+  .pulse-icon:not([data-liked='true']):not(:disabled):hover .pulse-icon__icon {
     color: color-mix(in srgb, var(--ph-idle) 45%, var(--ph-liked));
   }
 }
 
-.pulse-heart__count {
+.pulse-icon__count {
   display: inline-flex;
   font-size: calc(var(--ph-size) * 0.5);
   font-weight: 600;
@@ -110,29 +110,29 @@
   color: var(--ph-text);
 }
 
-.pulse-heart__count > span {
+.pulse-icon__count > span {
   display: block;
   height: 1em;
 }
 
-.pulse-heart__slot {
+.pulse-icon__slot {
   position: relative;
   overflow: hidden;
 }
 
-.pulse-heart__roll {
+.pulse-icon__roll {
   display: flex;
   flex-direction: column;
   transition: transform var(--ph-roll) var(--ph-ease-out);
 }
 
-.pulse-heart__roll > span {
+.pulse-icon__roll > span {
   display: block;
   height: 1em;
   line-height: 1;
 }
 
-.pulse-heart__sr {
+.pulse-icon__sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -145,28 +145,28 @@
 }
 
 @media (pointer: coarse) {
-  .pulse-heart {
+  .pulse-icon {
     min-width: 44px;
     min-height: 44px;
   }
 }
 
 @media (prefers-contrast: more) {
-  .pulse-heart__pill {
+  .pulse-icon__pill {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ph-text) 25%, transparent);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pulse-heart {
+  .pulse-icon {
     transition: none;
   }
 
-  .pulse-heart__heart {
+  .pulse-icon__icon {
     transition: color 200ms ease;
   }
 
-  .pulse-heart__roll {
+  .pulse-icon__roll {
     transition: none;
   }
 }

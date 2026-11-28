@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-import './pulse-heart.css'
+import './pulse-icon.css'
 
-export type PulseHeartIcon = 'heart' | 'star' | 'thumb' | 'chat'
+export type PulseIconGlyph = 'heart' | 'star' | 'thumb' | 'chat'
 
 // The 24-colour palette shared with speech-bubble, copied so this folder stays self-contained.
-export const PULSE_HEART_COLORS = {
+export const PULSE_ICON_COLORS = {
   ink: '#0a0a0c',
   brown: '#8b5e3c',
   red: '#e8483f',
@@ -32,9 +32,9 @@ export const PULSE_HEART_COLORS = {
   sand: '#d6b88a',
 } as const
 
-export type PulseHeartColor = keyof typeof PULSE_HEART_COLORS
+export type PulseIconColor = keyof typeof PULSE_ICON_COLORS
 
-export type PulseHeartProps = {
+export type PulseIconProps = {
   /** Controlled liked state. Changes from outside bind without a run. */
   liked?: boolean
   /** Initial state when uncontrolled. @default false */
@@ -46,7 +46,7 @@ export type PulseHeartProps = {
   /** Shows the count; off collapses the pill to a circle. @default true */
   showCount?: boolean
   /** Built-in glyph, or a custom element. @default 'heart' */
-  icon?: PulseHeartIcon | ReactNode
+  icon?: PulseIconGlyph | ReactNode
   /** Draws the idle glyph as an outline. Off draws it as a muted solid. @default true */
   idleOutline?: boolean
   /** Glyph size in px; padding, gap and count size derive from it. @default 40 */
@@ -54,7 +54,7 @@ export type PulseHeartProps = {
   /** Pill corner radius in px. @default 32 */
   corner?: number
   /** Palette colour for the liked state. Ignored when `likedColor` is set. */
-  color?: PulseHeartColor
+  color?: PulseIconColor
   /** Colour after the flip, and of the hover tint and focus ring. @default '#ff4d4d' */
   likedColor?: string
   /** Colour before the flip. @default '#8b8b93' */
@@ -89,7 +89,7 @@ const OUT = 0.4
 
 // Lucide's heart / star / thumbs-up / message-circle path data, inlined so the swell
 // animation can grab the <g> and scale it directly.
-const ICONS: Record<PulseHeartIcon, readonly IconPath[]> = {
+const ICONS: Record<PulseIconGlyph, readonly IconPath[]> = {
   heart: [
     {
       d: 'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5',
@@ -123,7 +123,7 @@ const format = (n: number) => new Intl.NumberFormat().format(n)
 const reducedMotion = () =>
   typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export function PulseHeart({
+export function PulseIcon({
   liked: likedProp,
   defaultLiked = false,
   count = 0,
@@ -146,8 +146,8 @@ export function PulseHeart({
   disabled = false,
   label = 'Like',
   className = '',
-}: PulseHeartProps) {
-  const likedColor = likedColorProp ?? (color ? PULSE_HEART_COLORS[color] : '#ff4d4d')
+}: PulseIconProps) {
+  const likedColor = likedColorProp ?? (color ? PULSE_ICON_COLORS[color] : '#ff4d4d')
   const controlled = likedProp !== undefined
   const [inner, setInner] = useState(defaultLiked)
   const [total, setTotal] = useState(count)
@@ -163,7 +163,7 @@ export function PulseHeart({
 
   const rootRef = useRef<HTMLButtonElement>(null)
   const pillRef = useRef<HTMLSpanElement>(null)
-  const heartRef = useRef<HTMLSpanElement>(null)
+  const iconRef = useRef<HTMLSpanElement>(null)
   const glyphRef = useRef<SVGGElement>(null)
   const rollRef = useRef<HTMLSpanElement>(null)
   const raf = useRef(0)
@@ -223,9 +223,9 @@ export function PulseHeart({
 
   const run = (nextLiked: boolean, nextCount: number) => {
     const root = rootRef.current
-    const heart = heartRef.current
+    const iconEl = iconRef.current
     const pill = pillRef.current
-    if (!root || !heart || !pill) return
+    if (!root || !iconEl || !pill) return
     const glyph = glyphRef.current
     root.dataset.running = ''
     let swapped = false
@@ -239,7 +239,7 @@ export function PulseHeart({
       const s = swellOf(t, c)
       const k = 1 - (1 - dot) * s
       if (glyph) glyph.setAttribute('transform', `translate(12 12) scale(${k}) translate(-12 -12)`)
-      else heart.style.transform = `scale(${k})`
+      else iconEl.style.transform = `scale(${k})`
       pill.style.transform = `scale(${1 - (B / 100) * s})`
       if (!swapped && t + step / 2 / D >= OUT) {
         swapped = true
@@ -254,7 +254,7 @@ export function PulseHeart({
       }
       raf.current = 0
       if (glyph) glyph.removeAttribute('transform')
-      heart.style.transform = ''
+      iconEl.style.transform = ''
       pill.style.transform = ''
       delete root.dataset.running
       const l = logical.current
@@ -308,13 +308,13 @@ export function PulseHeart({
     <button
       ref={rootRef}
       type="button"
-      data-slot="pulse-heart"
+      data-slot="pulse-icon"
       aria-pressed={liked}
       disabled={disabled}
       data-liked={String(shown.liked)}
       data-solid={idleOutline ? undefined : ''}
       data-no-count={showCount ? undefined : ''}
-      className={`pulse-heart${className ? ` ${className}` : ''}`}
+      className={`pulse-icon${className ? ` ${className}` : ''}`}
       style={
         {
           '--ph-size': `${size}px`,
@@ -334,8 +334,8 @@ export function PulseHeart({
       onKeyDown={handleKeyDown}
       onClick={handleClick}
     >
-      <span ref={pillRef} className="pulse-heart__pill">
-        <span ref={heartRef} className="pulse-heart__heart" aria-hidden="true">
+      <span ref={pillRef} className="pulse-icon__pill">
+        <span ref={iconRef} className="pulse-icon__icon" aria-hidden="true">
           {paths ? (
             <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
               <g ref={glyphRef}>
@@ -349,13 +349,13 @@ export function PulseHeart({
           )}
         </span>
         {showCount ? (
-          <span className="pulse-heart__count" aria-hidden="true">
+          <span className="pulse-icon__count" aria-hidden="true">
             {cells.map((cell, i) =>
               'ch' in cell ? (
                 <span key={`c${i}`}>{cell.ch}</span>
               ) : (
-                <span key={`r${i}`} className="pulse-heart__slot">
-                  <span ref={rollRef} className="pulse-heart__roll">
+                <span key={`r${i}`} className="pulse-icon__slot">
+                  <span ref={rollRef} className="pulse-icon__roll">
                     <span>{cell.top}</span>
                     <span>{cell.bottom}</span>
                   </span>
@@ -364,7 +364,7 @@ export function PulseHeart({
             )}
           </span>
         ) : null}
-        <span className="pulse-heart__sr">{showCount ? `${label}, ${format(total)}` : label}</span>
+        <span className="pulse-icon__sr">{showCount ? `${label}, ${format(total)}` : label}</span>
       </span>
     </button>
   )
