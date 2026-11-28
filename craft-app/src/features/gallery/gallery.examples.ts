@@ -1,6 +1,7 @@
 import {
   AccordionPage,
   GlowProgressPage,
+  PhotoSplatPage,
   OutlineWipeButtonPage,
   FillSweepButtonPage,
   InsetCircleButtonPage,
@@ -253,6 +254,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'photo-splat',
+    addedAt: '2026-11-28',
+    title: 'Photo Splat',
+    description:
+      'Drop in one photo and look around it in 3D. Apple SHARP predicts a Gaussian splat in the browser and Spark renders it.',
+    tech: 'React · Three.js · ONNX',
+    categories: ['media', 'effects'],
+    page: PhotoSplatPage,
+  },
   {
     slug: 'glow-progress',
     addedAt: '2026-11-28',
