@@ -1,19 +1,26 @@
 import type { ComponentPropsWithoutRef, CSSProperties, ElementType, ReactNode } from 'react'
 
+import type { STAR_BORDER_COLORS } from './star-border.constants'
+
 export type StarBorderTheme = 'dark' | 'light'
 
 export type StarBorderHover = 'lap' | 'brighten' | 'reveal' | 'none'
 
 export type StarBorderDirection = 'clockwise' | 'counterclockwise'
 
+export type StarBorderColorName = keyof typeof STAR_BORDER_COLORS
+
+/** A palette name, or any CSS colour. */
+export type StarBorderColor = StarBorderColorName | (string & {})
+
 type StarBorderOwnProps = {
   children?: ReactNode
   className?: string
   style?: CSSProperties
-  /** Colour of the star head. Defaults to the theme's light. */
-  color?: string
+  /** Colour of the star head: a palette name or any CSS colour. Defaults to the theme's light. */
+  color?: StarBorderColor
   /** Colour the trail fades into. Defaults to `color`. */
-  trailColor?: string
+  trailColor?: StarBorderColor
   /** Seconds per lap. */
   duration?: number
   thickness?: number

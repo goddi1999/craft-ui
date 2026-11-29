@@ -1,5 +1,5 @@
-import { WHITE, TAU } from './star-border.constants'
-import type { Point, Rgb, Segment, Shape } from './star-border.types'
+import { STAR_BORDER_COLORS, WHITE, TAU } from './star-border.constants'
+import type { Point, Rgb, Segment, Shape, StarBorderColor } from './star-border.types'
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))
@@ -14,6 +14,12 @@ export const mix = (a: Rgb, b: Rgb, t: number): Rgb => [
 
 export const rgba = (rgb: Rgb, alpha: number) =>
   `rgba(${Math.round(rgb[0])}, ${Math.round(rgb[1])}, ${Math.round(rgb[2])}, ${clamp(alpha, 0, 1).toFixed(3)})`
+
+/** A palette name to its hex; anything else passes through as a CSS colour. */
+export const resolveColor = (color: StarBorderColor | undefined) =>
+  color && color in STAR_BORDER_COLORS
+    ? STAR_BORDER_COLORS[color as keyof typeof STAR_BORDER_COLORS]
+    : color
 
 let colorContext: CanvasRenderingContext2D | null = null
 

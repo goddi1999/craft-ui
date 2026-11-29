@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 
 import { CANVAS, ROOT, THEMES } from './star-border.constants'
 import type { StarBorderProps, StarBorderSettings } from './star-border.types'
-import { clamp } from './star-border.utils'
+import { clamp, resolveColor } from './star-border.utils'
 import { useStarBorderCanvas } from './use-star-border-canvas'
 
 /**
@@ -39,12 +39,12 @@ export function StarBorder<T extends ElementType = 'button'>({
   const rootRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const palette = THEMES[theme]
-  const head = color ?? palette.light
+  const head = resolveColor(color) ?? palette.light
 
   const settings: StarBorderSettings = {
     light: theme === 'light',
     color: head,
-    trailColor: trailColor ?? head,
+    trailColor: resolveColor(trailColor) ?? head,
     duration: Math.max(0.3, duration),
     thickness: Math.max(0.5, thickness),
     radius: Math.max(0, radius),

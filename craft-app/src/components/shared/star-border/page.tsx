@@ -9,6 +9,7 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
+  STAR_BORDER_COLOR_NAMES,
   StarBorder,
   type StarBorderDirection,
   type StarBorderHover,
@@ -18,15 +19,8 @@ import {
 const THEMES: readonly StarBorderTheme[] = ['dark', 'light']
 const HOVERS: readonly StarBorderHover[] = ['lap', 'brighten', 'reveal', 'none']
 const DIRECTIONS: readonly StarBorderDirection[] = ['clockwise', 'counterclockwise']
-const COLORS = ['white', 'sky', 'violet', 'amber'] as const
-
 // "white" follows the theme: white on dark, ink on light
-const COLOR_VALUES: Record<(typeof COLORS)[number], string | undefined> = {
-  white: undefined,
-  sky: '#38bdf8',
-  violet: '#a78bfa',
-  amber: '#fbbf24',
-}
+const COLORS = ['white', ...STAR_BORDER_COLOR_NAMES] as const
 
 const DEFAULTS = {
   label: 'Get started',
@@ -73,12 +67,13 @@ const PROPS: DemoPropDoc[] = [
   },
   {
     name: 'color',
-    type: 'string',
-    description: "Star head colour. Defaults to the theme's light.",
+    type: 'StarBorderColor',
+    description:
+      "Star head colour: ink, brown, red, orange, amber, green, turquoise, blue, purple, pink, grey, or any CSS colour. Defaults to the theme's light.",
   },
   {
     name: 'trailColor',
-    type: 'string',
+    type: 'StarBorderColor',
     description: 'Colour the trail fades into. Defaults to `color`.',
   },
   { name: 'duration', type: 'number', default: '4', description: 'Seconds per lap, at least 0.3.' },
@@ -161,7 +156,7 @@ export function StarBorderPage() {
     sparkle,
     clickPulse,
   } = settings.values
-  const colorValue = COLOR_VALUES[color]
+  const colorValue = color === 'white' ? undefined : color
 
   const usage = toUsageSnippet({
     component: 'StarBorder',
