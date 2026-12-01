@@ -25,3 +25,4 @@ dist-ssr
 
 # SHARP ONNX model for photo-splat (~2.4 GB, export locally)
 public/models/
+.reanimate/

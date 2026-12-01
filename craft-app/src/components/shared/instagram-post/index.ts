@@ -1,0 +1,1 @@
+export { InstagramPostPage } from './page'
