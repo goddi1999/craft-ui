@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 /**
  * An Instagram feed post: avatar with the story ring, username and verified badge, the photo
  * with a mute button, the like / comment / share counts with the save button, and the caption.
- * Double-tap the photo to like it.
+ * Double-tap the photo to like it. The ⋮ button opens an Edit / Delete menu; the avatar and
+ * the comment button open bottom drawers.
  */
 export type InstagramPostProps = {
   username: string
@@ -27,5 +28,9 @@ export type InstagramPostProps = {
   defaultLiked?: boolean
   caption?: string
   onLikeChange?: (liked: boolean) => void
+  /** Called from the ⋮ menu's Edit item, after the menu closes. */
+  onEdit?: () => void
+  /** Called from the ⋮ menu's Delete item, after the menu closes. */
+  onDelete?: () => void
   className?: string
 }

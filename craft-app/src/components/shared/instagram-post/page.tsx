@@ -3,6 +3,7 @@ import { useState } from 'react'
 import {
   DemoAction,
   DemoSettings,
+  DemoSlider,
   DemoSwitch,
   DemoTextField,
   useDemoSettings,
@@ -16,6 +17,12 @@ const DEFAULTS = {
   username: 'kickiyangz',
   caption: 'freeze frame rotoscope technique',
   verified: true,
+  story: true,
+  sound: true,
+  liked: true,
+  likes: 34500,
+  comments: 115,
+  shares: 159,
   square: false,
   titles: true,
 }
@@ -32,11 +39,13 @@ const PROPS: DemoPropDoc[] = [
   { name: 'defaultLiked', type: 'boolean', default: 'false', description: 'Start liked.' },
   { name: 'caption', type: 'string', description: 'Grey line under the counts.' },
   { name: 'onLikeChange', type: '(liked: boolean) => void', description: 'Called on a tap of the heart or a double-tap.' },
+  { name: 'onEdit / onDelete', type: '() => void', description: 'Called from the ⋮ menu after it closes. Leave them out and the items only close the menu.' },
 ]
 
 export function InstagramPostPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { username, caption, verified, square, titles } = settings.values
+  const { username, caption, verified, story, sound, liked, likes, comments, shares, square, titles } =
+    settings.values
   const [run, setRun] = useState(0)
 
   const usage = toUsageSnippet({
@@ -46,26 +55,35 @@ export function InstagramPostPage() {
       username,
       avatarSrc: '/instagram-post/post.jpg',
       verified,
+      story,
+      sound,
       mediaSrc: '/instagram-post/post.jpg',
       mediaAlt: 'Two friends in Brazil shirts in front of a graffiti wall',
-      likes: 34500,
-      comments: 115,
-      shares: 159,
+      likes,
+      comments,
+      shares,
+      defaultLiked: liked,
       caption,
     },
-    defaults: {},
+    defaults: { story: true, sound: true, defaultLiked: false },
   })
 
   return (
     <DemoPage
       eyebrow="ui / instagram-post"
       title="Instagram Post"
-      description="An Instagram feed post: avatar in the story ring, name and verified badge, the photo with a mute button, like · comment · share counts and save, then the caption. Double-tap the photo to like it. Shown here as in the editing video, with a Blur Stack Title above it and a caption title on the photo."
+      description="An Instagram feed post: avatar in the story ring, name and verified badge, the photo with a mute button, like · comment · share counts and save, then the caption. Double-tap the photo to like it, tap ⋮ for Edit / Delete, and tap the avatar or the comment icon to open a drawer. Shown here as in the editing video, with a Blur Stack Title above it and a caption title on the photo."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoTextField label="Username" value={username} onValueChange={(next) => settings.set('username', next)} maxLength={24} />
           <DemoTextField label="Caption" value={caption} onValueChange={(next) => settings.set('caption', next)} maxLength={80} />
+          <DemoSlider label="Likes" value={likes} onValueChange={(next) => settings.set('likes', next)} min={0} max={250000} step={100} />
+          <DemoSlider label="Comments" value={comments} onValueChange={(next) => settings.set('comments', next)} min={0} max={5000} />
+          <DemoSlider label="Shares" value={shares} onValueChange={(next) => settings.set('shares', next)} min={0} max={5000} />
           <DemoSwitch label="Verified" checked={verified} onCheckedChange={(next) => settings.set('verified', next)} />
+          <DemoSwitch label="Story ring" checked={story} onCheckedChange={(next) => settings.set('story', next)} />
+          <DemoSwitch label="Sound button" checked={sound} onCheckedChange={(next) => settings.set('sound', next)} />
+          <DemoSwitch label="Liked" checked={liked} onCheckedChange={(next) => settings.set('liked', next)} />
           <DemoSwitch label="Square photo" checked={square} onCheckedChange={(next) => settings.set('square', next)} />
           <DemoSwitch label="Video titles" checked={titles} onCheckedChange={(next) => settings.set('titles', next)} />
           {titles && <DemoAction onClick={() => setRun((current) => current + 1)}>Replay titles</DemoAction>}
@@ -83,13 +101,16 @@ export function InstagramPostPage() {
           username={username}
           avatarSrc="/instagram-post/post.jpg"
           verified={verified}
+          story={story}
+          sound={sound}
           mediaSrc="/instagram-post/post.jpg"
           mediaAlt="Two friends in Brazil shirts in front of a graffiti wall"
           ratio={square ? 1 : 4 / 5}
-          likes={34500}
-          comments={115}
-          shares={159}
-          defaultLiked
+          likes={likes}
+          comments={comments}
+          shares={shares}
+          key={`post-${liked}`}
+          defaultLiked={liked}
           caption={caption}
           overlay={
             titles ? (

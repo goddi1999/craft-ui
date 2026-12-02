@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Bookmark, Ellipsis, Heart, MessageCircle, Send, Volume2, VolumeX } from 'lucide-react'
+import { Bookmark, EllipsisVertical, Heart, MessageCircle, Send, Volume2, VolumeX } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -13,6 +13,7 @@ import {
   LIKE_RED,
   STORY_RING,
 } from './instagram-post.constants'
+import { PostDrawer, PostMenu } from './instagram-post-sheets'
 import type { InstagramPostProps } from './instagram-post.types'
 import { formatCount } from './instagram-post.utils'
 import { VerifiedBadge } from './VerifiedBadge'
@@ -40,6 +41,8 @@ export function InstagramPost({
   defaultLiked = false,
   caption,
   onLikeChange,
+  onEdit,
+  onDelete,
   className,
 }: InstagramPostProps) {
   const reduced = useReducedMotion() ?? false
@@ -49,6 +52,8 @@ export function InstagramPost({
   const [burst, setBurst] = useState(0)
   const [pops, setPops] = useState(0)
   const lastTap = useRef(0)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [drawer, setDrawer] = useState<'profile' | 'comments' | null>(null)
 
   // the double-tap heart clears itself after a short hold
   useEffect(() => {
@@ -71,8 +76,11 @@ export function InstagramPost({
       className={cn('w-full max-w-[25rem] bg-white font-sans text-[#0c1014] [container-type:inline-size]', className)}
     >
       <header className="mb-[2.8cqw] flex items-center gap-[2.4cqw] pl-[2cqw]">
-        <span
-          className="grid size-[8.6cqw] shrink-0 place-items-center rounded-full p-[.55cqw]"
+        <button
+          type="button"
+          aria-label={`Open ${username}'s profile`}
+          onClick={() => setDrawer('profile')}
+          className="grid size-[8.6cqw] shrink-0 place-items-center rounded-full p-[.55cqw] transition-transform duration-150 ease-out active:scale-[0.94]"
           style={{ background: story ? STORY_RING : 'transparent' }}
         >
           <img
@@ -80,13 +88,19 @@ export function InstagramPost({
             alt=""
             className="size-full rounded-full border-[.55cqw] border-white object-cover"
           />
-        </span>
+        </button>
         <span className="flex min-w-0 items-center gap-[1.1cqw]">
           <span className="truncate text-[3.8cqw] font-semibold">{username}</span>
           {verified ? <VerifiedBadge className="size-[3.6cqw] shrink-0" /> : null}
         </span>
-        <button type="button" aria-label="More options" className="ml-auto grid place-items-center pr-[1cqw]">
-          <Ellipsis className="size-[5cqw] stroke-[2.4]" />
+        <button
+          type="button"
+          aria-label="More options"
+          aria-haspopup="dialog"
+          onClick={() => setMenuOpen(true)}
+          className="ml-auto grid size-[7cqw] place-items-center rounded-full transition-[background-color,scale] duration-150 ease-out hover:bg-black/[.04] active:scale-[0.92]"
+        >
+          <EllipsisVertical className="size-[4.6cqw] stroke-[2.4]" />
         </button>
       </header>
 
@@ -161,7 +175,12 @@ export function InstagramPost({
           </motion.span>
           <span className={COUNT}>{formatCount(shownLikes)}</span>
         </button>
-        <button type="button" aria-label="Comment" className="flex items-center gap-[1.4cqw]">
+        <button
+          type="button"
+          aria-label="Comments"
+          onClick={() => setDrawer('comments')}
+          className="flex items-center gap-[1.4cqw]"
+        >
           <MessageCircle className={cn(ICON, '-scale-x-100')} />
           <span className={COUNT}>{formatCount(comments)}</span>
         </button>
@@ -183,6 +202,25 @@ export function InstagramPost({
       {caption ? (
         <p className="m-0 mt-[2.6cqw] px-[3cqw] text-[3.1cqw] text-[#737373]">{caption}</p>
       ) : null}
+
+      <PostMenu open={menuOpen} onOpenChange={setMenuOpen} onEdit={onEdit} onDelete={onDelete} />
+      <PostDrawer
+        open={drawer === 'profile'}
+        onOpenChange={(open) => setDrawer(open ? 'profile' : null)}
+        label={`${username}'s profile`}
+        title={
+          <>
+            {username}
+            {verified ? <VerifiedBadge className="size-4" /> : null}
+          </>
+        }
+      />
+      <PostDrawer
+        open={drawer === 'comments'}
+        onOpenChange={(open) => setDrawer(open ? 'comments' : null)}
+        label="Comments"
+        title="Comments"
+      />
     </article>
   )
 }
