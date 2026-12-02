@@ -1,0 +1,1 @@
+export { PetalColorPickerPage } from './page'

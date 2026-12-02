@@ -1,0 +1,1 @@
+export { VideoCardPage } from './page'

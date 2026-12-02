@@ -1,0 +1,1 @@
+export { LocationGlobePage } from './page'

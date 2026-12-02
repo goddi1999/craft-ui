@@ -1,0 +1,1 @@
+export { ImageStripPage } from './page'

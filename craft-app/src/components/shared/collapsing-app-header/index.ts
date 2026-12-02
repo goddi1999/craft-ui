@@ -1,0 +1,1 @@
+export { CollapsingAppHeaderPage } from './page'
