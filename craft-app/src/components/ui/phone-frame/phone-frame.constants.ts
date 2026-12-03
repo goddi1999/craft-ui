@@ -1,29 +1,16 @@
+import { IPHONE_FINISHES } from './phone-frame.finishes'
 import type { DynamicIslandSize, PhoneFrameColor } from './phone-frame.types'
+import { metalFrom } from './phone-frame.utils'
 
-export const FRAME_COLORS: Record<PhoneFrameColor, { gradient: string; button: string }> = {
-  graphite: {
-    gradient:
-      'linear-gradient(145deg, #454549 0%, #3d3d41 15%, #363839 30%, #3a3a3e 50%, #424246 70%, #3b3b3f 85%, #343438 100%)',
-    button: 'linear-gradient(180deg, #424246 0%, #3a3a3e 30%, #363839 50%, #3a3a3e 70%, #424246 100%)',
-  },
-  silver: {
-    gradient:
-      'linear-gradient(145deg, #e8e8e8 0%, #d4d4d4 15%, #c0c0c0 30%, #d0d0d0 50%, #e0e0e0 70%, #cccccc 85%, #b8b8b8 100%)',
-    button: 'linear-gradient(180deg, #e0e0e0 0%, #c8c8c8 30%, #b0b0b0 50%, #c8c8c8 70%, #e0e0e0 100%)',
-  },
-  gold: {
-    gradient:
-      'linear-gradient(145deg, #ff9544 0%, #f88535 15%, #f77e2d 30%, #f88535 50%, #ff9040 70%, #f88030 85%, #f77e2d 100%)',
-    button: 'linear-gradient(180deg, #ff9040 0%, #f88535 30%, #f77e2d 50%, #f88535 70%, #ff9040 100%)',
-  },
-  blue: {
-    gradient:
-      'linear-gradient(145deg, #3f4459 0%, #383c50 15%, #32374b 30%, #383c50 50%, #3d4256 70%, #363a4e 85%, #32374b 100%)',
-    button: 'linear-gradient(180deg, #3d4256 0%, #383c50 30%, #32374b 50%, #383c50 70%, #3d4256 100%)',
-  },
-}
+/** Every finish id, newest first, for pickers and demos. */
+export const FRAME_COLOR_NAMES = Object.keys(IPHONE_FINISHES) as PhoneFrameColor[]
 
-/** Lighting for the left rail buttons; gold has warm shadows, the rest share the graphite preset. */
+/** Frame and button gradients for every finish, built once from its HSL. */
+export const FRAME_COLORS = Object.fromEntries(
+  FRAME_COLOR_NAMES.map((id) => [id, metalFrom(IPHONE_FINISHES[id].hsl)]),
+) as Record<PhoneFrameColor, { gradient: string; button: string }>
+
+/** Lighting for the left rail buttons: warm metals (golds, oranges, desert) get warm shadows. */
 export const RAIL_LIGHTING = {
   neutral: {
     beforeShadow:

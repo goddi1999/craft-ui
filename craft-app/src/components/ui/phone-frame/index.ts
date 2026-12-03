@@ -1,2 +1,4 @@
 export { PhoneFrame } from './PhoneFrame'
-export type { DynamicIslandSize, PhoneFrameColor, PhoneFrameProps } from './phone-frame.types'
+export { FRAME_COLOR_NAMES } from './phone-frame.constants'
+export { IPHONE_FINISHES } from './phone-frame.finishes'
+export type { DynamicIslandSize, IphoneFinish, PhoneFrameColor, PhoneFrameProps } from './phone-frame.types'

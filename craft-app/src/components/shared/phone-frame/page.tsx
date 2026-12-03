@@ -4,10 +4,21 @@ import { MousePointerClick } from 'lucide-react'
 import { DemoAction, DemoControlGroup, DemoSettings, DemoSlider } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { PhoneFrame, type DynamicIslandSize, type PhoneFrameColor } from '@/components/ui/phone-frame'
+import {
+  FRAME_COLOR_NAMES,
+  IPHONE_FINISHES,
+  PhoneFrame,
+  type DynamicIslandSize,
+  type PhoneFrameColor,
+} from '@/components/ui/phone-frame'
 
 const SIZES: readonly DynamicIslandSize[] = ['default', 'expanded', 'large', 'ultra']
-const COLORS: readonly PhoneFrameColor[] = ['graphite', 'silver', 'gold', 'blue']
+
+/** Apple's name, plus the model number where Apple reused the name for another shade. */
+function finishLabel(id: PhoneFrameColor) {
+  const generation = id.match(/-(\d+)$/)?.[1]
+  return generation ? `${IPHONE_FINISHES[id].name} · ${generation}` : IPHONE_FINISHES[id].name
+}
 const SIGNALS = [0, 1, 2, 3, 4] as const
 
 const DEFAULTS = { size: 'default', color: 'graphite', battery: 94, signal: 2 } as const
@@ -25,7 +36,13 @@ const PROPS: DemoPropDoc[] = [
     type: '() => void',
     description: 'Called when the island is tapped. Without it the island toggles default and expanded itself.',
   },
-  { name: 'frameColor', type: "'graphite' | 'silver' | 'gold' | 'blue'", default: "'graphite'", description: 'Frame material.' },
+  {
+    name: 'frameColor',
+    type: "'sierra-blue' | 'cosmic-orange' | 'desert-titanium' | … (50 finishes)",
+    default: "'graphite'",
+    description:
+      'Any official iPhone 11 – 18 Pro finish by its Apple name, kebab-cased. Reused names carry the model: blue-13, pink-15. Each is stored as HSL and turned into a metal gradient.',
+  },
   { name: 'time', type: 'string', default: "'9:41'", description: 'Time shown in the status bar.' },
   { name: 'batteryLevel', type: 'number', default: '94', description: 'Battery level, 0–100.' },
   { name: 'signalStrength', type: 'number', default: '2', description: 'Signal bars, 0–4.' },
@@ -67,10 +84,10 @@ export function PhoneFramePage() {
     <DemoPage
       eyebrow="ui / phone-frame"
       title="Phone Frame"
-      description="A phone mockup with a metal frame, live status bar and a tappable island that springs between four size presets. Adapted from cult-ui."
+      description="A phone mockup in any official iPhone 11 – 18 Pro finish (Sierra Blue, Cosmic Orange, Desert Titanium…), with a live status bar and a tappable island that springs between four size presets. Adapted from cult-ui."
       settings={
         <DemoSettings onReset={handleReset} canReset={canReset}>
-          <DemoControlGroup title="Frame" options={COLORS} value={color} onChange={setColor} />
+          <DemoControlGroup title="Finish" options={FRAME_COLOR_NAMES} value={color} onChange={setColor} format={finishLabel} />
           <DemoSlider label="Battery" value={battery} onValueChange={setBattery} min={0} max={100} unit="%" />
           <DemoControlGroup title="Signal" options={SIGNALS} value={signal} onChange={setSignal} />
           <DemoAction onClick={handleCycle}>
@@ -93,6 +110,8 @@ export function PhoneFramePage() {
           <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
             Current: {size}
           </span>
+          <p className="m-0 mt-4 text-sm font-medium">{IPHONE_FINISHES[color].name}</p>
+          <p className="m-0 text-xs text-muted-foreground">{IPHONE_FINISHES[color].models}</p>
         </div>
       </PhoneFrame>
     </DemoPage>

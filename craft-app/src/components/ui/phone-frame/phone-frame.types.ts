@@ -2,14 +2,24 @@ import type { ReactNode } from 'react'
 
 export type DynamicIslandSize = 'default' | 'expanded' | 'large' | 'ultra'
 
-export type PhoneFrameColor = 'graphite' | 'silver' | 'gold' | 'blue'
+import type { IPHONE_FINISHES } from './phone-frame.finishes'
+
+/** One official finish: Apple's name, the models it shipped on, and its colour as HSL. */
+export type IphoneFinish = {
+  name: string
+  models: string
+  hsl: readonly [number, number, number]
+}
+
+/** An official iPhone finish id, e.g. `sierra-blue`, `cosmic-orange`, `desert-titanium`. */
+export type PhoneFrameColor = keyof typeof IPHONE_FINISHES
 
 export type PhoneFrameProps = {
   /** Screen content, laid out below the status bar. */
   children?: ReactNode
   /** Island size preset. Controlled when `onDynamicIslandTap` is set. */
   dynamicIslandSize?: DynamicIslandSize
-  /** Frame material. */
+  /** Frame finish: any official iPhone 11 – 18 Pro colour, by its Apple name. @default 'graphite' */
   frameColor?: PhoneFrameColor
   /** Time shown in the status bar. */
   time?: string

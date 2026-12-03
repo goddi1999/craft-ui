@@ -10,10 +10,12 @@ import {
   SIGNAL_BARS,
   WAVEFORM_BARS,
 } from './phone-frame.constants'
+import { IPHONE_FINISHES } from './phone-frame.finishes'
 import type { DynamicIslandSize, PhoneFrameColor } from './phone-frame.types'
+import { isWarmMetal } from './phone-frame.utils'
 
 export function RailButton({ frameColor, className }: { frameColor: PhoneFrameColor; className?: string }) {
-  const lighting = frameColor === 'gold' ? RAIL_LIGHTING.gold : RAIL_LIGHTING.neutral
+  const lighting = isWarmMetal(IPHONE_FINISHES[frameColor].hsl) ? RAIL_LIGHTING.gold : RAIL_LIGHTING.neutral
   return (
     <div
       aria-hidden
