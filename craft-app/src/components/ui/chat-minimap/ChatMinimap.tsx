@@ -1,38 +1,79 @@
 import { animate, motion, useReducedMotion } from 'motion/react'
 import { ArrowUp, ListTree } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 
+import { BlurredScrollArea } from '@/components/ui/blurred-scroll-area'
 import { cn } from '@/lib/utils'
 
-import { BLUR_PX, DIM, FLY, HIGHLIGHT_MS, JUMP_TOP, UNBLUR } from './chat-minimap.constants'
-import type { ChatMinimapProps, IndexItem, IndexPhase } from './chat-minimap.types'
+import { BLUR_PX, DIM, FLY, HIGHLIGHT_MS, JUMP_TOP, STACK_FADE, UNBLUR } from './chat-minimap.constants'
+import type { ChatMinimapProps, IndexItem, IndexPhase, StackFrame } from './chat-minimap.types'
 import { clamp, layoutBack, layoutIndex } from './chat-minimap.utils'
 
 const BUBBLE = 'm-0 rounded-[14px] px-3 py-1.5 text-[13px] leading-snug'
 
-type IndexState = { phase: IndexPhase; items: IndexItem[]; picked: string | null }
+type IndexState = { phase: IndexPhase; frame: StackFrame; items: IndexItem[]; picked: string | null }
 
 /** A chat transcript whose questions gather into a jump index above the composer. */
-export function ChatMinimap({ messages, placeholder = 'Send a message', onJump, className }: ChatMinimapProps) {
+export function ChatMinimap({
+  messages,
+  placeholder = 'Send a message',
+  visibleQuestions,
+  onJump,
+  className,
+}: ChatMinimapProps) {
   const reduced = useReducedMotion() ?? false
   const rootRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const composerRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const stackRef = useRef<HTMLOListElement>(null)
+  const stackViewportRef = useRef<HTMLDivElement>(null)
   const bubbles = useRef(new Map<string, HTMLElement>())
+  const focusAfterClose = useRef<HTMLElement | null>(null)
 
   const [index, setIndex] = useState<IndexState | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
 
   const questions = messages.filter((message) => message.role === 'user')
   const blurred = index !== null && index.phase !== 'settling'
+  const frame = index?.frame
 
   // a chat opens at its latest message
   useEffect(() => {
     const scroller = scrollerRef.current
     if (scroller) scroller.scrollTop = scroller.scrollHeight
   }, [])
+
+  // the stack opens scrolled to the newest question; `from` positions were measured that way.
+  // Runs before paint, and only when a new stack opens (the frame object lives for one opening)
+  useLayoutEffect(() => {
+    const viewport = stackViewportRef.current
+    if (frame && viewport) viewport.scrollTop = frame.content - frame.height
+  }, [frame])
+
+  // positions are measured once on open; if the chat is resized under an open stack, drop it
+  // rather than fly questions to places that no longer exist
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root || typeof ResizeObserver !== 'function') return
+    let first = true
+    const observer = new ResizeObserver(() => {
+      if (first) {
+        first = false
+        return
+      }
+      setIndex(null)
+    })
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
+
+  // inert elements refuse focus, so wait for the commit that lifts `inert` off the transcript
+  useEffect(() => {
+    if (index !== null || !focusAfterClose.current) return
+    focusAfterClose.current.focus({ preventScroll: true })
+    focusAfterClose.current = null
+  }, [index])
 
   useEffect(() => {
     if (!flash) return
@@ -50,7 +91,8 @@ export function ChatMinimap({ messages, placeholder = 'Send a message', onJump, 
     })
     if (measured.length === 0) return
     setFlash(null)
-    setIndex({ phase: 'open', items: layoutIndex(root, composer, measured), picked: null })
+    const { frame: nextFrame, items } = layoutIndex(root, composer, measured, visibleQuestions)
+    setIndex({ phase: 'open', frame: nextFrame, items, picked: null })
     // the newest question is nearest the composer; start there
     requestAnimationFrame(() => {
       const buttons = stackRef.current?.querySelectorAll<HTMLButtonElement>('button')
@@ -74,24 +116,34 @@ export function ChatMinimap({ messages, placeholder = 'Send a message', onJump, 
       else animate(scroller.scrollTop, target, { ...FLY, onUpdate: (value) => (scroller.scrollTop = value) })
     }
     // with reduced motion the scroll already happened, so measure without the delta
-    const items = layoutBack(root, index.items, bubbles.current, reduced ? 0 : delta)
-    setIndex({ phase: 'closing', items, picked })
+    const stackScrollTop = stackViewportRef.current?.scrollTop ?? 0
+    const items = layoutBack(root, index.items, bubbles.current, reduced ? 0 : delta, index.frame, stackScrollTop)
+    setIndex({ phase: 'closing', frame: index.frame, items, picked })
     // mark the original now, so it is already dark when it takes over from the flying copy
     setFlash(picked)
     if (picked) onJump?.(picked)
   }
 
   const settled = () => {
-    const picked = index?.picked ?? null
+    // focus moves once the stack is gone and the transcript is no longer inert (see effect below)
+    focusAfterClose.current = index?.picked ? bubbles.current.get(index.picked) ?? null : triggerRef.current
     setIndex(null)
-    if (picked) {
-      bubbles.current.get(picked)?.focus({ preventScroll: true })
-    } else {
-      triggerRef.current?.focus({ preventScroll: true })
-    }
   }
 
-  const onStackKeyDown = (event: KeyboardEvent) => {
+  // focus a question and scroll the stack just enough to clear it of the edge fades
+  const focusQuestion = (button: HTMLButtonElement | undefined) => {
+    const viewport = stackViewportRef.current
+    if (!button || !viewport) return
+    button.focus({ preventScroll: true })
+    const item = button.getBoundingClientRect()
+    const view = viewport.getBoundingClientRect()
+    const above = item.top - (view.top + STACK_FADE)
+    const below = item.bottom - (view.bottom - STACK_FADE)
+    const by = above < 0 ? above : below > 0 ? below : 0
+    if (by !== 0) viewport.scrollBy({ top: by, behavior: reduced ? 'auto' : 'smooth' })
+  }
+
+  const handleStackKeyDown = (event: KeyboardEvent) => {
     const buttons = Array.from(stackRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])
     const current = buttons.indexOf(document.activeElement as HTMLButtonElement)
     if (event.key === 'Escape') {
@@ -100,11 +152,17 @@ export function ChatMinimap({ messages, placeholder = 'Send a message', onJump, 
     } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       const next = clamp(current + (event.key === 'ArrowUp' ? -1 : 1), 0, buttons.length - 1)
-      buttons[next]?.focus({ preventScroll: true })
+      focusQuestion(buttons[next])
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
-      buttons[event.key === 'Home' ? 0 : buttons.length - 1]?.focus({ preventScroll: true })
+      focusQuestion(buttons[event.key === 'Home' ? 0 : buttons.length - 1])
     }
+  }
+
+  // a click on empty space closes the stack; a click on its scrollbar is scrolling, not closing
+  const handleBackdropClick = (event: MouseEvent) => {
+    if ((event.target as HTMLElement).closest('[data-slot=scroll-area-scrollbar]')) return
+    closeIndex(null)
   }
 
   return (
@@ -181,45 +239,58 @@ export function ChatMinimap({ messages, placeholder = 'Send a message', onJump, 
       </div>
 
       {index ? (
-        <nav aria-label="Questions in this chat" className="absolute inset-0 z-10" onClick={() => closeIndex(null)}>
-          <ol ref={stackRef} className="m-0 list-none p-0" onKeyDown={onStackKeyDown}>
-            {index.items.map((item, i) => {
-              const at = index.phase === 'open' ? item.to : (item.back ?? item.from)
-              const picked = index.picked === item.id
-              return (
-                <li key={item.id}>
-                  <motion.button
-                    type="button"
-                    tabIndex={index.phase === 'open' ? 0 : -1}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      closeIndex(item.id)
-                    }}
-                    initial={reduced ? { x: item.to.x, y: item.to.y, opacity: 0 } : { x: item.from.x, y: item.from.y }}
-                    animate={
-                      reduced
-                        ? { x: item.to.x, y: item.to.y, opacity: index.phase === 'open' || picked ? 1 : 0 }
-                        : { x: at.x, y: at.y }
-                    }
-                    transition={reduced ? { duration: 0.18 } : FLY}
-                    onAnimationComplete={() => {
-                      if (i === 0 && index.phase === 'closing') setIndex({ ...index, phase: 'settling' })
-                    }}
-                    className={cn(
-                      BUBBLE,
-                      'absolute top-0 left-0 text-left outline-none transition-colors duration-150 ease-out',
-                      'focus-visible:bg-[#151515] focus-visible:text-white',
-                      picked ? 'bg-[#151515] text-white' : 'bg-[#efefef] text-[#1b1b1b]',
-                      index.phase === 'open' && 'cursor-pointer hover:bg-[#151515] hover:text-white',
-                    )}
-                    style={{ width: item.width, height: item.height }}
-                  >
-                    {item.text}
-                  </motion.button>
-                </li>
-              )
-            })}
-          </ol>
+        <nav aria-label="Questions in this chat" className="absolute inset-0 z-10" onClick={handleBackdropClick}>
+          <BlurredScrollArea
+            className="absolute inset-x-0"
+            style={{ top: index.frame.top, height: index.frame.height }}
+            viewportRef={stackViewportRef}
+            viewportClassName="overscroll-contain"
+            shadowSize={STACK_FADE}
+          >
+            <ol
+              ref={stackRef}
+              className="relative m-0 list-none p-0"
+              style={{ height: index.frame.content }}
+              onKeyDown={handleStackKeyDown}
+            >
+              {index.items.map((item, i) => {
+                const at = index.phase === 'open' ? item.to : (item.back ?? item.from)
+                const picked = index.picked === item.id
+                return (
+                  <li key={item.id}>
+                    <motion.button
+                      type="button"
+                      tabIndex={index.phase === 'open' ? 0 : -1}
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        closeIndex(item.id)
+                      }}
+                      initial={reduced ? { x: item.to.x, y: item.to.y, opacity: 0 } : { x: item.from.x, y: item.from.y }}
+                      animate={
+                        reduced
+                          ? { x: item.to.x, y: item.to.y, opacity: index.phase === 'open' || picked ? 1 : 0 }
+                          : { x: at.x, y: at.y }
+                      }
+                      transition={reduced ? { duration: 0.18 } : FLY}
+                      onAnimationComplete={() => {
+                        if (i === 0 && index.phase === 'closing') setIndex({ ...index, phase: 'settling' })
+                      }}
+                      className={cn(
+                        BUBBLE,
+                        'absolute top-0 left-0 text-left outline-none transition-colors duration-150 ease-out',
+                        'focus-visible:bg-[#151515] focus-visible:text-white',
+                        picked ? 'bg-[#151515] text-white' : 'bg-[#efefef] text-[#1b1b1b]',
+                        index.phase === 'open' && 'cursor-pointer hover:bg-[#151515] hover:text-white',
+                      )}
+                      style={{ width: item.width, height: item.height }}
+                    >
+                      {item.text}
+                    </motion.button>
+                  </li>
+                )
+              })}
+            </ol>
+          </BlurredScrollArea>
         </nav>
       ) : null}
     </div>

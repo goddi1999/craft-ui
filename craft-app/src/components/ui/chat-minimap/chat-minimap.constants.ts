@@ -12,5 +12,11 @@ export const DIM = 0.55
 export const STACK_GAP = 6
 // space between the stack and the composer
 export const STACK_OFFSET = 12
+// the stack never runs above this line; past it, it scrolls
+export const STACK_TOP = 12
+// breathing room above the oldest question inside the scroller
+export const STACK_PAD = 8
+// height of the fade at a scrollable edge
+export const STACK_FADE = 36
 // where a picked question lands, from the top of the transcript
 export const JUMP_TOP = 56

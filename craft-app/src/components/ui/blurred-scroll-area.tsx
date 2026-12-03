@@ -14,6 +14,8 @@ type BlurredScrollAreaProps = React.ComponentPropsWithoutRef<typeof ScrollAreaPr
   /** Visually hides the horizontal scrollbar (`opacity-0 pointer-events-none`); viewport scrolling is unchanged. */
   hideHorizontalScrollBar?: boolean
   shadowSize?: number
+  /** Ref to the scrolling viewport, for reading or setting its scroll position. */
+  viewportRef?: React.Ref<HTMLDivElement>
 }
 
 type ShadowState = {
@@ -58,10 +60,19 @@ export function BlurredScrollArea({
   hideScrollBar = false,
   hideHorizontalScrollBar = true,
   shadowSize = 40,
+  viewportRef: viewportRefProp,
   ...props
 }: BlurredScrollAreaProps) {
   const resolvedScrollbars = scrollbars ?? orientation
   const viewportRef = React.useRef<HTMLDivElement>(null)
+  const setViewport = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      viewportRef.current = node
+      if (typeof viewportRefProp === 'function') viewportRefProp(node)
+      else if (viewportRefProp) viewportRefProp.current = node
+    },
+    [viewportRefProp],
+  )
   const [shadowState, setShadowState] = React.useState<ShadowState>({
     start: false,
     end: false,
@@ -162,7 +173,7 @@ export function BlurredScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
-        ref={viewportRef}
+        ref={setViewport}
         data-slot="blurred-scroll-area-viewport"
         style={viewportMaskStyle}
         className={cn(
