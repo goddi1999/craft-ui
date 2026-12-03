@@ -1,0 +1,1 @@
+export { DayRingsPage } from './page'
