@@ -1,0 +1,1 @@
+export { SilentSwitchPage } from './page'

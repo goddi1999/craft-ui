@@ -1,0 +1,1 @@
+export { PhotoSplatPage } from './page'

@@ -1,0 +1,1 @@
+export { DrumSliderPage } from './page'

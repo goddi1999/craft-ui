@@ -1,0 +1,1 @@
+export { ActivityBarsPage } from './page'

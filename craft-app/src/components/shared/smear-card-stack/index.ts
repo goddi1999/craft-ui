@@ -1,0 +1,1 @@
+export { SmearCardStackPage } from './page'

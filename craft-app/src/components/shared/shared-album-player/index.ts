@@ -1,0 +1,1 @@
+export { SharedAlbumPlayerPage } from './page'

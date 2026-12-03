@@ -1,0 +1,1 @@
+export { PostDeckPage } from './page'

@@ -1,0 +1,1 @@
+export { ChatMinimapPage } from './page'

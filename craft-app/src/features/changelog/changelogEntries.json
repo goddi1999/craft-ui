@@ -753,7 +753,7 @@
           "categories": ["effects"]
         },
         {
-          "slug": "pulse-heart",
+          "slug": "pulse-icon",
           "title": "Pulse Heart",
           "description": "A like pill that swells through a bezier overshoot on toggle, its count rolling like an odometer digit.",
           "categories": ["animation", "inputs"]

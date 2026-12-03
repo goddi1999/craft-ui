@@ -1,0 +1,1 @@
+export { ProximityGlowWindowPage } from './page'

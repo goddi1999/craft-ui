@@ -1,1 +1,0 @@
-export { PulseHeartPage } from './page'

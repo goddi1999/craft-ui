@@ -1,0 +1,1 @@
+export { SpatialNotesPage } from './page'

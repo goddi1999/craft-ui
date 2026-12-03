@@ -1,0 +1,1 @@
+export { PhotosViewerPage } from './page'

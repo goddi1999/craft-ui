@@ -1,0 +1,1 @@
+export { ClipPathTabsPage } from './page'
