@@ -25,3 +25,6 @@ dist-ssr
 
 # Source archives stay local
 *.zip
+
+# reanimate capture evidence
+.reanimate/

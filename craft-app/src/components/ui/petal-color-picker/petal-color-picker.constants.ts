@@ -46,6 +46,16 @@ export const RING_DELAY = { center: 0, inner: 0.02, outer: 0.05 } as const
 export const CLOSE_DURATION = 0.14
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
+// hover: an underdamped spring (damping ratio 0.55, ≈12 % overshoot) sampled into CSS linear(), so
+// it stays a transition — interruptible, off the main thread — but lands with a small bounce
+export const SPRING_EASE =
+  'linear(0, 0.04, 0.142, 0.281, 0.435, 0.589, 0.731, 0.853, 0.953, 1.028, 1.079, 1.111, 1.125, 1.125, 1.116, 1.101, 1.082, 1.062, 1.043, 1.027, 1.012, 1.001, 0.993, 0.988, 1)'
+
+// picking with the pointer: the flower stays open this long so the ripple can be seen, then folds
+export const PICK_HOLD_MS = 260
+// the ripple sweeps from the picked petal past the far edge of the disc
+export const RIPPLE_DURATION = 0.45
+
 // the conic rim runs the same hues as the outer ring
 export const RIM_GRADIENT =
   'conic-gradient(from 0deg, #ff6347, #ffd23f, #46e66c, #2fe3ef, #4ea4ff, #6c6cff, #b94cff, #ff4bd0, #f4475f, #ff6347)'

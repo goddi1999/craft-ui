@@ -81,7 +81,7 @@ export function PhoneFrame({
                 </AnimatePresence>
               </motion.button>
 
-              <div className="absolute inset-0 flex flex-col pt-14">{children}</div>
+              <div className="absolute inset-0 flex flex-col rounded-[inherit] pt-14">{children}</div>
 
               <div aria-hidden className="absolute bottom-2 left-1/2 h-1 w-32 -translate-x-1/2 rounded-full bg-foreground/80" />
             </div>

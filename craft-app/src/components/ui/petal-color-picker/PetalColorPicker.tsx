@@ -4,7 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 
 import { cn } from '@/lib/utils'
 
-import { Petal } from './petal-color-picker-parts'
+import { Petal, PickRipple, type PickPoint } from './petal-color-picker-parts'
 import {
   CENTER_COLOR,
   CLOSE_DURATION,
@@ -14,6 +14,7 @@ import {
   INNER_COLORS,
   OPEN_SPRING,
   OUTER_COLORS,
+  PICK_HOLD_MS,
   RIM_GRADIENT,
   TOOLBAR_BUTTON_CLASS,
 } from './petal-color-picker.constants'
@@ -52,9 +53,18 @@ export function PetalColorPicker({
   const triggerRef = useRef<HTMLButtonElement>(null)
   const petalRefs = useRef<(HTMLButtonElement | null)[]>([])
   const discId = useId()
+  const groupRef = useRef<HTMLDivElement>(null)
+  const closeTimer = useRef<number | undefined>(undefined)
+  const [ripple, setRipple] = useState<(PickPoint & { id: number }) | null>(null)
+  // bumps on every pick so the droplet pops even after the flower has folded away
+  const [picks, setPicks] = useState(0)
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), [])
 
   const close = (returnFocus: boolean) => {
+    window.clearTimeout(closeTimer.current)
     setOpen(false)
+    setRipple(null)
     setActive(null)
     if (returnFocus) triggerRef.current?.focus()
   }
@@ -86,10 +96,19 @@ export function PetalColorPicker({
     return () => document.removeEventListener('pointerdown', onPointerDown)
   }, [open])
 
-  const pick = (next: string) => {
+  const pick = (next: string, point: { x: number; y: number }, byPointer: boolean) => {
     if (valueProp === undefined) setUncontrolled(next)
     onValueChange?.(next)
-    close(true)
+    setPicks((count) => count + 1)
+    // keyboard picks and reduced motion fold straight away; a pointer pick holds the flower
+    // open a beat so the ripple is seen
+    if (!byPointer || reduced) {
+      close(true)
+      return
+    }
+    setRipple({ x: point.x, y: point.y, color: next, id: picks + 1 })
+    window.clearTimeout(closeTimer.current)
+    closeTimer.current = window.setTimeout(() => close(true), PICK_HOLD_MS)
   }
 
   const moveFocus = (order: number) => {
@@ -141,12 +160,20 @@ export function PetalColorPicker({
         }}
         className={cn(TOOLBAR_BUTTON_CLASS, open && 'bg-white/[.09] text-[#c9cbcf]')}
       >
-        <Droplet
+        <motion.span
+          key={picks}
           aria-hidden="true"
-          className="size-[18px] transition-[fill] duration-200"
-          strokeWidth={1.75}
-          style={{ fill: value === center.value ? 'transparent' : value, color: value === center.value ? undefined : value }}
-        />
+          className="grid place-items-center"
+          initial={picks === 0 || reduced ? false : { transform: 'scale(0.8)' }}
+          animate={{ transform: 'scale(1)' }}
+          transition={{ type: 'spring', duration: 0.45, bounce: 0.35, delay: PICK_HOLD_MS / 1000 }}
+        >
+          <Droplet
+            className="size-[18px] transition-[fill] duration-200"
+            strokeWidth={1.75}
+            style={{ fill: value === center.value ? 'transparent' : value, color: value === center.value ? undefined : value }}
+          />
+        </motion.span>
       </button>
 
       <AnimatePresence>
@@ -182,7 +209,7 @@ export function PetalColorPicker({
             >
               <div className="size-full rounded-full bg-[radial-gradient(circle_at_50%_30%,#2c2a2f_0%,#18181b_55%,#0f1012_100%)] shadow-[0_0_0_3px_#151517_inset,0_10px_24px_-6px_rgb(255_255_255/.06)_inset]" />
             </div>
-            <div role="radiogroup" aria-label={`${label}s`} className="absolute inset-0">
+            <div ref={groupRef} role="radiogroup" aria-label={`${label}s`} className="absolute inset-0">
               {petals.map((petal) => (
                 <Petal
                   key={`${petal.ring}-${petal.value}-${petal.order}`}
@@ -193,12 +220,13 @@ export function PetalColorPicker({
                   buttonRef={(node) => {
                     petalRefs.current[petal.order] = node
                   }}
-                  onPick={() => pick(petal.value)}
+                  onPick={(byPointer) => pick(petal.value, petal, byPointer)}
                   onActive={setActive}
                   onKeyDown={(event) => onPetalKeyDown(event, petal.order)}
                 />
               ))}
             </div>
+            {ripple ? <PickRipple key={ripple.id} point={ripple} size={size} sourceRef={groupRef} /> : null}
             {/* glass sheen over everything, clicks pass through */}
             <div
               aria-hidden="true"
