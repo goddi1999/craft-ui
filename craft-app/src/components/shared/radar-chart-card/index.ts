@@ -1,0 +1,1 @@
+export { RadarChartCardPage } from './page'

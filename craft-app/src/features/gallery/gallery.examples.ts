@@ -2,11 +2,24 @@ import {
   AccordionPage,
   GlowProgressPage,
   PhotoSplatPage,
+  StepsCardPage,
+  StageBarsCardPage,
+  SleepScoreCardPage,
+  ScatterChartCardPage,
+  AiImageGenerationPage,
+  HeatmapChartCardPage,
+  MostActiveDaysCardPage,
+  RadarChartCardPage,
+  RadialChartCardPage,
+  SankeyChartCardPage,
   ComposerLoaderPage,
   SwatchColorPickerPage,
-  ResearchLogPage,
   ComposerPanelPage,
   ComposerAttachmentsPage,
+  ActivityRingsCardPage,
+  ComboChartCardPage,
+  FunnelFlowCardPage,
+  ResearchLogPage,
   OutlineWipeButtonPage,
   FillSweepButtonPage,
   InsetCircleButtonPage,
@@ -298,6 +311,106 @@ import { sortNewestFirst } from './gallery.utils'
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   {
+    slug: 'steps-card',
+    addedAt: '2026-12-05',
+    title: 'Steps Card',
+    description:
+      'A week of steps as tall rounded bars over their own tracks, with a week-range switcher, a count-up total and an outline on the hovered day.',
+    tech: 'React · Motion',
+    categories: ['data', 'charts'],
+    page: StepsCardPage,
+  },
+  {
+    slug: 'stage-bars-card',
+    addedAt: '2026-12-05',
+    title: 'Stage Bars Card',
+    description:
+      'A funnel as a list: one coloured pill per stage over the track, with its icon, value and share of the top stage. Widths grow in and hover focuses a stage.',
+    tech: 'React · Motion',
+    categories: ['data', 'charts'],
+    page: StageBarsCardPage,
+  },
+  {
+    slug: 'sleep-score-card',
+    addedAt: '2026-12-05',
+    title: 'Sleep Score Card',
+    description:
+      'A segmented ring gauge for a night’s sleep score, with duration, bedtime and interruptions rows that focus their segment on hover.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'charts'],
+    page: SleepScoreCardPage,
+  },
+  {
+    slug: 'scatter-chart-card',
+    addedAt: '2026-12-05',
+    title: 'Scatter Chart Card',
+    description:
+      'One dot per record placed by two measures and sized by a third, grouped into coloured cohorts; hovering a dot swaps the headline and dims the other series.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'charts'],
+    page: ScatterChartCardPage,
+  },
+  {
+    slug: 'ai-image-generation',
+    addedAt: '2026-12-05',
+    title: 'AI Image Generation',
+    description:
+      'An image-generation chat: a live generation frame counts down over a rippling canvas, then reveals the image through a feathered radial mask, beside a masonry gallery of past results.',
+    tech: 'React · Motion · Canvas',
+    categories: ['media', 'effects'],
+    page: AiImageGenerationPage,
+  },
+  {
+    slug: 'heatmap-chart-card',
+    addedAt: '2026-12-05',
+    title: 'Heatmap Chart Card',
+    description:
+      'A two-axis heatmap in a card: each cell mixes the accent in by value, and hovering one rings it, darkens its row and column labels and swaps the headline.',
+    tech: 'React · CSS Grid',
+    categories: ['data', 'charts'],
+    page: HeatmapChartCardPage,
+  },
+  {
+    slug: 'most-active-days-card',
+    addedAt: '2026-12-05',
+    title: 'Most Active Days Card',
+    description:
+      'A week of activity as rounded bars, the busiest days marked, and a selected day that the Activity Rings Card can follow.',
+    tech: 'React · Motion',
+    categories: ['data', 'charts'],
+    page: MostActiveDaysCardPage,
+  },
+  {
+    slug: 'radar-chart-card',
+    addedAt: '2026-12-05',
+    title: 'Radar Chart Card',
+    description:
+      'A radar chart in a card with a count-up headline that follows the hovered axis, a delta chip and four looks: filled, dotted, lines and centre score.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'charts'],
+    page: RadarChartCardPage,
+  },
+  {
+    slug: 'radial-chart-card',
+    addedAt: '2026-12-05',
+    title: 'Radial Chart Card',
+    description:
+      'Rounded radial bars over a track with a count-up headline that follows the hovered ring, in plain, labelled, gridded and gauge looks.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'charts'],
+    page: RadialChartCardPage,
+  },
+  {
+    slug: 'sankey-chart-card',
+    addedAt: '2026-12-05',
+    title: 'Sankey Chart Card',
+    description:
+      'A flow diagram in a card: pill nodes, ribbons tinted by their source, values on the left and shares on the right, and hover that isolates a node or a link.',
+    tech: 'React · SVG',
+    categories: ['data', 'charts'],
+    page: SankeyChartCardPage,
+  },
+  {
     slug: 'composer-loader',
     addedAt: '2026-12-05',
     title: 'Composer Loader',
@@ -318,16 +431,6 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     page: SwatchColorPickerPage,
   },
   {
-    slug: 'research-log',
-    addedAt: '2026-12-05',
-    title: 'Research Log',
-    description:
-      'An agent research trail: each step is a search it ran or a page it opened, and steps that found something branch into their sources as stacked site marks.',
-    tech: 'React · Motion',
-    categories: ['data'],
-    page: ResearchLogPage,
-  },
-  {
     slug: 'composer-panel',
     addedAt: '2026-12-05',
     title: 'Composer Panel',
@@ -346,6 +449,46 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Motion · SVG',
     categories: ['inputs', 'media'],
     page: ComposerAttachmentsPage,
+  },
+  {
+    slug: 'activity-rings-card',
+    addedAt: '2026-12-05',
+    title: 'Activity Rings Card',
+    description:
+      'Concentric goal rings for move, exercise and stand, each one focusable on hover, with stat tiles underneath.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'charts'],
+    page: ActivityRingsCardPage,
+  },
+  {
+    slug: 'combo-chart-card',
+    addedAt: '2026-12-05',
+    title: 'Combo Chart Card',
+    description:
+      'Bars and a line on one canvas with their own axes. Hovering a category darkens its bar, pulses a dot on the line and swaps the headline.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'charts'],
+    page: ComboChartCardPage,
+  },
+  {
+    slug: 'funnel-flow-card',
+    addedAt: '2026-12-05',
+    title: 'Funnel Flow Card',
+    description:
+      'A horizontal funnel of tapering columns, each sized to its share of the first stage, with a percentage pill and hover focus.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'charts'],
+    page: FunnelFlowCardPage,
+  },
+  {
+    slug: 'research-log',
+    addedAt: '2026-12-05',
+    title: 'Research Log',
+    description:
+      'An agent research trail: each step is a search it ran or a page it opened, and steps that found something branch into their sources as stacked site marks.',
+    tech: 'React · Motion',
+    categories: ['data'],
+    page: ResearchLogPage,
   },
   {
     slug: 'photo-splat',

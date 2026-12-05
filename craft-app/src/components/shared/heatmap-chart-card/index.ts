@@ -1,0 +1,1 @@
+export { HeatmapChartCardPage } from './page'

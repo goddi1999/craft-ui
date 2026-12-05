@@ -1,0 +1,1 @@
+export { FunnelFlowCardPage } from './page'

@@ -1,0 +1,1 @@
+export { AiImageGenerationPage } from './page'

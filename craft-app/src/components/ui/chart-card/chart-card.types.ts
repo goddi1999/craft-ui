@@ -7,8 +7,8 @@ export type ChartCardTone = 'up' | 'down' | 'neutral'
 export type ChartCardDelta = { label: string; tone: ChartCardTone }
 
 export type ChartCardProps = ComponentProps<'section'> & {
-  /** A palette colour (or any CSS colour); children read it as `var(--chart-card-accent)`. @default 'blue' */
-  accent?: ChartColor | (string & {})
+  /** A palette colour; children read it as `var(--chart-card-accent)`. @default 'blue' */
+  accent?: ChartColor
 }
 
 export type ChartCardHeaderProps = Omit<ComponentProps<'div'>, 'children'> & {
@@ -39,7 +39,7 @@ export type ChartCardTile = {
   value: ReactNode
   hint?: ReactNode
   /** Square swatch before the label, e.g. the series colour. */
-  color?: ChartColor | (string & {})
+  color?: ChartColor
 }
 
 export type ChartCardTilesProps = Omit<ComponentProps<'div'>, 'children'> & {

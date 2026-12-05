@@ -15,9 +15,9 @@ export function accentMix(amount: number) {
   return `color-mix(in oklab, var(--chart-card-accent) ${percent}%, var(--chart-card-track))`
 }
 
-/** A palette key to its hex; any other CSS colour passes through unchanged. */
-export function chartColor(color: ChartColor | (string & {})) {
-  return color in CHART_COLORS ? CHART_COLORS[color as ChartColor] : color
+/** A palette key to its hex. */
+export function chartColor(color: ChartColor) {
+  return CHART_COLORS[color]
 }
 
 /** The nth series colour, cycling through `CHART_SERIES`. */
