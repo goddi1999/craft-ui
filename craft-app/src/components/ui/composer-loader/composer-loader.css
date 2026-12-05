@@ -1,0 +1,19 @@
+/* Composer Loader: the band is a dash on a pathLength=100 stroke, so moving
+ * the dash offset by -100 laps the pill exactly once per animation cycle. */
+@keyframes composer-loader-dash {
+  from {
+    stroke-dashoffset: 0;
+  }
+
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Reduced motion: freeze the lap where it is; the glow stays as a static
+ * highlight on the rim. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='composer-loader'] .composer-loader-stroke {
+    animation-play-state: paused !important;
+  }
+}

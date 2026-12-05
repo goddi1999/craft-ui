@@ -2,6 +2,11 @@ import {
   AccordionPage,
   GlowProgressPage,
   PhotoSplatPage,
+  ComposerLoaderPage,
+  SwatchColorPickerPage,
+  ResearchLogPage,
+  ComposerPanelPage,
+  ComposerAttachmentsPage,
   OutlineWipeButtonPage,
   FillSweepButtonPage,
   InsetCircleButtonPage,
@@ -292,6 +297,56 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'composer-loader',
+    addedAt: '2026-12-05',
+    title: 'Composer Loader',
+    description:
+      'A light band that circles a chat composer while the agent works, with a soft bloom bleeding inward. Toggling it fades the whole glow.',
+    tech: 'React · SVG',
+    categories: ['animation', 'inputs'],
+    page: ComposerLoaderPage,
+  },
+  {
+    slug: 'swatch-color-picker',
+    addedAt: '2026-12-05',
+    title: 'Swatch Color Picker',
+    description:
+      'Pick a colour by eye, by hex or from presets: a saturation field, hue and alpha rails, and a round swatch that opens the same editor in a popover.',
+    tech: 'React · React Aria',
+    categories: ['inputs'],
+    page: SwatchColorPickerPage,
+  },
+  {
+    slug: 'research-log',
+    addedAt: '2026-12-05',
+    title: 'Research Log',
+    description:
+      'An agent research trail: each step is a search it ran or a page it opened, and steps that found something branch into their sources as stacked site marks.',
+    tech: 'React · Motion',
+    categories: ['data'],
+    page: ResearchLogPage,
+  },
+  {
+    slug: 'composer-panel',
+    addedAt: '2026-12-05',
+    title: 'Composer Panel',
+    description:
+      'A two-row agent composer: prompt on top, then add menu, permission and model pickers, mic and send, with a status tab for branch, folder and context.',
+    tech: 'React · Motion',
+    categories: ['inputs'],
+    page: ComposerPanelPage,
+  },
+  {
+    slug: 'composer-attachments',
+    addedAt: '2026-12-05',
+    title: 'Composer Attachments',
+    description:
+      'The composer panel carrying files: image thumbnails and document tiles that upload one after another, a ring drawing round each tile as its percentage counts up.',
+    tech: 'React · Motion · SVG',
+    categories: ['inputs', 'media'],
+    page: ComposerAttachmentsPage,
+  },
   {
     slug: 'photo-splat',
     addedAt: '2026-11-28',

@@ -1,0 +1,1 @@
+export { ComposerAttachmentsPage } from './page'

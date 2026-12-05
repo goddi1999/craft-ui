@@ -1,0 +1,1 @@
+export { ComposerLoaderPage } from './page'
