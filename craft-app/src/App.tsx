@@ -1,7 +1,7 @@
 import { ThemeProvider } from 'next-themes'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
-import { DemoLayout } from '@/components/layout'
+import { AppScroll, DemoLayout } from '@/components/layout'
 import {
   AccordionPageTransitionPage,
   CurtainPageTransitionPage,
@@ -40,6 +40,7 @@ export function App() {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
       <BrowserRouter>
+        <AppScroll />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/changelog" element={<ChangelogPage />} />
