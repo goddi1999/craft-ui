@@ -1,0 +1,1 @@
+export { MasonryGalleryPage } from './page'
