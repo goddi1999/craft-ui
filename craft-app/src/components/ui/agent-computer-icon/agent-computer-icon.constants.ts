@@ -9,7 +9,8 @@ import type {
   ShapeRecipe,
 } from './agent-computer-icon.types'
 
-// the grokbots.ai studio palette first, then twelve more in the same flat, soft-saturated style
+// the grokbots.ai studio palette first, then the three chart tones the chart cards share
+// (lime, mint, lavender, same hexes as chart-card CHART_COLORS), then more in the same style
 export const BOT_COLORS = {
   ink: '#0a0a0c',
   brown: '#8b5e3c',
@@ -22,6 +23,9 @@ export const BOT_COLORS = {
   purple: '#8b5cf6',
   pink: '#e152b0',
   grey: '#a3a3a3',
+  lime: '#8ee000',
+  mint: '#00d1b2',
+  lavender: '#c27aff',
   cream: '#f1efe9',
   coral: '#f47560',
   rose: '#ec4f7a',
@@ -29,7 +33,6 @@ export const BOT_COLORS = {
   indigo: '#5a5cf0',
   navy: '#27408b',
   cyan: '#1fb5d4',
-  lime: '#9ccc3c',
   moss: '#6b8e3a',
   pine: '#2f7d5b',
   plum: '#7c3a73',

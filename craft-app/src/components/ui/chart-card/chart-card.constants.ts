@@ -1,6 +1,6 @@
 /**
  * The chart palette: the app's 11 agent-bot colours (agent-computer-icon BOT_COLORS, copied so
- * this folder stays self-contained) plus three BoardUI-style chart tones they don't cover.
+ * this folder stays self-contained) plus three BoardUI-style chart tones (lime, mint, lavender), which BOT_COLORS now carries too.
  */
 export const CHART_COLORS = {
   ink: '#0a0a0c',
