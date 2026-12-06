@@ -7,15 +7,25 @@ import {
   BOT_COLORS,
   BOT_FACE_NAMES,
   BOT_MOTIONS,
+  BOT_PRESET_NAMES,
+  BOT_PRESETS,
   BOT_SHAPES,
+  presetOf,
+  type BotFinish,
   type BotMotion,
+  type BotPresetName,
 } from '@/components/ui/agent-computer-icon'
 import { cn } from '@/lib/utils'
 
 import type { StudioLook } from './use-studio-url'
 
 const MOVES = BOT_MOTIONS.filter((motion) => motion !== 'idle')
+const CHARACTERS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'characters')
+const FRUITS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'fruits')
+// a character's own name without "The", so it fits under its tile
+const shortName = (preset: BotPresetName) => BOT_PRESETS[preset].name.replace(/^The /, '')
 const NAMES: Partial<Record<string, string>> = {
+  flame: 'Quiet Flame',
   wide: 'Wide eyes',
   notify: 'Notification',
   exclaim: 'Exclamation',
@@ -26,7 +36,8 @@ const pickOther = <T,>(list: readonly T[], not: T) => {
   return options[Math.floor(Math.random() * options.length)] ?? not
 }
 
-const CAPS = 'font-mono text-xs leading-4 font-medium tracking-widest text-muted-foreground uppercase'
+const CAPS =
+  'font-mono text-xs leading-4 font-medium tracking-widest text-muted-foreground uppercase'
 const GRID = 'grid border-t [clip-path:inset(1px_0_0_1px)] *:border-t *:border-l'
 const TILE =
   'relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 px-1.5 pt-4 pb-3 outline-none select-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:bg-muted'
@@ -44,7 +55,15 @@ function CheckBadge() {
   )
 }
 
-function Section({ label, value, children }: { label: string; value: string; children: ReactNode }) {
+function Section({
+  label,
+  value,
+  children,
+}: {
+  label: string
+  value: string
+  children: ReactNode
+}) {
   const id = useId()
   return (
     <section aria-labelledby={id} className="border-t first:border-t-0">
@@ -72,7 +91,8 @@ function RadioGrid<T extends string>({
 }: {
   label: string
   options: readonly T[]
-  value: T
+  /** null when no option matches, so the first one takes the tab stop. */
+  value: T | null
   onChange: (value: T) => void
   columns: 4 | 6
   renderOption: (option: T) => ReactNode
@@ -89,7 +109,7 @@ function RadioGrid<T extends string>({
     const step = steps[event.key]
     if (step === undefined) return
     event.preventDefault()
-    const index = options.indexOf(value)
+    const index = value === null ? -1 : options.indexOf(value)
     const next = options[(index + step + options.length) % options.length]
     onChange(next)
     const tiles = event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')
@@ -103,8 +123,9 @@ function RadioGrid<T extends string>({
       onKeyDown={handleKeyDown}
       className={cn(GRID, columns === 4 ? 'grid-cols-4' : 'grid-cols-6')}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const checked = option === value
+        const tabStop = checked || (value === null && index === 0)
         return (
           <button
             key={option}
@@ -113,7 +134,7 @@ function RadioGrid<T extends string>({
             aria-checked={checked}
             aria-label={optionLabel?.(option)}
             title={optionLabel?.(option)}
-            tabIndex={checked ? 0 : -1}
+            tabIndex={tabStop ? 0 : -1}
             data-checked={checked || undefined}
             onClick={() => onChange(option)}
             className={cn(TILE, tileClassName)}
@@ -134,17 +155,67 @@ export type BotStudioProps = {
   lookAtCursor: boolean
   animated: boolean
   online: boolean
+  finish: BotFinish
 }
 
 /** The grokbots.ai studio: the bot on the left, its look and its moves on the right. */
-export function BotStudio({ look, onLookChange, size, lookAtCursor, animated, online }: BotStudioProps) {
+export function BotStudio({
+  look,
+  onLookChange,
+  size,
+  lookAtCursor,
+  animated,
+  online,
+  finish,
+}: BotStudioProps) {
   const { shape, face, color } = look
+  const preset = presetOf(look)
   const [tab, setTab] = useState<'look' | 'move'>('look')
   const [playing, setPlaying] = useState<BotMotion | null>(null)
   const [playCount, setPlayCount] = useState(0)
   const tabsId = useId()
-  const name = `${nameOf(color)} ${nameOf(shape)} · ${nameOf(face)}`
-  const thumb = { shape, face, color, size: 56, paused: true, className: 'max-w-full' } as const
+  const name = preset
+    ? BOT_PRESETS[preset].name
+    : `${nameOf(color)} ${nameOf(shape)} · ${nameOf(face)}`
+  const thumb = {
+    shape,
+    face,
+    color,
+    finish,
+    size: 56,
+    paused: true,
+    className: 'max-w-full',
+  } as const
+  const pickPreset = (name: BotPresetName) => {
+    const { shape, face, color } = BOT_PRESETS[name]
+    onLookChange({ shape, face, color })
+  }
+  const presetGrid = (label: string, options: BotPresetName[], columns: 4 | 6) => (
+    <Section
+      label={label}
+      value={preset && options.includes(preset) ? BOT_PRESETS[preset].name : '—'}
+    >
+      <RadioGrid
+        label={label}
+        options={options}
+        value={preset && options.includes(preset) ? preset : null}
+        onChange={pickPreset}
+        columns={columns}
+        optionLabel={(option) => BOT_PRESETS[option].name}
+        renderOption={(option) => (
+          <>
+            <AgentComputerIcon
+              {...thumb}
+              shape={BOT_PRESETS[option].shape}
+              face={BOT_PRESETS[option].face}
+              color={BOT_PRESETS[option].color}
+            />
+            <span className={TILE_LABEL}>{shortName(option)}</span>
+          </>
+        )}
+      />
+    </Section>
+  )
 
   const surprise = () =>
     onLookChange({
@@ -188,12 +259,15 @@ export function BotStudio({ look, onLookChange, size, lookAtCursor, animated, on
           <div
             aria-hidden
             className="absolute inset-0 transition-[background] duration-500 motion-reduce:transition-none"
-            style={{ background: `radial-gradient(circle at 50% 50%, ${BOT_COLORS[color]}2e, transparent 58%)` }}
+            style={{
+              background: `radial-gradient(circle at 50% 50%, ${BOT_COLORS[color]}2e, transparent 58%)`,
+            }}
           />
           <AgentComputerIcon
             shape={shape}
             face={face}
             color={color}
+            finish={finish}
             size={size}
             online={online}
             animated={animated}
@@ -242,6 +316,8 @@ export function BotStudio({ look, onLookChange, size, lookAtCursor, animated, on
 
         {tab === 'look' ? (
           <div id={`${tabsId}-look-panel`} role="tabpanel" aria-labelledby={`${tabsId}-look`}>
+            {presetGrid('Characters', CHARACTERS, 4)}
+            {presetGrid('Fruits', FRUITS, 6)}
             <Section label="Shape" value={nameOf(shape)}>
               <RadioGrid
                 label="Shape"

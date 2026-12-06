@@ -6,10 +6,18 @@ export {
   BOT_MOTIONS,
   BOT_SHAPES,
 } from './agent-computer-icon.constants'
+export {
+  BOT_PRESET_NAMES,
+  BOT_PRESETS,
+  presetOf,
+  type BotPreset,
+  type BotPresetName,
+} from './agent-computer-icon.presets'
 export type {
   AgentComputerIconProps,
   BotColor,
   BotFace,
+  BotFinish,
   BotMotion,
   BotShape,
 } from './agent-computer-icon.types'

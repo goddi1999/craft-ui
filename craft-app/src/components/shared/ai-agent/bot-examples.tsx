@@ -1,10 +1,17 @@
 import { Check, Plus } from 'lucide-react'
 import { useState } from 'react'
 
-import { AgentComputerIcon, BOT_COLORS } from '@/components/ui/agent-computer-icon'
+import {
+  AgentComputerIcon,
+  BOT_COLORS,
+  BOT_PRESETS,
+  type BotFinish,
+  type BotPresetName,
+} from '@/components/ui/agent-computer-icon'
 import { cn } from '@/lib/utils'
 
 import { TEAM, type BotSample } from './bot-samples'
+import type { StudioLook } from './use-studio-url'
 
 const PRESS =
   'transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none'
@@ -117,5 +124,61 @@ export function BotRow({ bot }: { bot: BotSample }) {
         {added ? 'Added' : 'Add'}
       </button>
     </li>
+  )
+}
+
+/** A lineup of presets with name pills, like a character sheet. Picking one loads it into the studio. */
+export function BotLineup({
+  title,
+  presets,
+  finish,
+  onPick,
+  dark = false,
+}: {
+  title: string
+  presets: readonly BotPresetName[]
+  finish: BotFinish
+  onPick: (look: StudioLook) => void
+  dark?: boolean
+}) {
+  return (
+    <section
+      aria-label={title}
+      className={cn(
+        'w-full max-w-3xl rounded-[28px] bg-card px-6 py-8 text-card-foreground ring-1 ring-border',
+        dark && 'dark bg-[#050506]',
+      )}
+    >
+      <h3 className="mb-6 text-center font-mono text-xs tracking-widest text-muted-foreground uppercase">
+        {title}
+      </h3>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-4">
+        {presets.map((name) => {
+          const { shape, face, color, name: label } = BOT_PRESETS[name]
+          return (
+            <button
+              key={name}
+              type="button"
+              onClick={() => onPick({ shape, face, color })}
+              className={cn(
+                'group flex flex-col items-center gap-3 rounded-2xl py-2 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                PRESS,
+              )}
+            >
+              <AgentComputerIcon
+                shape={shape}
+                face={face}
+                color={color}
+                finish={finish}
+                size={88}
+              />
+              <span className="rounded-full border px-3 py-0.5 text-sm text-muted-foreground group-hover:text-foreground">
+                {label}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </section>
   )
 }

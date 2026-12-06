@@ -9,13 +9,17 @@ import {
   REST_LOOK,
   SCALE,
 } from './agent-computer-icon.constants'
+import { SHAPE_DETAILS } from './agent-computer-icon.details'
+import { eyeForm } from './agent-computer-icon.eyes'
 import { BOT_MOTION_DEFS } from './agent-computer-icon.poses'
 import type {
+  BotEye,
   BotFace,
   BotFrame,
   BotMotion,
   BotShape,
   BotState,
+  DetailFrame,
   EyeFrame,
   FacePose,
   Look,
@@ -27,10 +31,10 @@ import {
   clamp,
   easeOutQuint,
   eyeMatrix,
+  eyePath,
   idleMotion,
   lerp,
   outline,
-  pillPath,
   projectEyes,
   radians,
   radiusAt,
@@ -47,16 +51,29 @@ import {
 const progress = (morph: Morph<unknown>, t: number) =>
   morph.duration <= 0 ? 1 : easeOutQuint(clamp((t - morph.at) / morph.duration))
 
+// the breath is a half-percent stretch, too fine for `round`
+const fine = (value: number) => Math.round(value * 10000) / 10000
 const settled = <T>(to: T, at: number): Morph<T> => ({ from: to, to, at, duration: 0 })
 const mixPoint = (a: Point, b: Point, k: number) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) })
 
+/** Any two eyes morph: kinds reduce to the same knobs, so a pill can bend into an arc or fold into a chevron. */
+function mixEye(from: BotEye, to: BotEye, k: number): BotEye {
+  const a = eyeForm(from)
+  const b = eyeForm(to)
+  return {
+    w: lerp(from.w, to.w, k),
+    h: lerp(from.h, to.h, k),
+    tilt: lerp(from.tilt, to.tilt, k),
+    open: lerp(from.open, to.open, k),
+    kind: k < 0.5 ? from.kind : to.kind,
+    bend: lerp(a.bend, b.bend, k),
+    fold: lerp(a.fold, b.fold, k),
+    corner: lerp(a.corner, b.corner, k),
+  }
+}
+
 function mixFace<T extends FacePose>(from: T, to: T, k: number): FacePose {
-  const eye = (side: 0 | 1) => ({
-    w: lerp(from.eyes[side].w, to.eyes[side].w, k),
-    h: lerp(from.eyes[side].h, to.eyes[side].h, k),
-    tilt: lerp(from.eyes[side].tilt, to.eyes[side].tilt, k),
-    open: lerp(from.eyes[side].open, to.eyes[side].open, k),
-  })
+  const eye = (side: 0 | 1) => mixEye(from.eyes[side], to.eyes[side], k)
   return {
     gaze: {
       yaw: lerp(from.gaze.yaw, to.gaze.yaw, k),
@@ -122,14 +139,44 @@ function offsetFor(shape: BotShape, face: BotFace, motion: BotMotion) {
 function offsetAt(state: BotState, t: number, motion: BotMotion) {
   const faceK = progress(state.face, t)
   const forShape = (shape: BotShape) =>
-    mixPoint(offsetFor(shape, state.face.fromKey, motion), offsetFor(shape, state.face.key, motion), faceK)
-  return mixPoint(forShape(state.shape.fromKey), forShape(state.shape.key), progress(state.shape, t))
+    mixPoint(
+      offsetFor(shape, state.face.fromKey, motion),
+      offsetFor(shape, state.face.key, motion),
+      faceK,
+    )
+  return mixPoint(
+    forShape(state.shape.fromKey),
+    forShape(state.shape.key),
+    progress(state.shape, t),
+  )
 }
 
 function radiiAt(state: BotState, t: number) {
   const { from, to } = state.shape
   const k = progress(state.shape, t)
   return k >= 1 ? to : to.map((radius, index) => lerp(from[index] ?? radius, radius, k))
+}
+
+type DetailAlpha = Partial<Record<BotShape, number>>
+
+/** How much of each shape's details shows: the old shape's fade out as the new one's fade in. */
+function detailAlphaAt(state: BotState, t: number): DetailAlpha {
+  const { from, to } = state.details
+  const k = progress(state.details, t)
+  if (k >= 1) return to
+  const keys = new Set([...Object.keys(from), ...Object.keys(to)] as BotShape[])
+  const alpha: DetailAlpha = {}
+  for (const key of keys) alpha[key] = lerp(from[key] ?? 0, to[key] ?? 0, k)
+  return alpha
+}
+
+/** The shapes whose details are on screen or easing in or out, for the view to mount. */
+export function detailKeys(state: BotState, t: number) {
+  const alpha = { ...detailAlphaAt(state, t) }
+  for (const [key, value] of Object.entries(state.details.to)) alpha[key as BotShape] ||= value
+  return (Object.keys(alpha) as BotShape[]).filter(
+    (key) => SHAPE_DETAILS[key] && (alpha[key] ?? 0) > 0,
+  )
 }
 
 function faceAt(state: BotState, t: number): FacePose {
@@ -175,7 +222,8 @@ function composed(state: BotState, t: number, radii: readonly number[], face: Fa
     if (from) {
       const k = easeOutQuint(clamp((t - at) / def.morph))
       pose = mixPose(from, pose, k)
-      if (state.motion.previous) offset = mixPoint(offsetAt(state, t, state.motion.previous), offset, k)
+      if (state.motion.previous)
+        offset = mixPoint(offsetAt(state, t, state.motion.previous), offset, k)
     }
   }
   return { pose, offset }
@@ -190,6 +238,7 @@ export function createBotState(
 ): BotState {
   return {
     shape: { ...settled(SHAPE_RADII[shape], t), key: shape, fromKey: shape },
+    details: settled<DetailAlpha>({ [shape]: 1 }, t),
     face: { ...settled<FacePose>(BOT_FACES[face], t), key: face, fromKey: face },
     look: settled(REST_LOOK, t),
     motion: { current: motion, previous: null, at: t, previousAt: t, frozen: null },
@@ -201,7 +250,15 @@ export function createBotState(
 export function setShape(state: BotState, shape: BotShape, t: number, duration = MORPH) {
   if (shape === state.shape.key) return
   const from = radiiAt(state, t)
-  state.shape = { from, to: SHAPE_RADII[shape], at: t, duration, key: shape, fromKey: state.shape.key }
+  state.shape = {
+    from,
+    to: SHAPE_RADII[shape],
+    at: t,
+    duration,
+    key: shape,
+    fromKey: state.shape.key,
+  }
+  state.details = { from: detailAlphaAt(state, t), to: { [shape]: 1 }, at: t, duration }
 }
 
 export function setFace(state: BotState, face: BotFace, t: number, duration = MORPH) {
@@ -258,7 +315,12 @@ export function sampleBot(state: BotState, t: number, idle: boolean): BotFrame {
   const lid = Math.min(life.lid, hover < 1 ? Math.abs(2 * hover - 1) : 1)
   const shiftX = pose.offX + life.driftX
   const shiftY = pose.offY + life.driftY
-  const sil = { ...pose.sil, cx: pose.sil.cx + shiftX, cy: pose.sil.cy + shiftY, sy: pose.sil.sy * life.breath }
+  const sil = {
+    ...pose.sil,
+    cx: pose.sil.cx + shiftX,
+    cy: pose.sil.cy + shiftY,
+    sy: pose.sil.sy * life.breath,
+  }
   const edge = (x: number, y: number) => radiusAt(pose.sil.radii, Math.atan2(y, x) - pose.sil.rot)
 
   const eyes = eyesOn
@@ -269,7 +331,7 @@ export function sampleBot(state: BotState, t: number, idle: boolean): BotFrame {
         const [a, b, c, d] = eyeMatrix(p, eye.tilt)
         const open = EYE_MIN_OPEN + (1 - EYE_MIN_OPEN) * clamp(Math.min(lid, eye.open))
         return {
-          d: pillPath(eye.w * SCALE, eye.h * SCALE),
+          d: eyePath(eye),
           transform: `matrix(${round(a)},${round(b * open)},${round(c)},${round(d * open)},${round(p.x * k + (shiftX + offset.x) * SCALE)},${round(p.y * k + (shiftY + offset.y) * SCALE)})`,
           opacity: round(pose.eyeAlpha * clamp(p.depth / EYE_FADE_DEPTH)),
         }
@@ -280,8 +342,21 @@ export function sampleBot(state: BotState, t: number, idle: boolean): BotFrame {
   const badgeEdge = edge(Math.cos(badgeAngle), Math.sin(badgeAngle)) * DOT.distance
   const notifEdge = pose.notif ? edge(pose.notif.x, pose.notif.y) : 1
 
+  // details ride on the body: its centre, turn and stretch, and fade when a state replaces it
+  const detailAlpha = detailAlphaAt(state, t)
+  const details: DetailFrame = {
+    alpha: Object.fromEntries(
+      (Object.keys(detailAlpha) as BotShape[]).map((key) => [
+        key,
+        round((detailAlpha[key] ?? 0) * pose.badge),
+      ]),
+    ),
+    transform: `translate(${round(sil.cx * SCALE)} ${round(sil.cy * SCALE)}) rotate(${round((sil.rot * 180) / Math.PI)}) scale(${fine(sil.sx)} ${fine(sil.sy)})`,
+  }
+
   return {
     body: smoothPath(outline(sil)),
+    details,
     bodyAlpha: round(pose.bodyAlpha),
     eyes,
     badge: {

@@ -16,6 +16,7 @@ import {
 } from './agent-computer-icon.constants'
 import {
   createBotState,
+  detailKeys,
   isLooking,
   isMorphing,
   sampleBot,
@@ -24,6 +25,7 @@ import {
   setMotion,
   setShape,
 } from './agent-computer-icon.engine'
+import { SHAPE_DETAILS } from './agent-computer-icon.details'
 import { playLength } from './agent-computer-icon.poses'
 import type {
   BotEffects,
@@ -37,7 +39,7 @@ import { clamp, easeOutQuint, lidAt } from './agent-computer-icon.utils'
 
 export type BotRefs = {
   svg: RefObject<SVGSVGElement | null>
-  body: RefObject<SVGRectElement | null>
+  body: RefObject<SVGGElement | null>
   shape: RefObject<SVGPathElement | null>
   eyes: readonly RefObject<SVGPathElement | null>[]
   notch: RefObject<SVGCircleElement | null>
@@ -45,7 +47,11 @@ export type BotRefs = {
 }
 
 type Options = { animated: boolean; lookAtCursor: boolean; reduced: boolean; paused: boolean }
-type Handlers = { effects: (effects: BotEffects) => void; end: (motion: BotMotion) => void }
+type Handlers = {
+  effects: (effects: BotEffects) => void
+  end: (motion: BotMotion) => void
+  details: (keys: BotShape[]) => void
+}
 
 const hasEffects = (effects: BotEffects) =>
   effects.arcs.length > 0 || effects.dots.length > 0 || effects.notif !== null
@@ -86,6 +92,15 @@ function createBotController(refs: BotRefs, state: BotState, handlers: RefObject
       setAttr(element, 'transform', eye.transform)
       setAttr(element, 'opacity', eye.opacity)
     })
+    const svg = refs.svg.current
+    if (svg) {
+      svg.querySelectorAll<SVGGElement>('[data-detail]').forEach((group) => {
+        setAttr(group, 'opacity', next.details.alpha[group.dataset.detail as BotShape] ?? 0)
+      })
+      svg.querySelectorAll('[data-detail-move]').forEach((group) => {
+        setAttr(group, 'transform', next.details.transform)
+      })
+    }
     const badge = [
       [refs.notch.current, DOT.radius + DOT.gap],
       [refs.dot.current, DOT.radius],
@@ -173,8 +188,16 @@ function createBotController(refs: BotRefs, state: BotState, handlers: RefObject
     if (event.pointerType === 'touch' || !svg) return
     const box = svg.getBoundingClientRect()
     pointer = {
-      nx: clamp((event.clientX - (box.left + box.width / 2)) / Math.max(1, window.innerWidth / 2), -1, 1),
-      ny: clamp((event.clientY - (box.top + box.height / 2)) / Math.max(1, window.innerHeight / 2), -1, 1),
+      nx: clamp(
+        (event.clientX - (box.left + box.width / 2)) / Math.max(1, window.innerWidth / 2),
+        -1,
+        1,
+      ),
+      ny: clamp(
+        (event.clientY - (box.top + box.height / 2)) / Math.max(1, window.innerHeight / 2),
+        -1,
+        1,
+      ),
     }
     lastMove = performance.now()
   }
@@ -212,6 +235,7 @@ function createBotController(refs: BotRefs, state: BotState, handlers: RefObject
     },
     setShape(shape: BotShape) {
       setShape(state, shape, t, still() ? 0 : undefined)
+      handlers.current.details(detailKeys(state, t))
       run()
     },
     setFace(face: BotFace) {
@@ -225,10 +249,13 @@ function createBotController(refs: BotRefs, state: BotState, handlers: RefObject
         setMotion(state, motion, t - MOTION_STILLS[motion], true)
         // reduced motion still settles back to idle after the state's length; a paused bot holds
         if (options.reduced && !options.paused && motion !== 'idle') {
-          endTimer = window.setTimeout(() => {
-            finish()
-            paint()
-          }, playLength(motion) * 1000)
+          endTimer = window.setTimeout(
+            () => {
+              finish()
+              paint()
+            },
+            playLength(motion) * 1000,
+          )
         }
       } else if (motion !== 'idle' || playing()) {
         setMotion(state, motion, t)
@@ -289,7 +316,13 @@ export function useBotMotion({
     return sampleBot(state, START_TIME, animated && !still)
   })
   const [effects, setEffects] = useState<BotEffects>(initial.effects)
-  const handlers = useRef<Handlers>({ effects: setEffects, end: () => {} })
+  // which shapes' details are mounted; changes with the shape, never per frame
+  const [details, setDetails] = useState<BotShape[]>(() => (SHAPE_DETAILS[shape] ? [shape] : []))
+  const handlers = useRef<Handlers>({
+    effects: setEffects,
+    end: () => {},
+    details: (keys) => setDetails((current) => (current.join() === keys.join() ? current : keys)),
+  })
 
   useLayoutEffect(() => {
     handlers.current.end = (ended) => onMotionEnd?.(ended)
@@ -321,12 +354,16 @@ export function useBotMotion({
   useLayoutEffect(() => {
     controller.current?.play(motion)
   }, [motion, motionKey, paused])
-  // a newly mounted status dot needs placing even when nothing else is moving
+  // a newly mounted status dot or detail group needs placing even when nothing else is moving
   useLayoutEffect(() => {
     if (online) controller.current?.paint()
   }, [online])
+  const detailList = details.join()
+  useLayoutEffect(() => {
+    controller.current?.paint()
+  }, [detailList])
 
   const blink = () => controller.current?.blink()
 
-  return { initial, effects, blink }
+  return { initial, effects, details, blink }
 }

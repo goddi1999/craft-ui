@@ -5,14 +5,17 @@ import {
   BLINK_LENGTH,
   BLINK_LOOP,
   FIT,
+  LIGHT,
   RADII,
   SCALE,
   SHAPE_RECIPES,
   WANDER,
 } from './agent-computer-icon.constants'
+import { eyeBox, eyeForm, isPillEye } from './agent-computer-icon.eyes'
 import type {
   ArcFrame,
   ArcSeed,
+  BotEye,
   BotShape,
   FacePose,
   Gaze,
@@ -137,12 +140,41 @@ function circleUnion(circles: readonly (readonly number[])[]) {
   })
 }
 
-function buildRadii(recipe: ShapeRecipe): number[] {
+/** A closed Catmull-Rom curve through the points, `steps` samples per span. */
+function smoothLoop(points: readonly (readonly [number, number])[], steps = 10) {
+  const count = points.length
+  const out: Point[] = []
+  for (let index = 0; index < count; index += 1) {
+    const [p0, p1, p2, p3] = [-1, 0, 1, 2].map((k) => points[(index + k + count) % count])
+    for (let step = 0; step < steps; step += 1) {
+      const t = step / steps
+      const [t2, t3] = [t * t, t * t * t]
+      const at = (axis: 0 | 1) =>
+        0.5 *
+        (2 * p1[axis] +
+          (p2[axis] - p0[axis]) * t +
+          (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2 +
+          (3 * p1[axis] - p0[axis] - 3 * p2[axis] + p3[axis]) * t3)
+      out.push({ x: at(0), y: at(1) })
+    }
+  }
+  return out
+}
+
+/** Scales radii so the longest is `peak`; without a peak they stay as drawn. */
+function fitPeak(radii: number[], peak?: number) {
+  if (peak === undefined) return { radii, scale: 1 }
+  const max = Math.max(...radii)
+  return max > 0 ? { radii: normalize(radii, peak), scale: peak / max } : { radii, scale: 1 }
+}
+
+/** The 64 radii of a recipe, and how much they were scaled from the recipe's own units. */
+function buildShape(recipe: ShapeRecipe): { radii: number[]; scale: number } {
   switch (recipe.kind) {
     case 'circle':
-      return [...UNIT]
+      return { radii: [...UNIT], scale: 1 }
     case 'waves':
-      return normalize(
+      return fitPeak(
         ANGLES.map((a) =>
           recipe.waves.reduce((sum, [n, amp, phase]) => sum + amp * Math.cos(n * a + phase), 1),
         ),
@@ -153,22 +185,39 @@ function buildRadii(recipe: ShapeRecipe): number[] {
       const radii = ANGLES.map(
         (_, index) => (Math.abs(COS[index]) ** n + Math.abs(SIN[index]) ** n) ** (-1 / n),
       )
-      return normalize(radii, recipe.peak)
+      return fitPeak(radii, recipe.peak)
     }
-    case 'hull': {
-      const radii = castRadii(hull(recipe.from, recipe.to))
-      return recipe.peak ? normalize(radii, recipe.peak) : radii
-    }
+    case 'hull':
+      return fitPeak(castRadii(hull(recipe.from, recipe.to)), recipe.peak)
     case 'polygon':
-      return roundedPolygon(recipe.sides, recipe.radius, recipe.corner, recipe.rotate)
+      return {
+        radii: roundedPolygon(recipe.sides, recipe.radius, recipe.corner, recipe.rotate),
+        scale: 1,
+      }
     case 'circles':
-      return normalize(circleUnion(recipe.circles), recipe.peak)
+      return fitPeak(circleUnion(recipe.circles), recipe.peak)
+    case 'points': {
+      const outline =
+        recipe.smooth === false
+          ? recipe.points.map(([x, y]) => ({ x, y }))
+          : smoothLoop(recipe.points)
+      return fitPeak(castRadii(outline), recipe.peak)
+    }
   }
 }
 
+const SHAPES = Object.entries(SHAPE_RECIPES).map(
+  ([key, recipe]) => [key, buildShape(recipe)] as const,
+)
+
 export const SHAPE_RADII = Object.fromEntries(
-  Object.entries(SHAPE_RECIPES).map(([key, recipe]) => [key, buildRadii(recipe)]),
+  SHAPES.map(([key, shape]) => [key, shape.radii]),
 ) as Record<BotShape, number[]>
+
+/** How much each shape was scaled to fit, so its details can be drawn in the recipe's units. */
+export const SHAPE_SCALE = Object.fromEntries(
+  SHAPES.map(([key, shape]) => [key, shape.scale]),
+) as Record<BotShape, number>
 
 /** A plain silhouette: every radius `radius`, or the given radii. */
 export const silhouette = (
@@ -225,6 +274,72 @@ export function pillPath(width: number, height: number) {
   const r = round(Math.min(x, y))
   const [l, t, rr, b] = [round(-x), round(-y), round(x), round(y)]
   return `M${l} ${round(-y + r)}A${r} ${r} 0 0 1 ${round(-x + r)} ${t}L${round(x - r)} ${t}A${r} ${r} 0 0 1 ${rr} ${round(-y + r)}L${rr} ${round(y - r)}A${r} ${r} 0 0 1 ${round(x - r)} ${b}L${round(-x + r)} ${b}A${r} ${r} 0 0 1 ${l} ${round(y - r)}Z`
+}
+
+const mixPoints = (a: Point, b: Point, k: number) => ({
+  x: lerp(a.x, b.x, k),
+  y: lerp(a.y, b.y, k),
+})
+
+/** Points round a rounded rectangle centred on the origin, clockwise from its lower right corner. */
+function roundedRect(x: number, y: number, r: number, arc = 8, edge = 8) {
+  const corners = [
+    [x - r, y - r],
+    [-(x - r), y - r],
+    [-(x - r), -(y - r)],
+    [x - r, -(y - r)],
+  ]
+  const points: Point[] = []
+  corners.forEach(([cx, cy], index) => {
+    for (let k = 0; k <= arc; k += 1) {
+      const a = ((index + k / arc) * Math.PI) / 2
+      points.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r })
+    }
+    const from = points[points.length - 1]
+    const [nx, ny] = corners[(index + 1) % 4]
+    const a = ((index + 1) * Math.PI) / 2
+    const to = { x: nx + Math.cos(a) * r, y: ny + Math.sin(a) * r }
+    for (let k = 1; k < edge; k += 1) points.push(mixPoints(from, to, k / edge))
+  })
+  return points
+}
+
+/**
+ * Any eye kind as one path centred on the origin. Pills keep their exact arc path; the rest are a
+ * rounded rectangle arched by `bend` (along its width) and folded by `fold` (along its height).
+ */
+export function eyePath(eye: BotEye) {
+  if (isPillEye(eye)) return pillPath(eye.w * SCALE, eye.h * SCALE)
+  const { bend, fold, corner } = eyeForm(eye)
+  const x = Math.max(eye.w * SCALE, 0.01) / 2
+  const y = Math.max(eye.h * SCALE, 0.01) / 2
+  const b = bend * SCALE
+  const f = fold * SCALE
+  // a slightly softened |y|, so a chevron's point is round rather than a cusp
+  const soft = 0.3 * y
+  const reach = Math.hypot(y, soft) - soft
+  const points = roundedRect(x, y, clamp(corner) * Math.min(x, y)).map((point) => ({
+    x: point.x + f * ((Math.hypot(point.y, soft) - soft) / reach - 0.5),
+    y: point.y + b * ((point.x / x) ** 2 - 0.5),
+  }))
+  return polygonPath(points)
+}
+
+/** Relative luminance of a `#rrggbb` colour, or null for anything else. */
+export function luminance(color: string) {
+  const match = /^#([0-9a-f]{6})$/i.exec(color)
+  if (!match) return null
+  const channel = (offset: number) => {
+    const c = parseInt(match[1].slice(offset, offset + 2), 16) / 255
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
+}
+
+/** Light eyes on a dark or bright body, dark ones on a pale body. */
+export function eyeTone(body: string) {
+  const light = luminance(body)
+  return light !== null && light > LIGHT.paleBody ? LIGHT.eye.dark : LIGHT.eye.light
 }
 
 /* Eyes: two points on a sphere, turned by the gaze and spread `split` degrees apart. */
@@ -293,8 +408,9 @@ function footprints(face: FacePose, radii: readonly number[]): Print[] {
     if (p.depth <= 0.02) return
     const eye = face.eyes[side]
     const m = eyeMatrix(p, eye.tilt)
-    const halfW = Math.max(SCALE * eye.w, 0.01) / 2
-    const halfH = Math.max(SCALE * eye.h, 0.01) / 2
+    const box = eyeBox(eye)
+    const halfW = Math.max(SCALE * box.w, 0.01) / 2
+    const halfH = Math.max(SCALE * box.h, 0.01) / 2
     const r = Math.min(halfW, halfH)
     const tall = halfH > halfW
     const half = tall ? halfH - r : halfW - r
@@ -381,7 +497,8 @@ export function solveOffset(radii: readonly number[], face: FacePose): Point {
     if (fit(dx * reach, dy * reach) < target) {
       for (const probe of FIT.probes) {
         const value = fit(dx * reach * probe, dy * reach * probe)
-        if (value > fallback.fit) fallback = { x: dx * reach * probe, y: dy * reach * probe, fit: value }
+        if (value > fallback.fit)
+          fallback = { x: dx * reach * probe, y: dy * reach * probe, fit: value }
       }
       continue
     }
@@ -435,12 +552,16 @@ export function lidAt(time: number) {
   for (const at of BLINKS) {
     if (t < at) break
     const k = (t - at) / BLINK_LENGTH
-    if (k >= 0 && k <= 1) return k < BLINK_CLOSE ? 1 - k / BLINK_CLOSE : (k - BLINK_CLOSE) / (1 - BLINK_CLOSE)
+    if (k >= 0 && k <= 1)
+      return k < BLINK_CLOSE ? 1 - k / BLINK_CLOSE : (k - BLINK_CLOSE) / (1 - BLINK_CLOSE)
   }
   return 1
 }
 
-export function idleMotion(t: number, { wander, blink, float }: { wander: number; blink: boolean; float: boolean }) {
+export function idleMotion(
+  t: number,
+  { wander, blink, float }: { wander: number; blink: boolean; float: boolean },
+) {
   const [breathAmp, breathPeriod] = WANDER.breath
   return {
     yaw: waves(t, WANDER.yaw) * wander,
@@ -473,7 +594,10 @@ function hue(degrees: number, saturation = 0.55, lightness = 0.62) {
             : h < 300
               ? [x, 0, chroma]
               : [chroma, 0, x]
-  const hex = (channel: number) => Math.round((channel + m) * 255).toString(16).padStart(2, '0')
+  const hex = (channel: number) =>
+    Math.round((channel + m) * 255)
+      .toString(16)
+      .padStart(2, '0')
   return `#${hex(r)}${hex(g)}${hex(b)}`
 }
 

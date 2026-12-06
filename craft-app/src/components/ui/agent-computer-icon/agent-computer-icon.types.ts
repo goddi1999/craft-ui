@@ -29,8 +29,27 @@ export type Point = { x: number; y: number }
 /** Where the face points, in degrees. Eyes sit on a sphere, so yaw and pitch slide them around it. */
 export type Gaze = { yaw: number; pitch: number; roll: number }
 
-/** One eye: a pill `w` wide and `h` tall (1 = the body radius), tilted in degrees, `open` from 0 to 1. */
-export type BotEye = { w: number; h: number; tilt: number; open: number }
+/** How an eye is drawn. Every kind reduces to the same knobs (see `EyeForm`), so any two morph. */
+export type EyeKind = 'pill' | 'arc' | 'chevron' | 'block'
+
+/**
+ * One eye: `w` wide and `h` tall (1 = the body radius), tilted in degrees, `open` from 0 to 1.
+ * Without `kind` it is a pill. `bend` arches a wide eye (> 0 is ^, < 0 is u), `fold` bends a tall
+ * one into a chevron (> 0 is <, < 0 is >), `corner` rounds its corners (1 = fully round).
+ */
+export type BotEye = {
+  w: number
+  h: number
+  tilt: number
+  open: number
+  kind?: EyeKind
+  bend?: number
+  fold?: number
+  corner?: number
+}
+
+/** The knobs every eye kind reduces to, in body units. */
+export type EyeForm = { bend: number; fold: number; corner: number }
 
 export type FacePose = { gaze: Gaze; split: number; eyes: readonly [BotEye, BotEye] }
 
@@ -47,6 +66,40 @@ export type ShapeRecipe =
     }
   | { kind: 'polygon'; sides: number; radius: number; corner: number; rotate: number }
   | { kind: 'circles'; circles: readonly (readonly [number, number, number])[]; peak: number }
+  /** A closed outline through `[x, y]` points, smoothed into a curve unless `smooth` is false. */
+  | {
+      kind: 'points'
+      points: readonly (readonly [number, number])[]
+      smooth?: boolean
+      peak?: number
+    }
+
+/** A detail's colour: a palette colour, the body's own fill, or a white or black wash over it. */
+export type DetailTone = BotColor | 'body' | 'light' | 'shade'
+
+/**
+ * One piece of a shape's decoration, as a path in the shape's own units (radius 1).
+ * `back` sits behind the body, `clip` is painted on the body and cut to its outline, `front` sits on top.
+ */
+export type DetailPart = {
+  layer: 'back' | 'clip' | 'front'
+  d: string
+  fill?: DetailTone
+  stroke?: DetailTone
+  /** Stroke width in body units. */
+  width?: number
+  opacity?: number
+}
+
+/** A shape's fruit or character details: stems, leaves, seeds, and a band just inside its outline. */
+export type ShapeDetail = {
+  parts: readonly DetailPart[]
+  /** A band of `width` body units painted along the inside of the outline, like a skin. */
+  rim?: { tone: DetailTone; width: number }
+}
+
+/** How the body is painted: one flat fill, or softly lit with a frosted rim and light eyes. */
+export type BotFinish = 'flat' | 'soft'
 
 /** The body outline: 64 radii, turned by `rot`, moved by `cx`/`cy` and stretched by `sx`/`sy`. */
 export type Silhouette = {
@@ -126,6 +179,8 @@ export type Morph<T> = { from: T; to: T; at: number; duration: number }
 
 export type BotState = {
   shape: Morph<readonly number[]> & { key: BotShape; fromKey: BotShape }
+  /** How much of each shape's details shows, keyed by shape; crossfades the way the outline morphs. */
+  details: Morph<Partial<Record<BotShape, number>>>
   face: Morph<FacePose> & { key: BotFace; fromKey: BotFace }
   look: Morph<Look>
   motion: {
@@ -152,7 +207,14 @@ export type ArcFrame = {
   gradient: { x1: number; y1: number; x2: number; y2: number; stops: readonly string[] }
 }
 
-export type DotFrame = { x: number; y: number; r: number; opacity: number; d?: string; rot?: number }
+export type DotFrame = {
+  x: number
+  y: number
+  r: number
+  opacity: number
+  d?: string
+  rot?: number
+}
 
 export type BotEffects = {
   arcs: ArcFrame[]
@@ -161,8 +223,12 @@ export type BotEffects = {
   notif: PoseNotif | null
 }
 
+/** The details' opacity per shape, and the transform that keeps them on the moving body. */
+export type DetailFrame = { alpha: Partial<Record<BotShape, number>>; transform: string }
+
 export type BotFrame = {
   body: string
+  details: DetailFrame
   bodyAlpha: number
   eyes: readonly (EyeFrame | null)[]
   /** The status dot's centre and how much of it shows. */
@@ -177,6 +243,8 @@ export type AgentComputerIconProps = Omit<ComponentProps<'svg'>, 'color' | 'chil
   face?: BotFace
   /** A palette colour or any CSS colour, as one flat fill. @default 'blue' */
   color?: BotColor | (string & {})
+  /** `soft` lights the body like matte clay: a highlight, a frosted rim and light eyes. @default 'flat' */
+  finish?: BotFinish
   /** Width and height in px. @default 48 */
   size?: number
   /** A green status dot at the bottom right, cut out of the body. @default false */

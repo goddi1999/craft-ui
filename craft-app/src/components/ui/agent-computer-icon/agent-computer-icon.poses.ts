@@ -1,4 +1,10 @@
-import { BOT_FACES, COMET_CORE, NOTIFY, POSE_RADII, THINKING } from './agent-computer-icon.constants'
+import {
+  BOT_FACES,
+  COMET_CORE,
+  NOTIFY,
+  POSE_RADII,
+  THINKING,
+} from './agent-computer-icon.constants'
 import type {
   ArcSeed,
   BotEye,
@@ -136,7 +142,11 @@ function sparks(t: number): PoseDot[] {
 
 // the triangle the play and orbit states spin, pivoting about its own centre
 const spunTriangle = (angle: number) =>
-  silhouette(POSE_RADII.triangle, { rot: angle, cx: -0.213 * Math.sin(angle), cy: 0.213 * Math.cos(angle) })
+  silhouette(POSE_RADII.triangle, {
+    rot: angle,
+    cx: -0.213 * Math.sin(angle),
+    cy: 0.213 * Math.cos(angle),
+  })
 
 // thinking: 0 → 1 → 0 once every 1.5s, each dot half a beat behind the one before
 const pulse = (t: number, index: number) => {
@@ -206,7 +216,11 @@ export const BOT_MOTION_DEFS: Record<BotMotion, MotionDef> = {
     baseFace: false,
     blinkIn: true,
     pose: () =>
-      restPose({ gaze: { yaw: 6.92, pitch: -21.96, roll: 11.6 }, split: 18.43, eyes: eyes(0.356, 0.875) }),
+      restPose({
+        gaze: { yaw: 6.92, pitch: -21.96, roll: 11.6 },
+        split: 18.43,
+        eyes: eyes(0.356, 0.875),
+      }),
   },
   alert: {
     duration: 2.4,
@@ -281,7 +295,10 @@ export const BOT_MOTION_DEFS: Record<BotMotion, MotionDef> = {
     baseFace: false,
     blinkIn: false,
     pose: (t) =>
-      restPose({ sil: silhouette(0.1585, { cy: 0.11 + 0.19 * Math.sin(t * (TAU / 0.6)) }), eyeAlpha: 0 }),
+      restPose({
+        sil: silhouette(0.1585, { cy: 0.11 + 0.19 * Math.sin(t * (TAU / 0.6)) }),
+        eyeAlpha: 0,
+      }),
   },
   egg: {
     duration: 1.8,

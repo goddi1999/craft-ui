@@ -32,6 +32,7 @@ export function useStudioUrl({ shape, face, color }: StudioLook) {
     url.searchParams.set('shape', shape)
     url.searchParams.set('face', face)
     url.searchParams.set('color', color)
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url)
+    if (url.href !== window.location.href)
+      window.history.replaceState(window.history.state, '', url)
   }, [shape, face, color])
 }

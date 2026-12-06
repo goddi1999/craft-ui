@@ -77,4 +77,20 @@ export const WORKERS: BotSample[] = [
     description: "Posts a daily digest of what shipped and what's blocked",
     creator: 'Noor',
   },
+  {
+    name: 'Research Scout',
+    shape: 'wanderer',
+    face: 'wanderer',
+    color: 'purple',
+    description: 'Wanders the web for sources and brings back the three that matter',
+    creator: 'Ines',
+  },
+  {
+    name: 'Grocery Run',
+    shape: 'apple',
+    face: 'happy',
+    color: 'red',
+    description: 'Turns the week’s recipes into one tidy shopping list',
+    creator: 'Kofi',
+  },
 ]
