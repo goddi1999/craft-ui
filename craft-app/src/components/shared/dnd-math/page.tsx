@@ -200,7 +200,7 @@ export function DnDMathPage() {
         <p className="text-xs text-muted-foreground tabular-nums">
           {last
             ? `${last.points} / ${last.maxPoints} points · result ${percent(last.result)} · steps ${percent(last.steps)} · method ${percent(last.method)} · error-free ${percent(last.errorFree)}`
-            : 'Type a step like 40 × 8,50 € and press Enter. Tap a result to carry it into a new step.'}
+            : 'Type a step like 40 × 8,50 € and press Enter. Drag a result onto a step or into a Σ row, or tap it to start a new step with it.'}
         </p>
       </div>
     </DemoPage>
