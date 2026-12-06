@@ -3,6 +3,8 @@ import {
   GlowProgressPage,
   PhotoSplatPage,
   MasonryGalleryPage,
+  DraftingCursorPage,
+  UserCursorPage,
   StepsCardPage,
   StageBarsCardPage,
   SleepScoreCardPage,
@@ -320,6 +322,26 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Motion',
     categories: ['media', 'layout'],
     page: MasonryGalleryPage,
+  },
+  {
+    slug: 'drafting-cursor',
+    addedAt: '2026-12-06',
+    title: 'Drafting Cursor',
+    description:
+      'Hairline crosshairs that run to edge rulers, a live coordinate readout, and drag-to-measure with a length and angle pill.',
+    tech: 'React · Motion',
+    categories: ['effects', 'inputs'],
+    page: DraftingCursorPage,
+  },
+  {
+    slug: 'user-cursor',
+    addedAt: '2026-12-06',
+    title: 'User Cursor',
+    description:
+      'A collaborator cursor with a name tag that springs after the pointer, tilts with its direction and squeezes on press.',
+    tech: 'React · Motion',
+    categories: ['effects', 'animation'],
+    page: UserCursorPage,
   },
   {
     slug: 'steps-card',

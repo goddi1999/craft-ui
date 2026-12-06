@@ -1,64 +1,124 @@
-import { FileText, GitBranch, MapPin, MessageCircleQuestion } from 'lucide-react'
-
 import {
   DemoControlGroup,
   DemoSettings,
   DemoSlider,
+  DemoSwitch,
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
+  MAGIC_TRANSFORM_COLORS,
   MagicTransform,
   type MagicTransformColor,
-  type MagicTransformItem,
 } from '@/components/ui/magic-transform'
 
-const PORTAL_COLORS = ['blue', 'indigo', 'violet', 'teal', 'orange', 'pink'] as const satisfies readonly MagicTransformColor[]
-type PortalColor = (typeof PORTAL_COLORS)[number]
-
-const INPUT_FILES: readonly MagicTransformItem[] = [
-  { id: 'script', label: 'Skript.pdf', icon: <FileText className="size-3.5" /> },
-  { id: 'guideline', label: 'Leitlinie.pdf', icon: <FileText className="size-3.5" /> },
-]
-
-const OUTPUT_ITEMS: readonly MagicTransformItem[] = [
-  { id: 'question', label: 'Open Question', icon: <MessageCircleQuestion className="size-3.5" /> },
-  { id: 'pin', label: 'Image Pin', icon: <MapPin className="size-3.5" /> },
-  { id: 'branch', label: 'If / Else', icon: <GitBranch className="size-3.5" /> },
-]
+const AXIS_COLORS = [
+  'purple',
+  'blue',
+  'pink',
+  'turquoise',
+  'orange',
+] as const satisfies readonly MagicTransformColor[]
 
 const DEFAULTS = {
-  portalColor: 'blue' as PortalColor,
-  speed: 1,
-  particleCount: 16,
-  glowIntensity: 0.5,
+  height: 560,
+  paused: false,
+  duration: 4,
+  cardWidth: 220,
+  cardHeight: 320,
+  gap: 60,
+  particles: 18,
+  centerSize: 56,
+  axisColor: 'purple' as (typeof AXIS_COLORS)[number],
 }
 
 const PROPS: DemoPropDoc[] = [
-  { name: 'items', type: 'MagicTransformItem[]', default: '[]', description: 'Documents that slide into the portal. Two alternate on the conveyor.' },
-  { name: 'outputItems', type: 'MagicTransformItem[]', default: '[]', description: 'Chips that burst out of the portal.' },
-  { name: 'portalColor', type: 'MagicTransformColor', default: "'indigo'", description: 'Palette token for the beam, glow and shredding pixels.' },
-  { name: 'mark', type: 'ReactNode', default: '<Sparkles />', description: 'Content of the portal tile.' },
-  { name: 'duration', type: 'number', default: '0.8', description: 'Burst length in seconds (0.2–2.4).' },
-  { name: 'stagger', type: 'number', default: '0.1', description: 'Delay between chips leaving the portal, in seconds.' },
-  { name: 'speed', type: 'number', default: '1', description: 'Divides every duration.' },
-  { name: 'particleCount', type: 'number', default: '24', description: 'Pixels in the burst (0–64).' },
-  { name: 'particleColor', type: 'string', description: 'One CSS colour for every particle; defaults to a multicolour palette.' },
-  { name: 'glowIntensity', type: 'number', default: '0.8', description: 'Strength of the portal bloom, 0–1.' },
-  { name: 'autoPlay', type: 'boolean', default: 'true', description: 'Pauses when false. Also pauses offscreen.' },
-  { name: 'loop', type: 'boolean', default: 'true', description: 'Run once when false.' },
-  { name: 'reducedMotion', type: 'boolean', default: 'false', description: 'Park on a still of the burst. Also follows prefers-reduced-motion.' },
+  { name: 'height', type: 'number', default: '560', description: 'Stage height in px.' },
+  {
+    name: 'cardWidth',
+    type: 'number',
+    default: '220',
+    description: 'Document card width in px.',
+  },
+  {
+    name: 'cardHeight',
+    type: 'number',
+    default: '320',
+    description: 'Document card height in px. The axis is as tall as the cards.',
+  },
+  {
+    name: 'spacing',
+    type: 'number',
+    default: '130',
+    description: 'Space between two documents on the conveyor, in px.',
+  },
+  {
+    name: 'gap',
+    type: 'number',
+    default: '60',
+    description: 'Vertical pitch of the result rows that fan out of the axis, in px.',
+  },
+  {
+    name: 'duration',
+    type: 'number',
+    default: '4',
+    description: 'Seconds per document, which is also the time between two bursts.',
+  },
+  {
+    name: 'particles',
+    type: 'number',
+    default: '18',
+    description: 'Coloured squares sprayed out with each burst.',
+  },
+  {
+    name: 'centerSize',
+    type: 'number',
+    default: '56',
+    description: 'Size of the tile on the axis, in px.',
+  },
+  {
+    name: 'axisColor',
+    type: 'MagicTransformColor',
+    default: "'purple'",
+    description: 'Palette key for the axis line, the tile glow and the wash on the documents.',
+  },
+  {
+    name: 'colors',
+    type: 'MagicTransformColor[]',
+    default: "['lime', 'pink', 'blue', 'orange', 'purple']",
+    description: 'Palette keys of the result chips, top to bottom; particles reuse them.',
+  },
+  { name: 'icon', type: 'ReactNode', default: '<Atom />', description: 'Glyph inside the tile.' },
+  {
+    name: 'paused',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'Freezes the loop on the current frame. It also stops offscreen and parks on a still of the burst under reduced motion.',
+  },
+  { name: 'className', type: 'string', description: 'Merged onto the stage.' },
 ]
 
 export function MagicTransformPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { portalColor, speed, particleCount, glowIntensity } = settings.values
+  const { height, paused, duration, cardWidth, cardHeight, gap, particles, centerSize, axisColor } =
+    settings.values
 
   const usage = toUsageSnippet({
     component: 'MagicTransform',
     from: '@/components/ui/magic-transform',
-    props: { portalColor, speed, particleCount, glowIntensity },
+    props: {
+      height,
+      paused,
+      duration,
+      cardWidth,
+      cardHeight,
+      gap,
+      particles,
+      centerSize,
+      axisColor,
+    },
     defaults: DEFAULTS,
   })
 
@@ -66,42 +126,107 @@ export function MagicTransformPage() {
     <DemoPage
       eyebrow="ui / magic-transform"
       title="Magic Transform"
-      description="Documents slide into a glowing portal, shred into pixels at the beam, and burst out the other side as tidy chips. Pure CSS keyframes, paused offscreen, and a still frame under reduced motion."
-      previewClassName="bg-muted/50"
+      description="Documents fly in and come out as colorful results. Each one slides into a glowing axis, disappears behind it, and a fan of tagged result rows bursts out the other side with a spray of particles."
+      bleed
+      previewClassName="bg-background"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoControlGroup
-            title="Portal"
-            options={PORTAL_COLORS}
-            value={portalColor}
-            onChange={(next) => settings.set('portalColor', next)}
+            title="Axis"
+            options={AXIS_COLORS}
+            value={axisColor}
+            onChange={(next) => settings.set('axisColor', next)}
             format={(option) => (
               <span className="flex items-center gap-1.5">
                 <span
                   aria-hidden
-                  className="size-2.5 rounded-full ring-1 ring-foreground/10"
-                  style={{ backgroundColor: `oklch(var(--oklch-${option}))` }}
+                  className="size-2.5 rounded-full"
+                  style={{ backgroundColor: MAGIC_TRANSFORM_COLORS[option] }}
                 />
                 <span className="capitalize">{option}</span>
               </span>
             )}
           />
-          <DemoSlider label="Speed" value={speed} onValueChange={(next) => settings.set('speed', next)} min={0.25} max={2} step={0.25} unit="×" />
-          <DemoSlider label="Particles" value={particleCount} onValueChange={(next) => settings.set('particleCount', next)} min={0} max={64} step={4} />
-          <DemoSlider label="Glow" value={glowIntensity} onValueChange={(next) => settings.set('glowIntensity', next)} min={0} max={1} step={0.1} />
+          <DemoSwitch
+            label="Paused"
+            checked={paused}
+            onCheckedChange={(next) => settings.set('paused', next)}
+          />
+          <DemoSlider
+            label="Height"
+            value={height}
+            onValueChange={(next) => settings.set('height', next)}
+            min={400}
+            max={800}
+            step={20}
+            unit="px"
+          />
+          <DemoSlider
+            label="Duration"
+            value={duration}
+            onValueChange={(next) => settings.set('duration', next)}
+            min={2}
+            max={8}
+            step={0.5}
+            unit="s"
+          />
+          <DemoSlider
+            label="Card width"
+            value={cardWidth}
+            onValueChange={(next) => settings.set('cardWidth', next)}
+            min={160}
+            max={280}
+            step={10}
+            unit="px"
+          />
+          <DemoSlider
+            label="Card height"
+            value={cardHeight}
+            onValueChange={(next) => settings.set('cardHeight', next)}
+            min={220}
+            max={400}
+            step={10}
+            unit="px"
+          />
+          <DemoSlider
+            label="Gap"
+            value={gap}
+            onValueChange={(next) => settings.set('gap', next)}
+            min={40}
+            max={80}
+            step={2}
+            unit="px"
+          />
+          <DemoSlider
+            label="Particles"
+            value={particles}
+            onValueChange={(next) => settings.set('particles', next)}
+            min={0}
+            max={40}
+          />
+          <DemoSlider
+            label="Center size"
+            value={centerSize}
+            onValueChange={(next) => settings.set('centerSize', next)}
+            min={40}
+            max={80}
+            step={2}
+            unit="px"
+          />
         </DemoSettings>
       }
       docs={{ paths: ['src/components/ui/magic-transform/'], usage, props: PROPS }}
     >
       <MagicTransform
-        items={INPUT_FILES}
-        outputItems={OUTPUT_ITEMS}
-        portalColor={portalColor}
-        particleColor={`oklch(var(--oklch-${portalColor}))`}
-        speed={speed}
-        particleCount={particleCount}
-        glowIntensity={glowIntensity}
-        className="aspect-[16/9] w-full max-w-3xl overflow-hidden rounded-3xl border border-border/60 bg-card/40 sm:aspect-[16/7]"
+        height={height}
+        paused={paused}
+        duration={duration}
+        cardWidth={cardWidth}
+        cardHeight={cardHeight}
+        gap={gap}
+        particles={particles}
+        centerSize={centerSize}
+        axisColor={axisColor}
       />
     </DemoPage>
   )
