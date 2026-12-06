@@ -1,0 +1,1 @@
+export { SnippetCardPage } from './page'

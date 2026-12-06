@@ -2,6 +2,7 @@ import {
   AccordionPage,
   GlowProgressPage,
   PhotoSplatPage,
+  SnippetCardPage,
   MasonryGalleryPage,
   DraftingCursorPage,
   UserCursorPage,
@@ -313,6 +314,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'snippet-card',
+    addedAt: '2026-12-06',
+    title: 'Snippet Card',
+    description:
+      'Code that animates itself: steps morph token by token, lines highlight and mute, a title bar frames it and explainer text walks alongside. Themes, backgrounds and an editor-style frame.',
+    tech: 'React · Shiki · Motion',
+    categories: ['animation', 'media'],
+    page: SnippetCardPage,
+  },
   {
     slug: 'masonry-gallery',
     addedAt: '2026-12-06',
