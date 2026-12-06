@@ -2,23 +2,15 @@ import { useId, useRef, type PointerEvent } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import {
-  ArcGradients,
-  ArcStrokes,
-  BodyLight,
-  DetailLayer,
-  Dots,
-  LightGradients,
-} from './agent-computer-icon-parts'
-import { BOT_COLORS, DOT, LIGHT, NOTIFY, SCALE, VIEW } from './agent-computer-icon.constants'
+import { ArcGradients, ArcStrokes, DetailLayer, Dots } from './agent-computer-icon-parts'
+import { BOT_COLORS, DOT, NOTIFY, SCALE, VIEW } from './agent-computer-icon.constants'
 import type { AgentComputerIconProps, BotColor } from './agent-computer-icon.types'
-import { eyeTone, phaseFrom } from './agent-computer-icon.utils'
+import { phaseFrom } from './agent-computer-icon.utils'
 import { useBotMotion } from './use-bot-motion'
 
 /**
  * A bot avatar in the grokbots.ai studio style: one flat colour with two eyes cut clean through
- * it, so whatever sits behind shows in the eyes. The soft finish lights it like matte clay instead,
- * with light eyes. Shapes (characters and fruits among them, with their stems, leaves and seeds)
+ * it, so whatever sits behind shows in the eyes: solid and matte, no lighting. Shapes (characters and fruits among them, with their stems, leaves and seeds)
  * and faces morph into each other, the gaze drifts and blinks while idle, it can follow the
  * pointer, and it plays the studio's Move states on cue.
  */
@@ -26,7 +18,6 @@ export function AgentComputerIcon({
   shape = 'circle',
   face = 'neutral',
   color = 'blue',
-  finish = 'flat',
   size = 48,
   online = false,
   animated = true,
@@ -63,8 +54,7 @@ export function AgentComputerIcon({
     phase: phaseFrom(id),
   })
   const fill = BOT_COLORS[color as BotColor] ?? color
-  const soft = finish === 'soft'
-  const layer = { shapes: details, body: fill, soft, prefix, frame: initial.details }
+  const layer = { shapes: details, body: fill, prefix, frame: initial.details }
   const [left, right] = initial.eyes
   const badgeRadius = DOT.radius * SCALE * initial.badge.scale
 
@@ -100,8 +90,8 @@ export function AgentComputerIcon({
           <g fill="#fff">
             <path ref={outline} id={`${prefix}-outline`} d={initial.body} />
           </g>
-          {/* flat cuts the eyes out of the body; soft keeps the body whole and paints them on */}
-          <g fill={soft ? '#fff' : '#000'}>
+          {/* the eyes are cut out of the body */}
+          <g fill="#000">
             <path
               ref={leftEye}
               id={`${prefix}-eye-0`}
@@ -130,22 +120,6 @@ export function AgentComputerIcon({
             <circle cx={effects.notif.x} cy={effects.notif.y} r={effects.notif.notch} fill="#000" />
           ) : null}
         </mask>
-        {soft ? (
-          <mask
-            id={`${prefix}-eyes`}
-            maskUnits="userSpaceOnUse"
-            x={-VIEW * 2}
-            y={-VIEW * 2}
-            width={VIEW * 4}
-            height={VIEW * 4}
-          >
-            <g fill="#fff">
-              <use href={`#${prefix}-eye-0`} />
-              <use href={`#${prefix}-eye-1`} />
-            </g>
-          </mask>
-        ) : null}
-        {soft ? <LightGradients prefix={prefix} /> : null}
         <ArcGradients arcs={effects.arcs} prefix={prefix} />
       </defs>
       <ArcStrokes arcs={effects.arcs} side="back" prefix={prefix} />
@@ -155,20 +129,8 @@ export function AgentComputerIcon({
         <g mask={`url(#${prefix}-mask)`}>
           <rect x={-VIEW * 2} y={-VIEW * 2} width={VIEW * 4} height={VIEW * 4} fill={fill} />
           <DetailLayer layer="clip" {...layer} />
-          {soft ? <BodyLight prefix={prefix} /> : null}
         </g>
         <DetailLayer layer="front" {...layer} />
-        {soft ? (
-          <rect
-            x={-VIEW * 2}
-            y={-VIEW * 2}
-            width={VIEW * 4}
-            height={VIEW * 4}
-            fill={eyeTone(fill)}
-            opacity={LIGHT.eye.opacity}
-            mask={`url(#${prefix}-eyes)`}
-          />
-        ) : null}
       </g>
       {effects.dotsBehind ? null : <Dots dots={effects.dots} fill={fill} />}
       {effects.notif ? (

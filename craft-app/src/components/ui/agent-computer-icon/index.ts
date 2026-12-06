@@ -17,7 +17,6 @@ export type {
   AgentComputerIconProps,
   BotColor,
   BotFace,
-  BotFinish,
   BotMotion,
   BotShape,
 } from './agent-computer-icon.types'

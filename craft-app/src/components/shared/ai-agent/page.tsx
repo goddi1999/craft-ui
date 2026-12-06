@@ -24,7 +24,7 @@ import { readStudioLook, useStudioUrl, type StudioLook } from './use-studio-url'
 
 const DEFAULT_LOOK: StudioLook = { shape: 'hexagon', face: 'neutral', color: 'pink' }
 
-const DEFAULTS = { size: 208, lookAtCursor: true, animated: true, online: false, softLight: true }
+const DEFAULTS = { size: 208, lookAtCursor: true, animated: true, online: false }
 
 const CHARACTERS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'characters')
 const FRUITS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'fruits')
@@ -34,7 +34,6 @@ const COMPONENT_DEFAULTS = {
   shape: 'circle',
   face: 'neutral',
   color: 'blue',
-  finish: 'flat',
   size: 48,
   online: false,
   animated: true,
@@ -62,13 +61,6 @@ const PROPS: DemoPropDoc[] = [
     default: "'blue'",
     description:
       'One flat fill: the twelve studio colours (ink to cream), twelve more (coral to sand), or any CSS colour.',
-  },
-  {
-    name: 'finish',
-    type: "'flat' | 'soft'",
-    default: "'flat'",
-    description:
-      'Flat cuts the eyes clean through one fill. Soft lights the body like matte clay: a highlight, a frosted rim, and light eyes (dark ones on pale bodies).',
   },
   { name: 'size', type: 'number', default: '48', description: 'Width and height in pixels.' },
   {
@@ -129,8 +121,7 @@ const PROPS: DemoPropDoc[] = [
 
 export function AgentComputerIconPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { size, lookAtCursor, animated, online, softLight } = settings.values
-  const finish = softLight ? 'soft' : 'flat'
+  const { size, lookAtCursor, animated, online } = settings.values
   const [look, setLook] = useState(() => readStudioLook(DEFAULT_LOOK))
   const [picked, setPicked] = useState('')
   useStudioUrl(look)
@@ -147,7 +138,7 @@ export function AgentComputerIconPage() {
   const usage = toUsageSnippet({
     component: 'AgentComputerIcon',
     from: '@/components/ui/agent-computer-icon',
-    props: { ...look, finish, size, online, animated, lookAtCursor },
+    props: { ...look, size, online, animated, lookAtCursor },
     defaults: COMPONENT_DEFAULTS,
   })
 
@@ -155,7 +146,7 @@ export function AgentComputerIconPage() {
     <DemoPage
       eyebrow="ui / agent-computer-icon"
       title="Agent Bot"
-      description={`Bot avatars in the Grok Bots studio style: ${BOT_SHAPES.length} shapes, ${BOT_FACE_NAMES.length} faces and ${BOT_COLOR_NAMES.length} colours, flat or softly lit like clay. Eight characters and twelve fruits come as presets, fruits with their stems, leaves and seeds. Shapes, faces and eyes of every kind morph into each other, the gaze drifts and blinks while idle, it can follow your cursor, and it plays all fourteen of the studio's moves. The address keeps the bot, so a link opens the same one. Adapted from grokbots.ai.`}
+      description={`Bot avatars in the Grok Bots studio style: ${BOT_SHAPES.length} shapes, ${BOT_FACE_NAMES.length} faces and ${BOT_COLOR_NAMES.length} colours, each one solid matte fill with the eyes cut through. Eight characters and twelve fruits come as presets, fruits with their stems, leaves and seeds. Shapes, faces and eyes of every kind morph into each other, the gaze drifts and blinks while idle, it can follow your cursor, and it plays all fourteen of the studio's moves. The address keeps the bot, so a link opens the same one. Adapted from grokbots.ai.`}
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoSlider
@@ -178,11 +169,6 @@ export function AgentComputerIconPage() {
             onCheckedChange={(next) => settings.set('animated', next)}
           />
           <DemoSwitch
-            label="Soft light"
-            checked={softLight}
-            onCheckedChange={(next) => settings.set('softLight', next)}
-          />
-          <DemoSwitch
             label="Online"
             checked={online}
             onCheckedChange={(next) => settings.set('online', next)}
@@ -199,17 +185,10 @@ export function AgentComputerIconPage() {
           lookAtCursor={lookAtCursor}
           animated={animated}
           online={online}
-          finish={finish}
         />
 
-        <BotLineup
-          title="Characters"
-          presets={CHARACTERS}
-          finish={finish}
-          onPick={changeLook}
-          dark
-        />
-        <BotLineup title="Fruit stand" presets={FRUITS} finish={finish} onPick={changeLook} />
+        <BotLineup title="Characters" presets={CHARACTERS} onPick={changeLook} dark />
+        <BotLineup title="Fruit stand" presets={FRUITS} onPick={changeLook} />
 
         <div className="grid w-full max-w-3xl gap-6 md:grid-cols-2">
           <BotPicker value={picked} onValueChange={load} />

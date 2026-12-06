@@ -11,7 +11,6 @@ import {
   BOT_PRESETS,
   BOT_SHAPES,
   presetOf,
-  type BotFinish,
   type BotMotion,
   type BotPresetName,
 } from '@/components/ui/agent-computer-icon'
@@ -155,7 +154,6 @@ export type BotStudioProps = {
   lookAtCursor: boolean
   animated: boolean
   online: boolean
-  finish: BotFinish
 }
 
 /** The grokbots.ai studio: the bot on the left, its look and its moves on the right. */
@@ -166,7 +164,6 @@ export function BotStudio({
   lookAtCursor,
   animated,
   online,
-  finish,
 }: BotStudioProps) {
   const { shape, face, color } = look
   const preset = presetOf(look)
@@ -181,7 +178,6 @@ export function BotStudio({
     shape,
     face,
     color,
-    finish,
     size: 56,
     paused: true,
     className: 'max-w-full',
@@ -267,7 +263,6 @@ export function BotStudio({
             shape={shape}
             face={face}
             color={color}
-            finish={finish}
             size={size}
             online={online}
             animated={animated}

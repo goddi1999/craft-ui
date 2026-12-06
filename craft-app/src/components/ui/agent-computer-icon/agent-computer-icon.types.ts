@@ -98,9 +98,6 @@ export type ShapeDetail = {
   rim?: { tone: DetailTone; width: number }
 }
 
-/** How the body is painted: one flat fill, or softly lit with a frosted rim and light eyes. */
-export type BotFinish = 'flat' | 'soft'
-
 /** The body outline: 64 radii, turned by `rot`, moved by `cx`/`cy` and stretched by `sx`/`sy`. */
 export type Silhouette = {
   radii: readonly number[]
@@ -243,8 +240,6 @@ export type AgentComputerIconProps = Omit<ComponentProps<'svg'>, 'color' | 'chil
   face?: BotFace
   /** A palette colour or any CSS colour, as one flat fill. @default 'blue' */
   color?: BotColor | (string & {})
-  /** `soft` lights the body like matte clay: a highlight, a frosted rim and light eyes. @default 'flat' */
-  finish?: BotFinish
   /** Width and height in px. @default 48 */
   size?: number
   /** A green status dot at the bottom right, cut out of the body. @default false */

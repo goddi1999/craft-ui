@@ -5,7 +5,6 @@ import {
   AgentComputerIcon,
   BOT_COLORS,
   BOT_PRESETS,
-  type BotFinish,
   type BotPresetName,
 } from '@/components/ui/agent-computer-icon'
 import { cn } from '@/lib/utils'
@@ -131,13 +130,11 @@ export function BotRow({ bot }: { bot: BotSample }) {
 export function BotLineup({
   title,
   presets,
-  finish,
   onPick,
   dark = false,
 }: {
   title: string
   presets: readonly BotPresetName[]
-  finish: BotFinish
   onPick: (look: StudioLook) => void
   dark?: boolean
 }) {
@@ -165,13 +162,7 @@ export function BotLineup({
                 PRESS,
               )}
             >
-              <AgentComputerIcon
-                shape={shape}
-                face={face}
-                color={color}
-                finish={finish}
-                size={88}
-              />
+              <AgentComputerIcon shape={shape} face={face} color={color} size={88} />
               <span className="rounded-full border px-3 py-0.5 text-sm text-muted-foreground group-hover:text-foreground">
                 {label}
               </span>

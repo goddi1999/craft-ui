@@ -201,23 +201,10 @@ export const EYE_MIN_OPEN = 0.06
 export const EYE_FADE_DEPTH = 0.12
 export const EYE_HIDE_DEPTH = 0.02
 
-// the soft finish: a highlight from the upper left, a touch of shade on the far side, a frosted
-// rim of white strokes along the inside of the outline ([width, opacity] in body units), light eyes
-export const LIGHT = {
-  highlight: { cx: -0.42, cy: -0.55, r: 1.35, opacity: 0.34 },
-  shade: { cx: -0.25, cy: -0.35, r: 1.55, opacity: 0.2 },
-  rim: [
-    [0.3, 0.08],
-    [0.16, 0.12],
-    [0.06, 0.2],
-  ],
-  eye: { light: '#ffffff', dark: '#1d1d22', opacity: 0.94 },
-  // above this relative luminance the body is pale, so the eyes go dark instead
-  paleBody: 0.6,
-  // detail tones that wash over the body rather than naming a colour
-  washes: { light: { color: '#ffffff', opacity: 0.5 }, shade: { color: '#000000', opacity: 0.2 } },
-  // each lit detail's own sheen, from its upper left
-  gloss: 0.42,
+// detail tones that wash over the body rather than naming a colour
+export const WASHES = {
+  light: { color: '#ffffff', opacity: 0.5 },
+  shade: { color: '#000000', opacity: 0.2 },
 } as const
 
 // status dot at the lower right of the outline, with a ring cut out of the body around it

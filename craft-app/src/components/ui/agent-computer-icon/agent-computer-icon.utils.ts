@@ -5,7 +5,6 @@ import {
   BLINK_LENGTH,
   BLINK_LOOP,
   FIT,
-  LIGHT,
   RADII,
   SCALE,
   SHAPE_RECIPES,
@@ -323,23 +322,6 @@ export function eyePath(eye: BotEye) {
     y: point.y + b * ((point.x / x) ** 2 - 0.5),
   }))
   return polygonPath(points)
-}
-
-/** Relative luminance of a `#rrggbb` colour, or null for anything else. */
-export function luminance(color: string) {
-  const match = /^#([0-9a-f]{6})$/i.exec(color)
-  if (!match) return null
-  const channel = (offset: number) => {
-    const c = parseInt(match[1].slice(offset, offset + 2), 16) / 255
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4)
-}
-
-/** Light eyes on a dark or bright body, dark ones on a pale body. */
-export function eyeTone(body: string) {
-  const light = luminance(body)
-  return light !== null && light > LIGHT.paleBody ? LIGHT.eye.dark : LIGHT.eye.light
 }
 
 /* Eyes: two points on a sphere, turned by the gaze and spread `split` degrees apart. */
