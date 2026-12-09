@@ -1,4 +1,11 @@
-import { useCallback, useImperativeHandle, useRef, useState } from 'react'
+import {
+  useCallback,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import { AnimatePresence, Reorder, useReducedMotion } from 'motion/react'
 
 import { Button } from '@/components/ui/button'
@@ -12,6 +19,7 @@ import {
   DropZone,
   EquationChip,
   GapLine,
+  HistoryButton,
   ResultChip,
   RowShell,
   ScoreLine,
@@ -49,6 +57,7 @@ import {
   type DropLanding,
   type DropTarget,
 } from './use-dnd-math-drag'
+import { useDnDMathHistory } from './use-dnd-math-history'
 
 /** Canvas and row boxes, read once per drag instead of on every pointer move. */
 type CanvasLayout = { bounds: DOMRect; rows: Array<{ id: string; rect: DOMRect }> } | null
@@ -84,7 +93,8 @@ export function DnDMath({
   ref,
 }: DnDMathProps) {
   const reducedMotion = useReducedMotion() === true
-  const [rows, setRows] = useState<DnDMathRow[]>(() => initialRows(defaultRows))
+  const history = useDnDMathHistory(() => initialRows(defaultRows))
+  const { rows } = history
   const [score, setScore] = useState<DnDMathScore | null>(null)
   const [focusId, setFocusId] = useState<string | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -93,16 +103,46 @@ export function DnDMath({
   const rippleId = useRef(0)
 
   // every change clears a shown score: it no longer describes the canvas
-  const update = (next: DnDMathRow[]) => {
-    setRows(next)
+  const publish = (next: DnDMathRow[] | null) => {
+    if (!next) return
     setScore(null)
     onRowsChange?.(next)
   }
-  const updateRow = (id: string, change: (row: DnDMathRow) => DnDMathRow) =>
-    update(rows.map((row) => (row.id === id ? change(row) : row)))
+  /** `group` folds consecutive changes of the same kind into one undo step. */
+  const update = (change: (rows: DnDMathRow[]) => DnDMathRow[], group?: string) =>
+    publish(history.commit(change, group))
+  const updateRow = (id: string, change: (row: DnDMathRow) => DnDMathRow, group?: string) =>
+    update(
+      (current) =>
+        current.some((row) => row.id === id)
+          ? current.map((row) => (row.id === id ? change(row) : row))
+          : current,
+      group,
+    )
+
+  const undo = () => publish(history.undo())
+  const redo = () => publish(history.redo())
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (disabled || event.altKey || !(event.metaKey || event.ctrlKey)) return
+    const key = event.key.toLowerCase()
+    if (key !== 'z' && key !== 'y') return
+    event.preventDefault()
+    if (key === 'y' || event.shiftKey) redo()
+    else undo()
+  }
+
+  // a step undone while typing in it takes the focus with it: keep it here, so ⌘Z goes on working
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const active = document.activeElement
+    if (!root || !active || !root.contains(active)) return
+    const id = active.closest<HTMLElement>('[data-row-id]')?.dataset.rowId
+    if (id && !rows.some((row) => row.id === id)) root.focus({ preventScroll: true })
+  }, [rows])
 
   const insertAt = (index: number, row: DnDMathRow) => {
-    update([...rows.slice(0, index), row, ...rows.slice(index)])
+    update((current) => [...current.slice(0, index), row, ...current.slice(index)])
     if (row.kind === 'equation') setFocusId(row.id)
   }
 
@@ -240,7 +280,7 @@ export function DnDMath({
     return next
   }
 
-  useImperativeHandle(ref, () => ({ check, reset: () => update([]) }))
+  useImperativeHandle(ref, () => ({ check, reset: () => update(() => []) }))
 
   const clearFocus = useCallback(() => setFocusId(null), [])
   const canCheck = Boolean(solution?.length) && rowsToSteps(rows).length > 0 && !disabled
@@ -250,17 +290,29 @@ export function DnDMath({
       ref={rootRef}
       data-slot="dnd-math"
       data-disabled={disabled || undefined}
+      tabIndex={-1}
+      onKeyDown={handleKeyDown}
       style={PALETTE_VARS}
       className={cn(
-        'relative flex w-full flex-col overflow-hidden rounded-3xl border border-(--dnd-hairline) bg-(--dnd-surface) text-foreground',
+        'relative flex w-full flex-col overflow-hidden rounded-3xl border border-(--dnd-hairline) bg-(--dnd-surface) text-foreground outline-none',
         themeScope,
         className,
       )}
     >
-      <div ref={canvasRef} className="relative min-h-44 p-2 sm:p-3">
+      <div
+        ref={canvasRef}
+        className="relative min-h-44 p-2 sm:p-3"
+        // a new press is a new undo step: two drags in a row undo one by one
+        onPointerDownCapture={history.endGroup}
+      >
         <DropZone store={drag.store} empty={rows.length === 0} />
 
-        <Reorder.Group axis="y" values={rows} onReorder={update} className="flex flex-col gap-1">
+        <Reorder.Group
+          axis="y"
+          values={rows}
+          onReorder={(next) => update(() => next, 'reorder')}
+          className="flex flex-col gap-1"
+        >
           <AnimatePresence initial={false}>
             {rows.map((row, index) => {
               const value = rowValue(row)
@@ -285,7 +337,9 @@ export function DnDMath({
                   store={drag.store}
                   disabled={disabled}
                   reducedMotion={reducedMotion}
-                  onRemove={() => update(rows.filter((candidate) => candidate.id !== row.id))}
+                  onRemove={() =>
+                    update((current) => current.filter((candidate) => candidate.id !== row.id))
+                  }
                 >
                   {row.kind === 'equation' ? (
                     <>
@@ -296,14 +350,20 @@ export function DnDMath({
                         reducedMotion={reducedMotion}
                         onFocused={clearFocus}
                         onInput={(input) =>
-                          updateRow(row.id, () => ({
-                            id: row.id,
-                            kind: 'equation',
-                            input,
-                            status: 'draft',
-                          }))
+                          updateRow(
+                            row.id,
+                            () => ({
+                              id: row.id,
+                              kind: 'equation',
+                              input,
+                              status: 'draft',
+                            }),
+                            `type:${row.id}`,
+                          )
                         }
-                        onSubmit={(input) => updateRow(row.id, () => solveRow(row, input))}
+                        onSubmit={(input) =>
+                          updateRow(row.id, () => solveRow(row, input), `solve:${row.id}`)
+                        }
                       />
                       <AnimatePresence initial={false}>{result}</AnimatePresence>
                     </>
@@ -347,32 +407,38 @@ export function DnDMath({
           ))}
         </div>
 
-        {solution && showCheck && (
-          <div className="ml-auto flex items-center gap-3">
-            <AnimatePresence mode="wait" initial={false}>
-              {score && (
-                <ScoreLine
-                  key="score"
-                  points={score.points}
-                  maxPoints={score.maxPoints}
-                  missing={score.missing}
-                  parts={SCORE_PARTS.map(({ key, label }) => ({ label, value: score[key] }))}
-                />
-              )}
-            </AnimatePresence>
-            <Button
-              className={cn(
-                'h-11 rounded-full bg-foreground px-5 text-background shadow-none sm:h-10',
-                'transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97]',
-                'pointer-fine:hover:bg-foreground/85 focus-visible:ring-2 focus-visible:ring-(--dnd-accent-deep) focus-visible:ring-offset-2',
-              )}
-              disabled={!canCheck}
-              onClick={check}
-            >
-              Check
-            </Button>
+        <div className="ml-auto flex items-center gap-3">
+          <div className="flex items-center" role="group" aria-label="History">
+            <HistoryButton action="undo" disabled={disabled || !history.canUndo} onClick={undo} />
+            <HistoryButton action="redo" disabled={disabled || !history.canRedo} onClick={redo} />
           </div>
-        )}
+          {solution && showCheck && (
+            <>
+              <AnimatePresence mode="wait" initial={false}>
+                {score && (
+                  <ScoreLine
+                    key="score"
+                    points={score.points}
+                    maxPoints={score.maxPoints}
+                    missing={score.missing}
+                    parts={SCORE_PARTS.map(({ key, label }) => ({ label, value: score[key] }))}
+                  />
+                )}
+              </AnimatePresence>
+              <Button
+                className={cn(
+                  'h-11 rounded-full bg-foreground px-5 text-background shadow-none sm:h-10',
+                  'transition-[transform,background-color,opacity] duration-150 ease-out active:scale-[0.97]',
+                  'pointer-fine:hover:bg-foreground/85 focus-visible:ring-2 focus-visible:ring-(--dnd-accent-deep) focus-visible:ring-offset-2',
+                )}
+                disabled={!canCheck}
+                onClick={check}
+              >
+                Check
+              </Button>
+            </>
+          )}
+        </div>
       </div>
 
       {/* drop shock rings, above the rows and gone once they fade */}

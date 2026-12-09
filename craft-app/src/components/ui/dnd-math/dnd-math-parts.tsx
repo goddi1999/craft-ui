@@ -8,7 +8,7 @@ import {
   useDragControls,
   type MotionValue,
 } from 'motion/react'
-import { Check, GripVertical, Sigma, SquareFunction, X } from 'lucide-react'
+import { Check, GripVertical, Redo, Sigma, SquareFunction, Undo, X } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
@@ -111,6 +111,43 @@ export function ResultChip({
         {display}
       </button>
     </motion.span>
+  )
+}
+
+const HISTORY_ACTIONS = {
+  undo: { label: 'Undo', Icon: Undo },
+  redo: { label: 'Redo', Icon: Redo },
+} as const
+
+/** Undo or Redo. Pressing it keeps the caret in the step being typed, which a blur would solve. */
+export function HistoryButton({
+  action,
+  disabled,
+  onClick,
+}: {
+  action: keyof typeof HISTORY_ACTIONS
+  disabled: boolean
+  onClick: () => void
+}) {
+  const { label, Icon } = HISTORY_ACTIONS[action]
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      className={cn(
+        press,
+        focusRing,
+        'inline-flex size-10 items-center justify-center rounded-full pointer-coarse:size-11',
+        'text-muted-foreground pointer-fine:enabled:hover:bg-(--dnd-fill) pointer-fine:enabled:hover:text-foreground',
+        'disabled:opacity-35',
+      )}
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClick}
+    >
+      <Icon className="size-4" aria-hidden />
+    </button>
   )
 }
 

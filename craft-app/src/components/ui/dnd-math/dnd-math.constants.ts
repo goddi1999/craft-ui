@@ -86,3 +86,6 @@ export const SHAKE = { duration: 0.42, ease: 'easeInOut' } as const
 
 /** Check marks land one row after another. */
 export const MARK_STAGGER = 0.05
+
+/** How many changes Undo can take back; past it the oldest drops out. */
+export const HISTORY_LIMIT = 50
