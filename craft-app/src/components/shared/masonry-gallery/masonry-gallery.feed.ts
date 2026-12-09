@@ -120,3 +120,13 @@ export function createFeed({ pageSize = 12, pages = 8 } = {}) {
     },
   }
 }
+
+/** The 13 photos in one crop each, for other gallery demos. */
+export function galleryPhotos(shape: Shape = 'wide') {
+  return PHOTOS.map((photo) => ({
+    id: photo.id,
+    src: `/masonry-gallery/${photo.id}-${shape}.jpg`,
+    title: photo.title,
+    author: photo.author,
+  }))
+}

@@ -1,0 +1,1 @@
+export { SphereGalleryPage } from './page'

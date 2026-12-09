@@ -4,6 +4,9 @@ import {
   PhotoSplatPage,
   SnippetCardPage,
   MasonryGalleryPage,
+  PointCloudMorphPage,
+  SphereGalleryPage,
+  TunnelGalleryPage,
   DraftingCursorPage,
   UserCursorPage,
   StepsCardPage,
@@ -323,6 +326,36 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Shiki · Motion',
     categories: ['animation', 'media'],
     page: SnippetCardPage,
+  },
+  {
+    slug: 'sphere-gallery',
+    addedAt: '2026-12-08',
+    title: 'Sphere Gallery',
+    description:
+      'Photos on a globe you turn by hand: the surface follows your finger, a flick glides out, tiles light up as they face you, and a press turns one to the front and opens it.',
+    tech: 'React · CSS 3D',
+    categories: ['media', 'animation'],
+    page: SphereGalleryPage,
+  },
+  {
+    slug: 'tunnel-gallery',
+    addedAt: '2026-12-08',
+    title: 'Tunnel Gallery',
+    description:
+      'A dark corridor lined with glowing screens that you walk down by scrolling or dragging, with words on the floor and screens fading out of the dark ahead.',
+    tech: 'React · CSS 3D',
+    categories: ['media', 'animation'],
+    page: TunnelGalleryPage,
+  },
+  {
+    slug: 'point-cloud-morph',
+    addedAt: '2026-12-08',
+    title: 'Point Cloud Morph',
+    description:
+      'A lidar-style point cloud: a building scans in, then its points swirl apart and gather into a tower, a truss hall and a terrain that rains down. Drag to orbit.',
+    tech: 'Canvas 2D · Math',
+    categories: ['animation', 'effects'],
+    page: PointCloudMorphPage,
   },
   {
     slug: 'masonry-gallery',
