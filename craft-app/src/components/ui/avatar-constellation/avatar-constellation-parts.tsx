@@ -1,25 +1,50 @@
-import {
-  motion,
-  useAnimate,
-  useTransform,
-  type MotionValue,
-} from 'motion/react'
+import { motion, useAnimate, useTransform, type MotionValue } from 'motion/react'
 import { useEffect, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
+import { RING_SIZES } from './avatar-constellation.constants'
 import type {
   AvatarConstellationCenter,
   AvatarConstellationSatellite,
-  AvatarConstellationTint,
+  AvatarConstellationColor,
+  AvatarConstellationShape,
+  AvatarConstellationTileTone,
+  AvatarConstellationTone,
 } from './avatar-constellation.types'
-import { TINT_CLASS, orbit, outward, stackOrder, toDepth } from './avatar-constellation.utils'
+import {
+  SHAPE_CLASS,
+  TILE_TONE_CLASS,
+  TONE_CLASS,
+  colorStyle,
+  orbit,
+  outward,
+  stackOrder,
+  toDepth,
+} from './avatar-constellation.utils'
 
 const ENTRANCE = { type: 'spring', stiffness: 170, damping: 15 } as const
 
+/** Faint circles behind everything, growing out of the centre once. */
+export function AvatarConstellationRings({ reduced }: { reduced: boolean }) {
+  return RING_SIZES.map((size, index) => (
+    <motion.div
+      key={size}
+      aria-hidden
+      data-slot="avatar-constellation-ring"
+      className="pointer-events-none absolute inset-0 m-auto rounded-full border border-(--ac-color)"
+      style={{ width: `${size}%`, height: `${size}%` }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.8 }}
+      animate={{ opacity: 0.35 - index * 0.1, scale: 1 }}
+      transition={{ duration: reduced ? 0.2 : 0.6, ease: [0.23, 1, 0.32, 1], delay: index * 0.08 }}
+    />
+  ))
+}
+
 type CenterProps = {
   center: AvatarConstellationCenter
-  tint: AvatarConstellationTint
+  tint: AvatarConstellationColor
+  tone: AvatarConstellationTone
   size: number
   reduced: boolean
   pointerX: MotionValue<number>
@@ -31,6 +56,7 @@ type CenterProps = {
 export function AvatarConstellationDisc({
   center,
   tint,
+  tone,
   size,
   reduced,
   pointerX,
@@ -45,7 +71,12 @@ export function AvatarConstellationDisc({
   return (
     <div
       className="absolute z-10"
-      style={{ left: `${50 - size / 2}%`, top: `${50 - size / 2}%`, width: `${size}%`, height: `${size}%` }}
+      style={{
+        left: `${50 - size / 2}%`,
+        top: `${50 - size / 2}%`,
+        width: `${size}%`,
+        height: `${size}%`,
+      }}
     >
       <motion.div className="size-full" style={{ x, y }}>
         <motion.button
@@ -58,10 +89,12 @@ export function AvatarConstellationDisc({
           whileTap={reduced ? undefined : { scale: 0.96 }}
           className={cn(
             'relative block size-full cursor-pointer overflow-hidden rounded-full',
-            'bg-(--ac-tint) shadow-2xl ring-1 ring-foreground/10',
+            'shadow-2xl ring-1 ring-foreground/10',
             'outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
-            TINT_CLASS[tint],
+            'transition-[background-color] duration-200 ease-out',
+            TONE_CLASS[tone],
           )}
+          style={colorStyle(tint)}
         >
           <img
             src={center.src}
@@ -80,11 +113,15 @@ type SatelliteProps = {
   index: number
   reduced: boolean
   drift: boolean
+  driftSpeed: number
+  tileTone: AvatarConstellationTileTone
+  tileShape: AvatarConstellationShape
   parallax: boolean
   pointerX: MotionValue<number>
   pointerY: MotionValue<number>
   /** Increments on each wave. */
   wave: number
+  onClick?: () => void
 }
 
 export function AvatarConstellationOrbiter({
@@ -92,12 +129,17 @@ export function AvatarConstellationOrbiter({
   index,
   reduced,
   drift,
+  driftSpeed,
+  tileTone,
+  tileShape,
   parallax,
   pointerX,
   pointerY,
   wave,
+  onClick,
 }: SatelliteProps) {
-  const { id, node, x, y, size, label } = satellite
+  const { id, node, x, y, size, label, color } = satellite
+  const Tile = onClick ? 'button' : 'div'
   const depth = toDepth(satellite.depth)
   const [hot, setHot] = useState(false)
   const [scope, animate] = useAnimate<HTMLDivElement>()
@@ -142,7 +184,7 @@ export function AvatarConstellationOrbiter({
       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
       onHoverStart={() => setHot(true)}
       onHoverEnd={() => setHot(false)}
-      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+      {...(onClick ? {} : label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       <motion.div
         className="size-full"
@@ -159,20 +201,30 @@ export function AvatarConstellationOrbiter({
           animate={drift && !reduced ? { x: path.x, y: path.y } : { x: 0, y: 0 }}
           transition={
             drift && !reduced
-              ? { duration: path.duration, ease: 'linear', repeat: Infinity }
+              ? {
+                  duration: path.duration / Math.max(driftSpeed, 0.1),
+                  ease: 'linear',
+                  repeat: Infinity,
+                }
               : { duration: 0.4 }
           }
         >
           <div ref={scope} className="size-full">
-            <div
+            <Tile
+              {...(onClick ? { type: 'button' as const, onClick, 'aria-label': label ?? id } : {})}
+              style={color ? colorStyle(color) : undefined}
               className={cn(
-                'flex size-full items-center justify-center rounded-full',
-                'bg-card text-card-foreground dark:bg-muted shadow-xl ring-1 ring-foreground/10',
+                'flex size-full items-center justify-center shadow-xl ring-1 ring-foreground/10',
+                'transition-[background-color,color,border-radius] duration-200 ease-out',
                 '[&>svg]:size-[48%]',
+                SHAPE_CLASS[tileShape],
+                color ? TILE_TONE_CLASS[tileTone] : 'bg-card text-card-foreground dark:bg-muted',
+                onClick &&
+                  'cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-ring/60',
               )}
             >
               {node}
-            </div>
+            </Tile>
           </div>
         </motion.div>
       </motion.div>

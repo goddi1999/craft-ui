@@ -1,13 +1,53 @@
-import type { AvatarConstellationTint } from './avatar-constellation.types'
+import type { CSSProperties } from 'react'
 
-/** Tints are CSS variables with a light and a dark value. */
-export const TINT_CLASS: Record<AvatarConstellationTint, string> = {
-  lavender: '[--ac-tint:oklch(0.9_0.05_285)] dark:[--ac-tint:oklch(0.84_0.07_285)]',
-  mint: '[--ac-tint:oklch(0.92_0.06_165)] dark:[--ac-tint:oklch(0.84_0.08_165)]',
-  peach: '[--ac-tint:oklch(0.92_0.06_55)] dark:[--ac-tint:oklch(0.85_0.08_55)]',
-  sky: '[--ac-tint:oklch(0.92_0.05_235)] dark:[--ac-tint:oklch(0.84_0.07_235)]',
-  rose: '[--ac-tint:oklch(0.92_0.05_5)] dark:[--ac-tint:oklch(0.84_0.07_5)]',
+import { cn } from '@/lib/utils'
+
+import { CONSTELLATION_COLORS } from './avatar-constellation.constants'
+import type {
+  AvatarConstellationColor,
+  AvatarConstellationSatellite,
+  AvatarConstellationShape,
+  AvatarConstellationTileTone,
+  AvatarConstellationTone,
+} from './avatar-constellation.types'
+
+/** Sets `--ac-color`, which the tone classes below paint with. */
+export const colorStyle = (color: AvatarConstellationColor) =>
+  ({
+    '--ac-color': Object.hasOwn(CONSTELLATION_COLORS, color)
+      ? CONSTELLATION_COLORS[color as keyof typeof CONSTELLATION_COLORS]
+      : color,
+  }) as CSSProperties
+
+/** Backgrounds made from `--ac-color`. The pastel stays light in dark mode, a little deeper. */
+export const TONE_CLASS: Record<AvatarConstellationTone, string> = {
+  soft: 'bg-[color-mix(in_oklab,var(--ac-color)_30%,white)] dark:bg-[color-mix(in_oklab,var(--ac-color)_45%,white)]',
+  solid: 'bg-(--ac-color)',
 }
+
+/** Plain and soft icons are the colour, darkened enough to read; solid ones turn black or white. */
+export const TILE_TONE_CLASS: Record<AvatarConstellationTileTone, string> = {
+  plain:
+    'bg-card dark:bg-muted text-[oklch(from_var(--ac-color)_min(l,0.62)_c_h)] dark:text-[oklch(from_var(--ac-color)_max(l,0.68)_c_h)]',
+  soft: cn(TONE_CLASS.soft, 'text-[oklch(from_var(--ac-color)_min(l,0.48)_c_h)]'),
+  solid: cn(
+    TONE_CLASS.solid,
+    'text-[oklch(from_var(--ac-color)_clamp(0,(0.72_-_l)_*_1000,1)_0_0)]',
+  ),
+}
+
+export const SHAPE_CLASS: Record<AvatarConstellationShape, string> = {
+  circle: 'rounded-full',
+  rounded: 'rounded-[28%]',
+  square: 'rounded-[12%]',
+}
+
+/** Moves a satellite along its line from the centre. */
+export const spreadOut = (satellite: AvatarConstellationSatellite, spread: number) => ({
+  ...satellite,
+  x: 50 + (satellite.x - 50) * spread,
+  y: 50 + (satellite.y - 50) * spread,
+})
 
 export const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))

@@ -10,6 +10,7 @@ import {
   CLOSE_DURATION,
   DISC_GAP,
   DISC_SIZE,
+  DROP_BUTTON_CLASS,
   EASE_OUT,
   INNER_COLORS,
   OPEN_SPRING,
@@ -23,9 +24,11 @@ import { placePetals } from './petal-color-picker.utils'
 
 /**
  * A toolbar button that blooms a round glass colour picker above itself. Petals grow on hover
- * and focus; picking one sets the colour and folds the flower back into the button.
+ * and focus; picking one sets the colour and folds the flower back into the button. As a `wheel`
+ * there is no button: the flower sits in the page and stays open.
  */
 export function PetalColorPicker({
+  variant = 'dock',
   value: valueProp,
   defaultValue,
   onValueChange,
@@ -39,12 +42,14 @@ export function PetalColorPicker({
   ...props
 }: PetalColorPickerProps) {
   const reduced = useReducedMotion() ?? false
-  const [open, setOpen] = useState(defaultOpen)
+  const isWheel = variant === 'wheel'
+  const [popupOpen, setOpen] = useState(defaultOpen)
+  const open = !isWheel && popupOpen
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? center.value)
   const value = valueProp ?? uncontrolled
   const [active, setActive] = useState<string | null>(null)
 
-  const petals = useMemo(() => placePetals(outer, inner, center, size), [outer, inner, center, size])
+  const petals = useMemo(() => placePetals({ outer, inner, center }, size), [outer, inner, center, size])
   const byOrder = useMemo(() => [...petals].sort((a, b) => a.order - b.order), [petals])
   const selectedOrder = byOrder.find((petal) => petal.value === value)?.order ?? 0
   const [focusOrder, setFocusOrder] = useState(selectedOrder)
@@ -135,56 +140,73 @@ export function PetalColorPicker({
     handler()
   }
 
+  const isUnpicked = value === center.value
   // the glow under the disc takes the colour you are pointing at
   const glow = active ?? value
   const discTransition = reduced ? { duration: 0.15 } : OPEN_SPRING
   const discFrom = reduced
     ? { opacity: 0, transform: 'translateY(0px) scale(1)' }
-    : { opacity: 0, transform: `translateY(${DISC_GAP + 18}px) scale(0.22)` }
+    : isWheel
+      ? { opacity: 0, transform: 'translateY(0px) scale(0.9)' }
+      : { opacity: 0, transform: `translateY(${DISC_GAP + 18}px) scale(0.22)` }
 
   return (
     <div ref={rootRef} data-slot="petal-color-picker" className={cn('relative inline-flex', className)} {...props}>
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label={label}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={open ? discId : undefined}
-        onClick={() => (open ? close(false) : openFlower())}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowUp' && !open) {
-            event.preventDefault()
-            openFlower()
+      {isWheel ? null : (
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label={label}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={open ? discId : undefined}
+          onClick={() => (open ? close(false) : openFlower())}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowUp' && !open) {
+              event.preventDefault()
+              openFlower()
+            }
+          }}
+          className={
+            variant === 'drop'
+              ? cn(DROP_BUTTON_CLASS, open && 'bg-current/10')
+              : cn(TOOLBAR_BUTTON_CLASS, open && 'bg-white/[.09] text-[#c9cbcf]')
           }
-        }}
-        className={cn(TOOLBAR_BUTTON_CLASS, open && 'bg-white/[.09] text-[#c9cbcf]')}
-      >
-        <motion.span
-          key={picks}
-          aria-hidden="true"
-          className="grid place-items-center"
-          initial={picks === 0 || reduced ? false : { transform: 'scale(0.8)' }}
-          animate={{ transform: 'scale(1)' }}
-          transition={{ type: 'spring', duration: 0.45, bounce: 0.35, delay: PICK_HOLD_MS / 1000 }}
         >
-          <Droplet
-            className="size-[18px] transition-[fill] duration-200"
-            strokeWidth={1.75}
-            style={{ fill: value === center.value ? 'transparent' : value, color: value === center.value ? undefined : value }}
-          />
-        </motion.span>
-      </button>
+          <motion.span
+            key={picks}
+            aria-hidden="true"
+            className="grid place-items-center"
+            initial={picks === 0 || reduced ? false : { transform: 'scale(0.8)' }}
+            animate={{ transform: 'scale(1)' }}
+            transition={{ type: 'spring', duration: 0.45, bounce: 0.35, delay: PICK_HOLD_MS / 1000 }}
+          >
+            <Droplet
+              className="size-[18px] transition-[fill] duration-200"
+              strokeWidth={1.75}
+              style={{
+                fill: isUnpicked ? 'transparent' : value,
+                // on a page a pale colour needs the outline to stay visible
+                color: isUnpicked || variant === 'drop' ? undefined : value,
+              }}
+            />
+          </motion.span>
+        </button>
+      )}
 
       <AnimatePresence>
-        {open ? (
+        {open || isWheel ? (
           <motion.div
             key="disc"
             id={discId}
-            role="dialog"
+            role={isWheel ? 'group' : 'dialog'}
             aria-label={`${label} picker`}
-            className="absolute left-1/2 z-20 origin-bottom"
-            style={{ width: size, height: size, bottom: `calc(100% + ${DISC_GAP}px)`, marginLeft: -size / 2 }}
+            className={isWheel ? 'relative' : 'absolute left-1/2 z-20 origin-bottom'}
+            style={{
+              width: size,
+              height: size,
+              ...(isWheel ? {} : { bottom: `calc(100% + ${DISC_GAP}px)`, marginLeft: -size / 2 }),
+            }}
             initial={discFrom}
             animate={{ opacity: 1, transform: 'translateY(0px) scale(1)' }}
             exit={{ ...discFrom, transition: { duration: CLOSE_DURATION, ease: EASE_OUT } }}

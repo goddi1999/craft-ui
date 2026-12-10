@@ -12,9 +12,15 @@ export type PlacedPetal = PetalColor & {
   x: number
   y: number
   size: number
-  /** Position in keyboard order, centre first, then inner and outer rings clockwise from the top. */
+  /** Position in keyboard order, centre first, then each ring out, clockwise from the top. */
   order: number
 }
+
+/**
+ * `dock`: a button for a dark `PetalToolbar`. `drop`: the droplet on its own, no toolbar needed.
+ * `wheel`: no button at all, the flower sits in the page and stays open.
+ */
+export type PetalColorPickerVariant = 'dock' | 'drop' | 'wheel'
 
 /**
  * A toolbar button that blooms a round glass colour picker above itself: a white centre, a ring
@@ -22,6 +28,8 @@ export type PlacedPetal = PetalColor & {
  * press Enter) to pick, and the flower folds back into the button.
  */
 export type PetalColorPickerProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
+  /** What shows besides the flower. @default 'dock' */
+  variant?: PetalColorPickerVariant
   /** The picked colour (controlled). */
   value?: string
   /** The colour picked first (uncontrolled). @default the centre colour */
@@ -36,7 +44,7 @@ export type PetalColorPickerProps = Omit<ComponentProps<'div'>, 'defaultValue' |
   center?: PetalColor
   /** Diameter of the open disc in pixels. Every petal scales with it. @default 176 */
   size?: number
-  /** Start with the flower open. @default false */
+  /** Start with the flower open; a `wheel` always is. @default false */
   defaultOpen?: boolean
   /** Accessible name of the trigger. @default 'Colour' */
   label?: string

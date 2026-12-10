@@ -6,9 +6,10 @@ import { cn } from '@/lib/utils'
 import {
   AvatarConstellationDisc,
   AvatarConstellationOrbiter,
+  AvatarConstellationRings,
 } from './avatar-constellation-parts'
 import type { AvatarConstellationProps } from './avatar-constellation.types'
-import { clamp } from './avatar-constellation.utils'
+import { clamp, colorStyle, spreadOut } from './avatar-constellation.utils'
 
 const POINTER_SPRING = { stiffness: 120, damping: 20, mass: 0.6 }
 
@@ -22,10 +23,17 @@ export function AvatarConstellation({
   center,
   satellites,
   tint = 'lavender',
+  tone = 'soft',
+  tileTone = 'plain',
+  tileShape = 'circle',
   centerSize = 38,
+  spread = 1,
+  rings = false,
   drift = true,
+  driftSpeed = 1,
   parallax = true,
   onCenterClick,
+  onSatelliteClick,
   header,
   children,
   stageClassName,
@@ -66,16 +74,22 @@ export function AvatarConstellation({
       <div
         data-slot="avatar-constellation-stage"
         className={cn('relative aspect-square w-full max-w-lg', stageClassName)}
+        style={colorStyle(tint)}
         onPointerMove={handleMove}
         onPointerLeave={handleLeave}
       >
+        {rings ? <AvatarConstellationRings reduced={reduced} /> : null}
         {satellites.map((satellite, index) => (
           <AvatarConstellationOrbiter
             key={satellite.id}
-            satellite={satellite}
+            satellite={spreadOut(satellite, spread)}
             index={index}
             reduced={reduced}
             drift={drift}
+            driftSpeed={driftSpeed}
+            tileTone={tileTone}
+            tileShape={tileShape}
+            onClick={onSatelliteClick && (() => onSatelliteClick(satellite))}
             parallax={parallax}
             pointerX={pointerX}
             pointerY={pointerY}
@@ -85,6 +99,7 @@ export function AvatarConstellation({
         <AvatarConstellationDisc
           center={center}
           tint={tint}
+          tone={tone}
           size={centerSize}
           reduced={reduced}
           pointerX={pointerX}

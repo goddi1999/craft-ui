@@ -4,6 +4,7 @@ export { CENTER_COLOR, INNER_COLORS, OUTER_COLORS } from './petal-color-picker.c
 export type {
   PetalColor,
   PetalColorPickerProps,
+  PetalColorPickerVariant,
   PetalToolbarButtonProps,
   PetalToolbarProps,
 } from './petal-color-picker.types'

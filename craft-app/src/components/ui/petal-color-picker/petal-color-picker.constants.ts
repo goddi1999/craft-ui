@@ -60,8 +60,18 @@ export const RIPPLE_DURATION = 0.45
 export const RIM_GRADIENT =
   'conic-gradient(from 0deg, #ff6347, #ffd23f, #46e66c, #2fe3ef, #4ea4ff, #6c6cff, #b94cff, #ff4bd0, #f4475f, #ff6347)'
 
-export const TOOLBAR_BUTTON_CLASS = [
+const BUTTON_CLASS = [
   'grid size-9 place-items-center rounded-[10px] outline-none',
   'transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.96]',
+].join(' ')
+
+/** The droplet without the dark pill: it takes the text colour around it. */
+export const DROP_BUTTON_CLASS = [
+  BUTTON_CLASS,
+  'text-current hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-current',
+].join(' ')
+
+export const TOOLBAR_BUTTON_CLASS = [
+  BUTTON_CLASS,
   'hover:bg-white/[.07] hover:text-[#c9cbcf] focus-visible:ring-2 focus-visible:ring-white/50',
 ].join(' ')
