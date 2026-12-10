@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react'
 
 import {
   DemoAction,
+  DemoControlGroup,
   DemoSettings,
   DemoTextField,
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
+import type { PasswordMeterVariant } from '@/components/ui/password-meter'
 import { PasswordStrength } from '@/components/ui/password-strength'
+
+const VARIANTS: PasswordMeterVariant[] = ['bars', 'checklist']
 
 // the source types this by itself until you click in
 const SAMPLE = 'Sunset2026!x'
@@ -20,11 +24,16 @@ const HIDE_MS = 2000
 const AGAIN_MS = 3000
 
 const DEFAULTS = {
+  variant: 'bars' as PasswordMeterVariant,
   label: 'Create a password',
-  hint: '8+ chars, a number, a symbol',
+  hint: '8+ chars, a number (0–9), a symbol (@&$!#?)',
 }
 
-const COMPONENT_DEFAULTS = { label: 'Password', hint: '8+ chars, a number, a symbol' }
+const COMPONENT_DEFAULTS = {
+  variant: 'bars',
+  label: 'Password',
+  hint: '8+ chars, a number (0–9), a symbol (@&$!#?)',
+}
 
 const PROPS: DemoPropDoc[] = [
   { name: 'value', type: 'string', description: 'The password, when controlled.' },
@@ -51,24 +60,40 @@ const PROPS: DemoPropDoc[] = [
     type: '(visible: boolean) => void',
     description: 'Called when the eye is pressed.',
   },
-  { name: 'label', type: 'ReactNode', default: "'Password'", description: 'Label above the field.' },
+  {
+    name: 'variant',
+    type: "'bars' | 'checklist'",
+    default: "'bars'",
+    description: 'How the progress shows under the field. See Password Meter.',
+  },
+  {
+    name: 'rules / minLength / maxLength',
+    type: 'PasswordRule[] / number / number',
+    description: 'What the checklist asks for.',
+  },
+  {
+    name: 'label',
+    type: 'ReactNode',
+    default: "'Password'",
+    description: 'Label above the field.',
+  },
   {
     name: 'hint',
     type: 'ReactNode',
-    default: "'8+ chars, a number, a symbol'",
-    description: 'The rules, shown under the bars. Change it if you change scorePassword.',
+    default: "'8+ chars, a number (0–9), a symbol (@&$!#?)'",
+    description: 'The rules in words, shown under the bars.',
   },
   {
     name: 'className',
     type: 'string',
     description:
-      'Merged onto the wrapper. Every other input prop (name, required, onFocus…) goes to the input. Import scorePassword to gate a submit button on the same 0–4 score.',
+      'Merged onto the wrapper. Every other input prop (name, required, onFocus…) goes to the input. Import scorePassword or checkPassword from password-meter to gate a submit button.',
   },
 ]
 
 export function PasswordStrengthPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { label, hint } = settings.values
+  const { variant, label, hint } = settings.values
   const [password, setPassword] = useState('')
   const [visible, setVisible] = useState(false)
   // bumping this starts another round of typing
@@ -110,6 +135,7 @@ export function PasswordStrengthPage() {
     component: 'PasswordStrength',
     from: '@/components/ui/password-strength',
     props: {
+      variant,
       label,
       hint,
       value: { expression: 'password' },
@@ -125,6 +151,12 @@ export function PasswordStrengthPage() {
       description="Four bars fill one after another as the password gets stronger, all walking from red through orange and yellow to green, and the strength word rises in with every new score. The eye draws a slash across itself while the password is hidden. Adapted from Design Bookmark's motion studies."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoControlGroup
+            title="Progress"
+            options={VARIANTS}
+            value={variant}
+            onChange={(next) => settings.set('variant', next)}
+          />
           <DemoTextField
             label="Label"
             value={label}
@@ -135,7 +167,7 @@ export function PasswordStrengthPage() {
             label="Hint"
             value={hint}
             onValueChange={(next) => settings.set('hint', next)}
-            maxLength={40}
+            maxLength={60}
           />
           <DemoAction onClick={handleReplay}>Type it for me</DemoAction>
           <DemoAction onClick={handleClear} disabled={password === ''}>
@@ -143,9 +175,14 @@ export function PasswordStrengthPage() {
           </DemoAction>
         </DemoSettings>
       }
-      docs={{ paths: ['src/components/ui/password-strength/'], usage, props: PROPS }}
+      docs={{
+        paths: ['src/components/ui/password-strength/', 'src/components/ui/password-meter/'],
+        usage,
+        props: PROPS,
+      }}
     >
       <PasswordStrength
+        variant={variant}
         label={label}
         hint={hint}
         value={password}

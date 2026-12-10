@@ -1,16 +1,15 @@
 import { useReducedMotion } from 'motion/react'
 import { useId, useState, type ChangeEvent } from 'react'
 
+import { PasswordMeter } from '@/components/ui/password-meter'
 import { cn } from '@/lib/utils'
 
-import { LEVELS, WORDS } from './password-strength.constants'
 import type { PasswordStrengthProps } from './password-strength.types'
-import { scorePassword } from './password-strength.utils'
-import { EyeToggle, StrengthBar, StrengthWord } from './password-strength-parts'
+import { EyeToggle } from './password-strength-parts'
 
 /**
- * A password field with four strength bars that fill one after another and walk from red
- * to green, a word that rises in with each new score, and an eye that draws its own slash.
+ * A password field with an eye that draws its own slash, and a PasswordMeter under it: strength
+ * bars or a checklist.
  */
 export function PasswordStrength({
   value: valueProp,
@@ -20,7 +19,11 @@ export function PasswordStrength({
   defaultVisible = false,
   onVisibleChange,
   label = 'Password',
-  hint = '8+ chars, a number, a symbol',
+  variant,
+  rules,
+  minLength,
+  maxLength,
+  hint,
   className,
   id,
   onChange,
@@ -33,13 +36,7 @@ export function PasswordStrength({
   const reduced = useReducedMotion() === true
   const autoId = useId()
   const inputId = id ?? autoId
-  const wordId = `${inputId}-strength`
-  const hintId = `${inputId}-hint`
-
-  const score = scorePassword(value)
-  // every filled bar takes the colour of the current score; red while it is still too short
-  const level = LEVELS[Math.max(0, score - 1)]
-  const wordColor = score > 0 ? level.text : 'text-muted-foreground'
+  const meterId = `${inputId}-meter`
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     onChange?.(event)
@@ -67,39 +64,21 @@ export function PasswordStrength({
           type={visible ? 'text' : 'password'}
           value={value}
           onChange={handleChange}
-          aria-describedby={`${wordId} ${hintId}`}
+          aria-describedby={meterId}
           className="min-w-0 flex-1 bg-transparent text-base tracking-[0.04em] text-foreground outline-none"
         />
-        <EyeToggle
-          visible={visible}
-          controls={inputId}
-          reduced={reduced}
-          onToggle={handleToggle}
-        />
+        <EyeToggle visible={visible} controls={inputId} reduced={reduced} onToggle={handleToggle} />
       </div>
-      <div className="mt-3 flex gap-1.5">
-        {LEVELS.map((_, index) => (
-          <StrengthBar
-            key={index}
-            index={index}
-            filled={index < score}
-            color={level.bar}
-            reduced={reduced}
-          />
-        ))}
-      </div>
-      <div className="mt-2.5 flex justify-between gap-3 text-xs">
-        <StrengthWord
-          id={wordId}
-          score={score}
-          word={WORDS[score]}
-          color={wordColor}
-          reduced={reduced}
-        />
-        <span id={hintId} className="text-right text-muted-foreground">
-          {hint}
-        </span>
-      </div>
+      <PasswordMeter
+        id={meterId}
+        value={value}
+        variant={variant}
+        rules={rules}
+        minLength={minLength}
+        maxLength={maxLength}
+        hint={hint}
+        className={variant === 'checklist' ? 'mt-5' : 'mt-3'}
+      />
     </div>
   )
 }
