@@ -1,4 +1,4 @@
-import { useId, useRef, type PointerEvent } from 'react'
+import { useId, useImperativeHandle, useRef, type PointerEvent } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -10,9 +10,9 @@ import { useBotMotion } from './use-bot-motion'
 
 /**
  * A bot avatar in the grokbots.ai studio style: one flat colour with two eyes cut clean through
- * it, so whatever sits behind shows in the eyes: solid and matte, no lighting. Shapes (characters and fruits among them, with their stems, leaves and seeds)
- * and faces morph into each other, the gaze drifts and blinks while idle, it can follow the
- * pointer, and it plays the studio's Move states on cue.
+ * it, so whatever sits behind shows in the eyes: solid and matte, no lighting. Shapes, fruits and
+ * faces morph into each other, the gaze drifts and blinks while idle, it can follow the pointer,
+ * and it plays the studio's Move states on cue.
  */
 export function AgentComputerIcon({
   shape = 'circle',
@@ -29,11 +29,13 @@ export function AgentComputerIcon({
   label,
   className,
   onPointerEnter,
+  ref,
   ...props
 }: AgentComputerIconProps) {
   const id = useId()
   const prefix = `bot-${id.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const svg = useRef<SVGSVGElement>(null)
+  useImperativeHandle(ref, () => svg.current as SVGSVGElement)
   const body = useRef<SVGGElement>(null)
   const outline = useRef<SVGPathElement>(null)
   const leftEye = useRef<SVGPathElement>(null)
@@ -69,6 +71,10 @@ export function AgentComputerIcon({
       {...props}
       ref={svg}
       data-slot="agent-computer-icon"
+      data-shape={shape}
+      data-face={face}
+      data-color={color}
+      data-motion={motion}
       viewBox={`${-VIEW} ${-VIEW} ${VIEW * 2} ${VIEW * 2}`}
       width={size}
       height={size}

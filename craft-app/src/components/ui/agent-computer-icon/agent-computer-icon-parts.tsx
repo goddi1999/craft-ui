@@ -9,7 +9,7 @@ import type {
   DetailTone,
   DotFrame,
 } from './agent-computer-icon.types'
-import { SHAPE_SCALE } from './agent-computer-icon.utils'
+import { SHAPE_FIT } from './agent-computer-icon.utils'
 
 /** Each ring's three-stop hue gradient, laid along its long axis. */
 export function ArcGradients({ arcs, prefix }: { arcs: ArcFrame[]; prefix: string }) {
@@ -119,6 +119,7 @@ export function DetailLayer({
     const parts = detail?.parts.filter((part) => part.layer === layer) ?? []
     const rim = layer === 'clip' ? detail?.rim : undefined
     if (!parts.length && !rim) return null
+    const fit = SHAPE_FIT[shape]
     return (
       <g key={shape} data-detail={shape} opacity={frame.alpha[shape] ?? 0}>
         {rim ? (
@@ -130,7 +131,7 @@ export function DetailLayer({
           />
         ) : null}
         <g data-detail-move transform={frame.transform}>
-          <g transform={`scale(${SCALE * SHAPE_SCALE[shape]})`}>
+          <g transform={`scale(${SCALE * fit.scale}) translate(${-fit.x} ${-fit.y})`}>
             {parts.map((part, index) => (
               <DetailShape key={index} part={part} body={body} />
             ))}

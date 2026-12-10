@@ -79,8 +79,8 @@ export const WORKERS: BotSample[] = [
   },
   {
     name: 'Research Scout',
-    shape: 'wanderer',
-    face: 'wanderer',
+    shape: 'mango',
+    face: 'curious',
     color: 'purple',
     description: 'Wanders the web for sources and brings back the three that matter',
     creator: 'Ines',

@@ -701,7 +701,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-06-20',
     title: 'Agent Bot',
     description:
-      'Grok Bots–style avatars in 28 shapes (8 characters and 12 fruits among them), 25 faces and 36 colours, solid and matte, with eyes that morph, blink, follow your cursor and play fourteen studio moves.',
+      'Grok Bots–style avatars in 20 shapes (12 of them fruits), 17 faces and 36 colours, solid and matte, with eyes that morph, blink, follow your cursor and play fourteen studio moves.',
     tech: 'React · SVG',
     categories: ['animation', 'data'],
     page: AgentComputerIconPage,

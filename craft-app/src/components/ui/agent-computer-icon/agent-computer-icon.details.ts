@@ -1,5 +1,5 @@
-import { MELON_ARC } from './agent-computer-icon.characters'
-import type { BotShape, DetailPart, ShapeDetail } from './agent-computer-icon.types'
+import { MELON_ARC } from './agent-computer-icon.fruits'
+import type { BotShape, DetailPart, Point, ShapeDetail } from './agent-computer-icon.types'
 
 /*
  * What a fruit has beyond its outline: stems and leaves round it, seeds and pores on it, a rind
@@ -111,19 +111,6 @@ const BANANA_TILT = -12
 const bananaPoint = (x: number, y: number) => turn(x, y, BANANA_TILT)
 
 export const SHAPE_DETAILS: Partial<Record<BotShape, ShapeDetail>> = {
-  storyweaver: {
-    parts: [
-      {
-        layer: 'front',
-        d: spots([
-          [-1.0, -0.66, 0.1],
-          [1.1, 0.36, 0.13],
-        ]),
-        fill: 'body',
-        opacity: 0.72,
-      },
-    ],
-  },
   orange: {
     parts: [
       stem(curve([0, -0.76], [0, -0.9], [0.03, -1.0])),
@@ -289,4 +276,20 @@ export const SHAPE_DETAILS: Partial<Record<BotShape, ShapeDetail>> = {
       green(leaf(0.62, -0.96, 0.44, 0.18, -164)),
     ],
   },
+}
+
+/** Points along a shape's stems and leaves, the parts that reach past its outline. */
+export function detailPoints(shape: BotShape): Point[] {
+  const parts = SHAPE_DETAILS[shape]?.parts ?? []
+  return parts
+    .filter((part) => part.layer !== 'clip')
+    .flatMap((part) => [...part.d.matchAll(/([MQ])([-\d. ]+)/g)])
+    .reduce<Point[]>((points, [, command, values]) => {
+      const [x, y, toX, toY] = values.trim().split(/\s+/).map(Number)
+      if (command === 'M') return [...points, { x, y }]
+      // a quadratic's middle, so a leaf's bulge counts but its control point does not
+      const from = points[points.length - 1]
+      const middle = { x: (from.x + 2 * x + toX) / 4, y: (from.y + 2 * y + toY) / 4 }
+      return [...points, middle, { x: toX, y: toY }]
+    }, [])
 }

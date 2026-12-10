@@ -7,9 +7,11 @@ import {
   FIT,
   RADII,
   SCALE,
+  SHAPE_REACH,
   SHAPE_RECIPES,
   WANDER,
 } from './agent-computer-icon.constants'
+import { detailPoints } from './agent-computer-icon.details'
 import { eyeBox, eyeForm, isPillEye } from './agent-computer-icon.eyes'
 import type {
   ArcFrame,
@@ -50,12 +52,7 @@ const COS = ANGLES.map(Math.cos)
 const SIN = ANGLES.map(Math.sin)
 export const UNIT: readonly number[] = ANGLES.map(() => 1)
 
-/* Shapes: 64 radii, one every 5.625°. */
-
-const normalize = (radii: number[], peak = 1) => {
-  const max = Math.max(...radii)
-  return max > 0 ? radii.map((radius) => (radius * peak) / max) : radii
-}
+/* Shapes */
 
 /** Distance from (cx, cy) to the polygon's edge along each of the 64 directions. */
 export function castRadii(polygon: Point[], cx = 0, cy = 0) {
@@ -72,7 +69,8 @@ export function castRadii(polygon: Point[], cx = 0, cy = 0) {
       if (Math.abs(cross) < 1e-9) continue
       const along = ((a.x - cx) * ey - (a.y - cy) * ex) / cross
       const edge = ((a.x - cx) * dy - (a.y - cy) * dx) / cross
-      if (along > reach && edge >= 0 && edge <= 1) reach = along
+      // a hair of slack, so a ray straight through a corner never slips between its two edges
+      if (along > reach && edge >= -1e-9 && edge <= 1 + 1e-9) reach = along
     }
     return reach
   })
@@ -123,7 +121,7 @@ function roundedPolygon(sides: number, radius: number, corner: number, rotate: n
       points.push({ x: point.x + Math.cos(a) * corner, y: point.y + Math.sin(a) * corner })
     }
   })
-  return castRadii(points)
+  return points
 }
 
 /** The outer edge of overlapping circles, like a cloud. */
@@ -160,63 +158,93 @@ function smoothLoop(points: readonly (readonly [number, number])[], steps = 10) 
   return out
 }
 
-/** Scales radii so the longest is `peak`; without a peak they stay as drawn. */
-function fitPeak(radii: number[], peak?: number) {
-  if (peak === undefined) return { radii, scale: 1 }
-  const max = Math.max(...radii)
-  return max > 0 ? { radii: normalize(radii, peak), scale: peak / max } : { radii, scale: 1 }
-}
+const toPoints = (radii: readonly number[]): Point[] =>
+  radii.map((radius, index) => ({ x: radius * COS[index], y: radius * SIN[index] }))
 
-/** The 64 radii of a recipe, and how much they were scaled from the recipe's own units. */
-function buildShape(recipe: ShapeRecipe): { radii: number[]; scale: number } {
+/** A recipe's outline in its own units. */
+function recipeOutline(recipe: ShapeRecipe): Point[] {
   switch (recipe.kind) {
     case 'circle':
-      return { radii: [...UNIT], scale: 1 }
+      return toPoints(UNIT)
     case 'waves':
-      return fitPeak(
+      return toPoints(
         ANGLES.map((a) =>
           recipe.waves.reduce((sum, [n, amp, phase]) => sum + amp * Math.cos(n * a + phase), 1),
         ),
-        recipe.peak,
       )
     case 'superellipse': {
       const n = recipe.exponent
-      const radii = ANGLES.map(
-        (_, index) => (Math.abs(COS[index]) ** n + Math.abs(SIN[index]) ** n) ** (-1 / n),
+      return toPoints(
+        ANGLES.map(
+          (_, index) => (Math.abs(COS[index]) ** n + Math.abs(SIN[index]) ** n) ** (-1 / n),
+        ),
       )
-      return fitPeak(radii, recipe.peak)
     }
     case 'hull':
-      return fitPeak(castRadii(hull(recipe.from, recipe.to)), recipe.peak)
+      return hull(recipe.from, recipe.to)
     case 'polygon':
-      return {
-        radii: roundedPolygon(recipe.sides, recipe.radius, recipe.corner, recipe.rotate),
-        scale: 1,
-      }
+      return roundedPolygon(recipe.sides, recipe.radius, recipe.corner, recipe.rotate)
     case 'circles':
-      return fitPeak(circleUnion(recipe.circles), recipe.peak)
-    case 'points': {
-      const outline =
-        recipe.smooth === false
-          ? recipe.points.map(([x, y]) => ({ x, y }))
-          : smoothLoop(recipe.points)
-      return fitPeak(castRadii(outline), recipe.peak)
-    }
+      return toPoints(circleUnion(recipe.circles))
+    case 'points':
+      return recipe.smooth === false
+        ? recipe.points.map(([x, y]) => ({ x, y }))
+        : smoothLoop(recipe.points)
   }
 }
 
-const SHAPES = Object.entries(SHAPE_RECIPES).map(
-  ([key, recipe]) => [key, buildShape(recipe)] as const,
+/** A closed polygon's area and centroid. */
+function massOf(points: Point[]) {
+  let area = 0
+  let x = 0
+  let y = 0
+  points.forEach((a, index) => {
+    const b = points[(index + 1) % points.length]
+    const cross = a.x * b.y - b.x * a.y
+    area += cross / 2
+    x += ((a.x + b.x) * cross) / 6
+    y += ((a.y + b.y) * cross) / 6
+  })
+  return { area: Math.abs(area), x: x / area, y: y / area }
+}
+
+const CIRCLE_AREA = massOf(toPoints(UNIT)).area
+
+/**
+ * Puts a shape in line with every other one: centred between the middle of its box (leaves and
+ * stems included) and the weight of its body, then scaled to a circle's area or as far as fits.
+ */
+function alignShape(body: Point[], details: Point[]) {
+  const mass = massOf(body)
+  const all = [...body, ...details]
+  const xs = all.map((point) => point.x)
+  const ys = all.map((point) => point.y)
+  const [left, right, top, bottom] = [
+    Math.min(...xs),
+    Math.max(...xs),
+    Math.min(...ys),
+    Math.max(...ys),
+  ]
+  const x = ((left + right) / 2 + mass.x) / 2
+  const y = ((top + bottom) / 2 + mass.y) / 2
+  const reach = Math.max(right - x, x - left, bottom - y, y - top)
+  const scale = Math.min(Math.sqrt(CIRCLE_AREA / mass.area), SHAPE_REACH / reach)
+  return { radii: castRadii(body, x, y).map((radius) => radius * scale), fit: { x, y, scale } }
+}
+
+const SHAPES = (Object.keys(SHAPE_RECIPES) as BotShape[]).map(
+  (key) => [key, alignShape(recipeOutline(SHAPE_RECIPES[key]), detailPoints(key))] as const,
 )
 
+/** Each shape's body: 64 radii, one every 5.625°, already aligned. */
 export const SHAPE_RADII = Object.fromEntries(
   SHAPES.map(([key, shape]) => [key, shape.radii]),
 ) as Record<BotShape, number[]>
 
-/** How much each shape was scaled to fit, so its details can be drawn in the recipe's units. */
-export const SHAPE_SCALE = Object.fromEntries(
-  SHAPES.map(([key, shape]) => [key, shape.scale]),
-) as Record<BotShape, number>
+/** How each shape was moved and scaled to align, so its details can be drawn in recipe units. */
+export const SHAPE_FIT = Object.fromEntries(
+  SHAPES.map(([key, shape]) => [key, shape.fit]),
+) as Record<BotShape, { x: number; y: number; scale: number }>
 
 /** A plain silhouette: every radius `radius`, or the given radii. */
 export const silhouette = (
@@ -304,22 +332,17 @@ function roundedRect(x: number, y: number, r: number, arc = 8, edge = 8) {
 }
 
 /**
- * Any eye kind as one path centred on the origin. Pills keep their exact arc path; the rest are a
- * rounded rectangle arched by `bend` (along its width) and folded by `fold` (along its height).
+ * Any eye kind as one path centred on the origin. Pills keep their exact arc path; an arc is a
+ * pill arched by `bend` along its width.
  */
 export function eyePath(eye: BotEye) {
   if (isPillEye(eye)) return pillPath(eye.w * SCALE, eye.h * SCALE)
-  const { bend, fold, corner } = eyeForm(eye)
+  const bend = eyeForm(eye).bend * SCALE
   const x = Math.max(eye.w * SCALE, 0.01) / 2
   const y = Math.max(eye.h * SCALE, 0.01) / 2
-  const b = bend * SCALE
-  const f = fold * SCALE
-  // a slightly softened |y|, so a chevron's point is round rather than a cusp
-  const soft = 0.3 * y
-  const reach = Math.hypot(y, soft) - soft
-  const points = roundedRect(x, y, clamp(corner) * Math.min(x, y)).map((point) => ({
-    x: point.x + f * ((Math.hypot(point.y, soft) - soft) / reach - 0.5),
-    y: point.y + b * ((point.x / x) ** 2 - 0.5),
+  const points = roundedRect(x, y, Math.min(x, y)).map((point) => ({
+    x: point.x,
+    y: point.y + bend * ((point.x / x) ** 2 - 0.5),
   }))
   return polygonPath(points)
 }

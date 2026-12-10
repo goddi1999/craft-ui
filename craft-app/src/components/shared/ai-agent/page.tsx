@@ -13,21 +13,18 @@ import {
   BOT_FACE_NAMES,
   BOT_MOTIONS,
   BOT_PRESET_NAMES,
-  BOT_PRESETS,
   BOT_SHAPES,
+  type BotLook,
 } from '@/components/ui/agent-computer-icon'
 
 import { BotCard, BotLineup, BotPicker, BotRow, FeaturedBot } from './bot-examples'
 import { TEAM, WORKERS, type BotSample } from './bot-samples'
 import { BotStudio } from './bot-studio'
-import { readStudioLook, useStudioUrl, type StudioLook } from './use-studio-url'
+import { readStudioLook, useStudioUrl } from './use-studio-url'
 
-const DEFAULT_LOOK: StudioLook = { shape: 'hexagon', face: 'neutral', color: 'pink' }
+const DEFAULT_LOOK: BotLook = { shape: 'hexagon', face: 'neutral', color: 'pink' }
 
 const DEFAULTS = { size: 208, lookAtCursor: true, animated: true, online: false }
-
-const CHARACTERS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'characters')
-const FRUITS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'fruits')
 
 /** The component's own defaults, so the snippet only prints real changes. */
 const COMPONENT_DEFAULTS = {
@@ -59,8 +56,7 @@ const PROPS: DemoPropDoc[] = [
     name: 'color',
     type: `${union(BOT_COLOR_NAMES)} | string`,
     default: "'blue'",
-    description:
-      'One flat fill: the twelve studio colours (ink to cream), twelve more (coral to sand), or any CSS colour.',
+    description: 'One flat fill: a palette colour or any CSS colour.',
   },
   { name: 'size', type: 'number', default: '48', description: 'Width and height in pixels.' },
   {
@@ -126,7 +122,7 @@ export function AgentComputerIconPage() {
   const [picked, setPicked] = useState('')
   useStudioUrl(look)
 
-  const changeLook = (next: StudioLook) => {
+  const changeLook = (next: BotLook) => {
     setLook(next)
     setPicked('')
   }
@@ -146,7 +142,7 @@ export function AgentComputerIconPage() {
     <DemoPage
       eyebrow="ui / agent-computer-icon"
       title="Agent Bot"
-      description={`Bot avatars in the Grok Bots studio style: ${BOT_SHAPES.length} shapes, ${BOT_FACE_NAMES.length} faces and ${BOT_COLOR_NAMES.length} colours, each one solid matte fill with the eyes cut through. Eight characters and twelve fruits come as presets, fruits with their stems, leaves and seeds. Shapes, faces and eyes of every kind morph into each other, the gaze drifts and blinks while idle, it can follow your cursor, and it plays all fourteen of the studio's moves. The address keeps the bot, so a link opens the same one. Adapted from grokbots.ai.`}
+      description={`Bot avatars in the Grok Bots studio style: ${BOT_SHAPES.length} shapes, ${BOT_FACE_NAMES.length} faces and ${BOT_COLOR_NAMES.length} colours, each one solid matte fill with the eyes cut through. Eight plain shapes and twelve fruits, all centred and sized alike. Shapes, faces and eyes of every kind morph into each other, the gaze drifts and blinks while idle, it can follow your cursor, and it plays all fourteen of the studio's moves. The address keeps the bot, so a link opens the same one. Adapted from grokbots.ai.`}
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoSlider
@@ -175,7 +171,11 @@ export function AgentComputerIconPage() {
           />
         </DemoSettings>
       }
-      docs={{ paths: ['src/components/ui/agent-computer-icon/'], usage, props: PROPS }}
+      docs={{
+        paths: ['src/components/ui/agent-computer-icon/'],
+        usage,
+        props: PROPS,
+      }}
     >
       <div className="flex w-full flex-col items-center gap-14">
         <BotStudio
@@ -187,8 +187,7 @@ export function AgentComputerIconPage() {
           online={online}
         />
 
-        <BotLineup title="Characters" presets={CHARACTERS} onPick={changeLook} dark />
-        <BotLineup title="Fruit stand" presets={FRUITS} onPick={changeLook} />
+        <BotLineup title="Fruit stand" presets={BOT_PRESET_NAMES} onPick={changeLook} />
 
         <div className="grid w-full max-w-3xl gap-6 md:grid-cols-2">
           <BotPicker value={picked} onValueChange={load} />

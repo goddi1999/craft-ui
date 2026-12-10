@@ -1,5 +1,5 @@
-import { CHARACTER_FACES, CHARACTER_SHAPES, FRUIT_SHAPES } from './agent-computer-icon.characters'
-import { eye, pair } from './agent-computer-icon.eyes'
+import { arcEye, eye, pair } from './agent-computer-icon.eyes'
+import { FRUIT_SHAPES } from './agent-computer-icon.fruits'
 import type {
   BotColor,
   BotFace,
@@ -39,7 +39,7 @@ export const BOT_COLORS = {
   plum: '#7c3a73',
   slate: '#5d6b7e',
   sand: '#d6b88a',
-  // the characters' and fruits' own tones, in the same soft-saturated style
+  // the fruits' own tones, and more, in the same soft-saturated style
   sky: '#1ea2f7',
   royal: '#2f4cf0',
   teal: '#1c5a57',
@@ -53,7 +53,7 @@ export const BOT_COLORS = {
 } as const
 
 // every body is 64 radii around its centre, 1 being the circle
-export const SHAPE_RECIPES = {
+const BASIC_SHAPES = {
   circle: { kind: 'circle' },
   pebble: {
     kind: 'waves',
@@ -61,9 +61,8 @@ export const SHAPE_RECIPES = {
       [2, 0.075, 0.5],
       [3, 0.035, 2.1],
     ],
-    peak: 1.02,
   },
-  squircle: { kind: 'superellipse', exponent: 4.2, peak: 1.15 },
+  squircle: { kind: 'superellipse', exponent: 4.2 },
   capsule: { kind: 'hull', from: [-0.42, 0, 0.62], to: [0.42, 0, 0.62] },
   triangle: { kind: 'polygon', sides: 3, radius: 1.12, corner: 0.34, rotate: -90 },
   hexagon: { kind: 'polygon', sides: 6, radius: 1.04, corner: 0.26, rotate: 0 },
@@ -76,12 +75,11 @@ export const SHAPE_RECIPES = {
       [-0.24, -0.3, 0.48],
       [0.3, -0.24, 0.44],
     ],
-    peak: 1.02,
   },
-  droplet: { kind: 'hull', from: [0, 0.28, 0.66], to: [0, -0.96, 0.05], peak: 1.04 },
-  ...CHARACTER_SHAPES,
-  ...FRUIT_SHAPES,
+  droplet: { kind: 'hull', from: [0, 0.28, 0.66], to: [0, -0.96, 0.05] },
 } as const satisfies Record<string, ShapeRecipe>
+
+export const SHAPE_RECIPES = { ...BASIC_SHAPES, ...FRUIT_SHAPES }
 
 export const BOT_FACES = {
   neutral: {
@@ -116,10 +114,17 @@ export const BOT_FACES = {
   shy: { gaze: { yaw: -19, pitch: -14, roll: -7 }, split: 14, eyes: pair(0.17, 0.3) },
   unimpressed: { gaze: { yaw: -22, pitch: 2, roll: 0 }, split: 16, eyes: pair(0.3, 0.12) },
   sleepy: { gaze: { yaw: 6, pitch: -9, roll: -3 }, split: 16, eyes: pair(0.2, 0.42, 0, 0.42) },
-  ...CHARACTER_FACES,
+  // a calm, contented look: two small closed smiles
+  content: {
+    gaze: { yaw: 4, pitch: 6, roll: 0 },
+    split: 16,
+    eyes: [arcEye(0.28, 0.1, 0.07), arcEye(0.28, 0.1, 0.07)],
+  },
 } satisfies Record<string, FacePose>
 
-export const BOT_SHAPES = Object.keys(SHAPE_RECIPES) as BotShape[]
+export const BOT_BASIC_SHAPES = Object.keys(BASIC_SHAPES) as (keyof typeof BASIC_SHAPES)[]
+export const BOT_FRUITS = Object.keys(FRUIT_SHAPES) as (keyof typeof FRUIT_SHAPES)[]
+export const BOT_SHAPES: readonly BotShape[] = [...BOT_BASIC_SHAPES, ...BOT_FRUITS]
 export const BOT_FACE_NAMES = Object.keys(BOT_FACES) as BotFace[]
 export const BOT_COLOR_NAMES = Object.keys(BOT_COLORS) as BotColor[]
 export const BOT_MOTIONS: readonly BotMotion[] = [
@@ -140,10 +145,12 @@ export const BOT_MOTIONS: readonly BotMotion[] = [
   'comet',
 ]
 
-// body radius 1 in viewBox units; the viewBox runs -VIEW..VIEW so the squircle's 1.15 corners fit
+// body radius 1 in viewBox units; the viewBox runs -VIEW..VIEW, a margin round SHAPE_REACH
 export const SCALE = 100
 export const VIEW = 120
 export const RADII = 64
+// every shape, stems and leaves included, stays within this of the centre on each side
+export const SHAPE_REACH = 1.06
 
 // the idle clock starts here, so the first frame is mid-wander rather than dead centre
 export const START_TIME = 0.35

@@ -4,18 +4,14 @@ import {
   BOT_COLOR_NAMES,
   BOT_FACE_NAMES,
   BOT_SHAPES,
-  type BotColor,
-  type BotFace,
-  type BotShape,
+  type BotLook,
 } from '@/components/ui/agent-computer-icon'
-
-export type StudioLook = { shape: BotShape; face: BotFace; color: BotColor }
 
 const pick = <T extends string>(list: readonly T[], value: string | null, fallback: T) =>
   value !== null && (list as readonly string[]).includes(value) ? (value as T) : fallback
 
 /** The look in `?shape=&face=&color=`, keeping `fallback` for anything missing or unknown. */
-export function readStudioLook(fallback: StudioLook): StudioLook {
+export function readStudioLook(fallback: BotLook): BotLook {
   if (typeof window === 'undefined') return fallback
   const params = new URLSearchParams(window.location.search)
   return {
@@ -26,7 +22,7 @@ export function readStudioLook(fallback: StudioLook): StudioLook {
 }
 
 /** Mirrors the look into the URL without a navigation, so the address always opens this bot. */
-export function useStudioUrl({ shape, face, color }: StudioLook) {
+export function useStudioUrl({ shape, face, color }: BotLook) {
   useEffect(() => {
     const url = new URL(window.location.href)
     url.searchParams.set('shape', shape)

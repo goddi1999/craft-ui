@@ -1,30 +1,28 @@
 import { Check, Dices, Palette, Sparkles } from 'lucide-react'
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useReducedMotion } from 'motion/react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 
 import {
   AgentComputerIcon,
+  BOT_BASIC_SHAPES,
   BOT_COLOR_NAMES,
   BOT_COLORS,
   BOT_FACE_NAMES,
+  BOT_FRUITS,
   BOT_MOTIONS,
-  BOT_PRESET_NAMES,
   BOT_PRESETS,
   BOT_SHAPES,
   presetOf,
+  type BotColor,
+  type BotLook,
   type BotMotion,
-  type BotPresetName,
+  type BotShape,
 } from '@/components/ui/agent-computer-icon'
+import { BlurredScrollArea } from '@/components/ui/blurred-scroll-area'
 import { cn } from '@/lib/utils'
 
-import type { StudioLook } from './use-studio-url'
-
 const MOVES = BOT_MOTIONS.filter((motion) => motion !== 'idle')
-const CHARACTERS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'characters')
-const FRUITS = BOT_PRESET_NAMES.filter((name) => BOT_PRESETS[name].group === 'fruits')
-// a character's own name without "The", so it fits under its tile
-const shortName = (preset: BotPresetName) => BOT_PRESETS[preset].name.replace(/^The /, '')
 const NAMES: Partial<Record<string, string>> = {
-  flame: 'Quiet Flame',
   wide: 'Wide eyes',
   notify: 'Notification',
   exclaim: 'Exclamation',
@@ -35,6 +33,9 @@ const pickOther = <T,>(list: readonly T[], not: T) => {
   return options[Math.floor(Math.random() * options.length)] ?? not
 }
 
+type BotFruit = (typeof BOT_FRUITS)[number]
+const isFruit = (shape: BotShape) => (BOT_FRUITS as readonly BotShape[]).includes(shape)
+
 const CAPS =
   'font-mono text-xs leading-4 font-medium tracking-widest text-muted-foreground uppercase'
 const GRID = 'grid border-t [clip-path:inset(1px_0_0_1px)] *:border-t *:border-l'
@@ -42,6 +43,12 @@ const TILE =
   'relative flex min-w-0 cursor-pointer flex-col items-center gap-1.5 px-1.5 pt-4 pb-3 outline-none select-none hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-checked:bg-muted'
 const TILE_LABEL =
   'w-full truncate text-center text-[0.6875rem] leading-tight text-muted-foreground in-data-checked:font-medium in-data-checked:text-foreground'
+
+/** A fruit comes with its own face and colour. */
+const lookOf = (fruit: BotFruit): BotLook => {
+  const { shape, face, color } = BOT_PRESETS[fruit]
+  return { shape, face, color }
+}
 
 function CheckBadge() {
   return (
@@ -77,50 +84,53 @@ function Section({
   )
 }
 
-/** A radio grid: one tab stop, arrow keys walk it (and pick as they go), like the studio's sets. */
+/** Arrow keys walk a radio group and pick as they go; up and down jump a row of `columns`. */
+function walkRadios<T extends string>(
+  event: KeyboardEvent<HTMLDivElement>,
+  {
+    options,
+    value,
+    onChange,
+    columns,
+  }: { options: readonly T[]; value: T | null; onChange: (value: T) => void; columns: number },
+) {
+  const steps: Record<string, number> = {
+    ArrowRight: 1,
+    ArrowLeft: -1,
+    ArrowDown: columns,
+    ArrowUp: -columns,
+  }
+  const step = steps[event.key]
+  if (step === undefined) return
+  event.preventDefault()
+  const index = value === null ? -1 : options.indexOf(value)
+  const next = options[(index + step + options.length) % options.length]
+  onChange(next)
+  const radios = event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')
+  radios[options.indexOf(next)]?.focus({ preventScroll: columns === 1 })
+}
+
+/** A radio grid: one tab stop, then the arrow keys, like the studio's sets. */
 function RadioGrid<T extends string>({
   label,
   options,
   value,
   onChange,
-  columns,
   renderOption,
-  optionLabel,
-  tileClassName,
 }: {
   label: string
   options: readonly T[]
-  /** null when no option matches, so the first one takes the tab stop. */
+  /** null when the pick is in another grid, so the first option takes the tab stop. */
   value: T | null
   onChange: (value: T) => void
-  columns: 4 | 6
   renderOption: (option: T) => ReactNode
-  optionLabel?: (option: T) => string
-  tileClassName?: string
 }) {
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const steps: Record<string, number> = {
-      ArrowRight: 1,
-      ArrowLeft: -1,
-      ArrowDown: columns,
-      ArrowUp: -columns,
-    }
-    const step = steps[event.key]
-    if (step === undefined) return
-    event.preventDefault()
-    const index = value === null ? -1 : options.indexOf(value)
-    const next = options[(index + step + options.length) % options.length]
-    onChange(next)
-    const tiles = event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')
-    tiles[options.indexOf(next)]?.focus()
-  }
-
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      onKeyDown={handleKeyDown}
-      className={cn(GRID, columns === 4 ? 'grid-cols-4' : 'grid-cols-6')}
+      onKeyDown={(event) => walkRadios(event, { options, value, onChange, columns: 4 })}
+      className={cn(GRID, 'grid-cols-4')}
     >
       {options.map((option, index) => {
         const checked = option === value
@@ -131,12 +141,10 @@ function RadioGrid<T extends string>({
             type="button"
             role="radio"
             aria-checked={checked}
-            aria-label={optionLabel?.(option)}
-            title={optionLabel?.(option)}
             tabIndex={tabStop ? 0 : -1}
             data-checked={checked || undefined}
             onClick={() => onChange(option)}
-            className={cn(TILE, tileClassName)}
+            className={TILE}
           >
             {renderOption(option)}
             <CheckBadge />
@@ -147,9 +155,68 @@ function RadioGrid<T extends string>({
   )
 }
 
+/** Every colour in one row that scrolls sideways, so a colour is always one click away. */
+function ColorStrip({ value, onChange }: { value: BotColor; onChange: (color: BotColor) => void }) {
+  const viewport = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion() === true
+
+  // the picked colour slides into the middle, however it was picked
+  useEffect(() => {
+    const row = viewport.current
+    const swatch = row?.querySelector<HTMLElement>('[data-checked]')
+    if (!row || !swatch) return
+    const offset = swatch.getBoundingClientRect().left - row.getBoundingClientRect().left
+    row.scrollBy({
+      left: offset - (row.clientWidth - swatch.clientWidth) / 2,
+      behavior: reduced ? 'auto' : 'smooth',
+    })
+  }, [value, reduced])
+
+  return (
+    <BlurredScrollArea
+      orientation="horizontal"
+      hideHorizontalScrollBar={false}
+      viewportRef={viewport}
+      className="shrink-0 rounded-none border-t"
+    >
+      <div
+        role="radiogroup"
+        aria-label="Colour"
+        onKeyDown={(event) =>
+          walkRadios(event, { options: BOT_COLOR_NAMES, value, onChange, columns: 1 })
+        }
+        className="flex w-max px-3 py-2.5"
+      >
+        {BOT_COLOR_NAMES.map((color) => {
+          const checked = color === value
+          return (
+            <button
+              key={color}
+              type="button"
+              role="radio"
+              aria-checked={checked}
+              aria-label={nameOf(color)}
+              title={nameOf(color)}
+              tabIndex={checked ? 0 : -1}
+              data-checked={checked || undefined}
+              onClick={() => onChange(color)}
+              className="group grid size-11 shrink-0 cursor-pointer place-items-center rounded-full outline-none focus-visible:bg-muted"
+            >
+              <span
+                className="block size-7 rounded-full ring-1 ring-black/10 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] ring-inset group-hover:scale-110 group-active:scale-95 group-focus-visible:outline-2 group-focus-visible:outline-offset-3 group-focus-visible:outline-ring group-data-checked:outline-2 group-data-checked:outline-offset-3 group-data-checked:outline-foreground motion-reduce:transition-none"
+                style={{ backgroundColor: BOT_COLORS[color] }}
+              />
+            </button>
+          )
+        })}
+      </div>
+    </BlurredScrollArea>
+  )
+}
+
 export type BotStudioProps = {
-  look: StudioLook
-  onLookChange: (look: StudioLook) => void
+  look: BotLook
+  onLookChange: (look: BotLook) => void
   size: number
   lookAtCursor: boolean
   animated: boolean
@@ -182,37 +249,7 @@ export function BotStudio({
     paused: true,
     className: 'max-w-full',
   } as const
-  const pickPreset = (name: BotPresetName) => {
-    const { shape, face, color } = BOT_PRESETS[name]
-    onLookChange({ shape, face, color })
-  }
-  const presetGrid = (label: string, options: BotPresetName[], columns: 4 | 6) => (
-    <Section
-      label={label}
-      value={preset && options.includes(preset) ? BOT_PRESETS[preset].name : '—'}
-    >
-      <RadioGrid
-        label={label}
-        options={options}
-        value={preset && options.includes(preset) ? preset : null}
-        onChange={pickPreset}
-        columns={columns}
-        optionLabel={(option) => BOT_PRESETS[option].name}
-        renderOption={(option) => (
-          <>
-            <AgentComputerIcon
-              {...thumb}
-              shape={BOT_PRESETS[option].shape}
-              face={BOT_PRESETS[option].face}
-              color={BOT_PRESETS[option].color}
-            />
-            <span className={TILE_LABEL}>{shortName(option)}</span>
-          </>
-        )}
-      />
-    </Section>
-  )
-
+  const pickFruit = (fruit: BotFruit) => onLookChange(lookOf(fruit))
   const surprise = () =>
     onLookChange({
       shape: pickOther(BOT_SHAPES, shape),
@@ -233,7 +270,7 @@ export function BotStudio({
 
   return (
     <div className="grid w-full overflow-hidden rounded-2xl border bg-background text-foreground md:grid-cols-2">
-      <div className="flex min-w-0 flex-col border-b md:sticky md:top-0 md:self-start md:border-b-0">
+      <div className="flex min-w-0 flex-col border-b md:border-b-0">
         <div className="flex items-center justify-between gap-3 border-b px-5 py-2.5 md:px-6">
           <p aria-live="polite" className={cn(CAPS, 'truncate')}>
             {name}
@@ -309,78 +346,79 @@ export function BotStudio({
           })}
         </div>
 
-        {tab === 'look' ? (
-          <div id={`${tabsId}-look-panel`} role="tabpanel" aria-labelledby={`${tabsId}-look`}>
-            {presetGrid('Characters', CHARACTERS, 4)}
-            {presetGrid('Fruits', FRUITS, 6)}
-            <Section label="Shape" value={nameOf(shape)}>
-              <RadioGrid
-                label="Shape"
-                options={BOT_SHAPES}
-                value={shape}
-                onChange={(next) => onLookChange({ ...look, shape: next })}
-                columns={4}
-                renderOption={(option) => (
-                  <>
-                    <AgentComputerIcon {...thumb} shape={option} />
-                    <span className={TILE_LABEL}>{nameOf(option)}</span>
-                  </>
-                )}
-              />
-            </Section>
-            <Section label="Face" value={nameOf(face)}>
-              <RadioGrid
-                label="Face"
-                options={BOT_FACE_NAMES}
-                value={face}
-                onChange={(next) => onLookChange({ ...look, face: next })}
-                columns={4}
-                renderOption={(option) => (
-                  <>
-                    <AgentComputerIcon {...thumb} face={option} />
-                    <span className={TILE_LABEL}>{nameOf(option)}</span>
-                  </>
-                )}
-              />
-            </Section>
-            <Section label="Colour" value={nameOf(color)}>
-              <RadioGrid
-                label="Colour"
-                options={BOT_COLOR_NAMES}
-                value={color}
-                onChange={(next) => onLookChange({ ...look, color: next })}
-                columns={6}
-                optionLabel={(option) => nameOf(option)}
-                tileClassName="justify-center py-4"
-                renderOption={(option) => (
-                  <span
-                    className="block size-8 rounded-full ring-1 ring-black/10 ring-inset in-data-checked:outline-2 in-data-checked:outline-offset-3 in-data-checked:outline-foreground"
-                    style={{ backgroundColor: BOT_COLORS[option] }}
-                  />
-                )}
-              />
-            </Section>
-          </div>
-        ) : (
-          <div id={`${tabsId}-move-panel`} role="tabpanel" aria-labelledby={`${tabsId}-move`}>
-            <Section label="Move" value={playing ? nameOf(playing) : 'Idle'}>
-              <div role="group" aria-label="Moves" className={cn(GRID, 'grid-cols-4')}>
-                {MOVES.map((motion) => (
-                  <button
-                    key={motion}
-                    type="button"
-                    data-checked={playing === motion || undefined}
-                    onClick={() => play(motion)}
-                    className={TILE}
-                  >
-                    <AgentComputerIcon {...thumb} motion={motion} />
-                    <span className={TILE_LABEL}>{nameOf(motion)}</span>
-                  </button>
-                ))}
-              </div>
-            </Section>
-          </div>
-        )}
+        {/* with the colours, as tall as the stage beside it; whatever is cut off fades out */}
+        <BlurredScrollArea
+          key={tab}
+          className="h-89 rounded-none"
+          viewportClassName="[&>div]:block!"
+        >
+          {tab === 'look' ? (
+            <div id={`${tabsId}-look-panel`} role="tabpanel" aria-labelledby={`${tabsId}-look`}>
+              <Section label="Shapes" value={isFruit(shape) ? '' : nameOf(shape)}>
+                <RadioGrid
+                  label="Shapes"
+                  options={BOT_BASIC_SHAPES}
+                  value={BOT_BASIC_SHAPES.find((option) => option === shape) ?? null}
+                  onChange={(next) => onLookChange({ ...look, shape: next })}
+                  renderOption={(option) => (
+                    <>
+                      <AgentComputerIcon {...thumb} shape={option} />
+                      <span className={TILE_LABEL}>{nameOf(option)}</span>
+                    </>
+                  )}
+                />
+              </Section>
+              <Section label="Fruits" value={isFruit(shape) ? nameOf(shape) : ''}>
+                <RadioGrid
+                  label="Fruits"
+                  options={BOT_FRUITS}
+                  value={BOT_FRUITS.find((option) => option === shape) ?? null}
+                  onChange={pickFruit}
+                  renderOption={(option) => (
+                    <>
+                      <AgentComputerIcon {...thumb} {...lookOf(option)} />
+                      <span className={TILE_LABEL}>{nameOf(option)}</span>
+                    </>
+                  )}
+                />
+              </Section>
+              <Section label="Face" value={nameOf(face)}>
+                <RadioGrid
+                  label="Face"
+                  options={BOT_FACE_NAMES}
+                  value={face}
+                  onChange={(next) => onLookChange({ ...look, face: next })}
+                  renderOption={(option) => (
+                    <>
+                      <AgentComputerIcon {...thumb} face={option} />
+                      <span className={TILE_LABEL}>{nameOf(option)}</span>
+                    </>
+                  )}
+                />
+              </Section>
+            </div>
+          ) : (
+            <div id={`${tabsId}-move-panel`} role="tabpanel" aria-labelledby={`${tabsId}-move`}>
+              <Section label="Move" value={playing ? nameOf(playing) : 'Idle'}>
+                <div role="group" aria-label="Moves" className={cn(GRID, 'grid-cols-4')}>
+                  {MOVES.map((motion) => (
+                    <button
+                      key={motion}
+                      type="button"
+                      data-checked={playing === motion || undefined}
+                      onClick={() => play(motion)}
+                      className={TILE}
+                    >
+                      <AgentComputerIcon {...thumb} motion={motion} />
+                      <span className={TILE_LABEL}>{nameOf(motion)}</span>
+                    </button>
+                  ))}
+                </div>
+              </Section>
+            </div>
+          )}
+        </BlurredScrollArea>
+        <ColorStrip value={color} onChange={(next) => onLookChange({ ...look, color: next })} />
       </div>
     </div>
   )

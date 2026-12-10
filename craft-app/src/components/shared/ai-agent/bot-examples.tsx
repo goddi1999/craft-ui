@@ -5,12 +5,12 @@ import {
   AgentComputerIcon,
   BOT_COLORS,
   BOT_PRESETS,
+  type BotLook,
   type BotPresetName,
 } from '@/components/ui/agent-computer-icon'
 import { cn } from '@/lib/utils'
 
 import { TEAM, type BotSample } from './bot-samples'
-import type { StudioLook } from './use-studio-url'
 
 const PRESS =
   'transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] motion-reduce:transition-none'
@@ -126,25 +126,20 @@ export function BotRow({ bot }: { bot: BotSample }) {
   )
 }
 
-/** A lineup of presets with name pills, like a character sheet. Picking one loads it into the studio. */
+/** A lineup of presets with name pills. Picking one loads it into the studio. */
 export function BotLineup({
   title,
   presets,
   onPick,
-  dark = false,
 }: {
   title: string
   presets: readonly BotPresetName[]
-  onPick: (look: StudioLook) => void
-  dark?: boolean
+  onPick: (look: BotLook) => void
 }) {
   return (
     <section
       aria-label={title}
-      className={cn(
-        'w-full max-w-3xl rounded-[28px] bg-card px-6 py-8 text-card-foreground ring-1 ring-border',
-        dark && 'dark bg-[#050506]',
-      )}
+      className="w-full max-w-3xl rounded-[28px] bg-card px-6 py-8 text-card-foreground ring-1 ring-border"
     >
       <h3 className="mb-6 text-center font-mono text-xs tracking-widest text-muted-foreground uppercase">
         {title}

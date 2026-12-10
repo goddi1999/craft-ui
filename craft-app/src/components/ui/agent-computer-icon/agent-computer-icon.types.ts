@@ -30,12 +30,11 @@ export type Point = { x: number; y: number }
 export type Gaze = { yaw: number; pitch: number; roll: number }
 
 /** How an eye is drawn. Every kind reduces to the same knobs (see `EyeForm`), so any two morph. */
-export type EyeKind = 'pill' | 'arc' | 'chevron' | 'block'
+export type EyeKind = 'pill' | 'arc'
 
 /**
  * One eye: `w` wide and `h` tall (1 = the body radius), tilted in degrees, `open` from 0 to 1.
- * Without `kind` it is a pill. `bend` arches a wide eye (> 0 is ^, < 0 is u), `fold` bends a tall
- * one into a chevron (> 0 is <, < 0 is >), `corner` rounds its corners (1 = fully round).
+ * Without `kind` it is a pill. `bend` arches it (> 0 is ^, < 0 is u).
  */
 export type BotEye = {
   w: number
@@ -44,34 +43,30 @@ export type BotEye = {
   open: number
   kind?: EyeKind
   bend?: number
-  fold?: number
-  corner?: number
 }
 
 /** The knobs every eye kind reduces to, in body units. */
-export type EyeForm = { bend: number; fold: number; corner: number }
+export type EyeForm = { bend: number }
 
 export type FacePose = { gaze: Gaze; split: number; eyes: readonly [BotEye, BotEye] }
 
 /** How 64 radii around the centre are built. Circles are `[x, y, r]`, waves `[harmonic, amplitude, phase]`. */
 export type ShapeRecipe =
   | { kind: 'circle' }
-  | { kind: 'waves'; waves: readonly (readonly [number, number, number])[]; peak: number }
-  | { kind: 'superellipse'; exponent: number; peak: number }
+  | { kind: 'waves'; waves: readonly (readonly [number, number, number])[] }
+  | { kind: 'superellipse'; exponent: number }
   | {
       kind: 'hull'
       from: readonly [number, number, number]
       to: readonly [number, number, number]
-      peak?: number
     }
   | { kind: 'polygon'; sides: number; radius: number; corner: number; rotate: number }
-  | { kind: 'circles'; circles: readonly (readonly [number, number, number])[]; peak: number }
+  | { kind: 'circles'; circles: readonly (readonly [number, number, number])[] }
   /** A closed outline through `[x, y]` points, smoothed into a curve unless `smooth` is false. */
   | {
       kind: 'points'
       points: readonly (readonly [number, number])[]
       smooth?: boolean
-      peak?: number
     }
 
 /** A detail's colour: a palette colour, the body's own fill, or a white or black wash over it. */
@@ -91,7 +86,7 @@ export type DetailPart = {
   opacity?: number
 }
 
-/** A shape's fruit or character details: stems, leaves, seeds, and a band just inside its outline. */
+/** A fruit's details: stems, leaves, seeds, and a band just inside its outline. */
 export type ShapeDetail = {
   parts: readonly DetailPart[]
   /** A band of `width` body units painted along the inside of the outline, like a skin. */

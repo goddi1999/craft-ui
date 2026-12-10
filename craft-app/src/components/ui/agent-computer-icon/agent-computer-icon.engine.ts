@@ -56,7 +56,7 @@ const fine = (value: number) => Math.round(value * 10000) / 10000
 const settled = <T>(to: T, at: number): Morph<T> => ({ from: to, to, at, duration: 0 })
 const mixPoint = (a: Point, b: Point, k: number) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) })
 
-/** Any two eyes morph: kinds reduce to the same knobs, so a pill can bend into an arc or fold into a chevron. */
+/** Any two eyes morph: kinds reduce to the same knobs, so a pill can bend into an arc. */
 function mixEye(from: BotEye, to: BotEye, k: number): BotEye {
   const a = eyeForm(from)
   const b = eyeForm(to)
@@ -67,8 +67,6 @@ function mixEye(from: BotEye, to: BotEye, k: number): BotEye {
     open: lerp(from.open, to.open, k),
     kind: k < 0.5 ? from.kind : to.kind,
     bend: lerp(a.bend, b.bend, k),
-    fold: lerp(a.fold, b.fold, k),
-    corner: lerp(a.corner, b.corner, k),
   }
 }
 
