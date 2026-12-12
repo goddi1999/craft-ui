@@ -1,14 +1,19 @@
 import { useState } from 'react'
 
 import {
-  DemoControlGroup,
+  DemoControlLabel,
   DemoSettings,
   DemoSlider,
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { StrokeTransition } from '@/components/ui/stroke-transition'
+import {
+  STROKE_COLOR_NAMES,
+  STROKE_COLORS,
+  StrokeTransition,
+  type StrokeColor,
+} from '@/components/ui/stroke-transition'
 import { cn } from '@/lib/utils'
 
 const PAGES = [
@@ -17,15 +22,7 @@ const PAGES = [
   { id: 'c', nav: 'Page C', title: ['One more,', 'for luck.'], bg: 'bg-[#1F2B24] text-[#D9F99D]' },
 ] as const
 
-const STROKES = {
-  lavender: 'text-[#C9AEFF]',
-  lime: 'text-[#B6F36B]',
-  coral: 'text-[#FF8A6B]',
-  ink: 'text-[#17151F]',
-} as const
-type StrokeName = keyof typeof STROKES
-
-const DEFAULTS = { stroke: 'lavender' as StrokeName, duration: 0.85 }
+const DEFAULTS = { color: 'lavender' as StrokeColor, duration: 0.85 }
 
 const PROPS: DemoPropDoc[] = [
   {
@@ -47,16 +44,22 @@ const PROPS: DemoPropDoc[] = [
     description: 'Seconds for each half: drawing over the page, then clearing off it.',
   },
   {
+    name: 'color',
+    type: STROKE_COLOR_NAMES.map((name) => `'${name}'`).join(' | '),
+    default: "'lavender'",
+    description: "Colour of the stroke: the agent bot's 36. The hexes are in STROKE_COLORS.",
+  },
+  {
     name: 'strokeClassName',
     type: 'string',
-    description: 'Colour of the stroke via `text-*`; it paints with currentColor.',
+    description: 'Extra classes for the stroke. For a colour of your own, use an important one: `text-[#b6f36b]!`.',
   },
   { name: 'onTransitionEnd', type: '() => void', description: 'Called once the new page is fully revealed.' },
 ]
 
 export function StrokeTransitionPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { stroke, duration } = settings.values
+  const { color, duration } = settings.values
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward')
   const page = PAGES[index]
@@ -67,15 +70,21 @@ export function StrokeTransitionPage() {
     setIndex(next)
   }
 
+  // paints it straight away, so the new colour is seen
+  const handleColor = (next: StrokeColor) => {
+    settings.set('color', next)
+    go((index + 1) % PAGES.length)
+  }
+
   const usage = toUsageSnippet({
     component: 'StrokeTransition',
     from: '@/components/ui/stroke-transition',
     props: {
       transitionKey: { expression: 'pathname' },
       duration,
-      strokeClassName: STROKES[stroke],
+      color,
     },
-    defaults: { duration: 0.85 },
+    defaults: { color: 'lavender', duration: 0.85 },
     children: '<Outlet />',
   })
 
@@ -88,12 +97,27 @@ export function StrokeTransitionPage() {
       align="stretch"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
-          <DemoControlGroup
-            title="Stroke"
-            options={Object.keys(STROKES) as StrokeName[]}
-            value={stroke}
-            onChange={(next) => settings.set('stroke', next)}
-          />
+          <div className="flex flex-col gap-2.5">
+            <DemoControlLabel>Stroke colour</DemoControlLabel>
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Stroke colour">
+              {STROKE_COLOR_NAMES.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  title={name}
+                  aria-label={name}
+                  aria-pressed={name === color}
+                  onClick={() => handleColor(name)}
+                  className={cn(
+                    'size-7 rounded-full ring-1 ring-foreground/10 transition-transform active:scale-95',
+                    'outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    name === color && 'ring-2 ring-foreground ring-offset-2 ring-offset-background',
+                  )}
+                  style={{ backgroundColor: STROKE_COLORS[name] }}
+                />
+              ))}
+            </div>
+          </div>
           <DemoSlider
             label="Each half"
             value={duration}
@@ -132,7 +156,7 @@ export function StrokeTransitionPage() {
           transitionKey={page.id}
           direction={direction}
           duration={duration}
-          strokeClassName={STROKES[stroke]}
+          color={color}
           className="size-full"
         >
           <section className={cn('grid size-full place-items-center', page.bg)}>

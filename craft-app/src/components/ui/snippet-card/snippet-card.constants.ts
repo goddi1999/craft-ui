@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react'
+
 /**
  * The app palette, copied so this folder stays self-contained. It mirrors chart-card
  * CHART_COLORS and agent-computer-icon BOT_COLORS.
@@ -74,15 +76,40 @@ type BackgroundPreset = {
   background: string
   /** Pans the background slowly (off for reduced motion). */
   animated?: boolean
-  /** Text and progress colour on top of it. */
-  tone: 'dark' | 'light'
+  /** Caption colour on top of it; `auto` follows the page's light or dark theme. */
+  tone: 'dark' | 'light' | 'auto'
+  /** A 1px hairline around the stage, for backgrounds close to the page colour. */
+  hairline?: boolean
 }
+
+/**
+ * DnD Math's calm greys, [light, dark], for the plain stage and the editor. Blue is the one
+ * accent: the active field, the selected step and focus.
+ */
+export const PANEL = {
+  surface: ['#F9F9F9', '#1C1C1E'],
+  raised: ['#FFFFFF', '#2C2C2E'],
+  hairline: ['#E5E5E5', '#38383A'],
+  fill: ['#EFEFEF', '#2C2C2E'],
+  muted: ['#8E8E93', '#8E8E93'],
+  accent: ['#2F6FEB', '#4C8DFF'],
+  wrong: ['#C4554D', '#E07A72'],
+} as const
+
+/** The panel greys as `--sc-*` light-dark() pairs, resolved by the root's colour scheme. */
+export const PANEL_VARS = Object.fromEntries(
+  Object.entries(PANEL).map(([name, [light, dark]]) => [
+    `--sc-${name}`,
+    `light-dark(${light}, ${dark})`,
+  ]),
+) as CSSProperties
 
 const grid = (line: string) =>
   `linear-gradient(${line} 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, ${line} 1px, transparent 1px) 0 0 / 24px 24px`
 
 /** Stage backgrounds, all built from the palette. */
 export const SNIPPET_BACKGROUNDS = {
+  plain: { background: 'var(--sc-surface)', tone: 'auto', hairline: true },
   'purple-pink': { background: `linear-gradient(135deg, ${C.purple}, ${C.pink})`, tone: 'dark' },
   'orange-pink': { background: `linear-gradient(135deg, ${C.orange}, ${C.pink})`, tone: 'dark' },
   'turquoise-blue': {
@@ -137,7 +164,6 @@ export const TITLE_BAR_HEIGHT = 40
 export const MIN_WINDOW_WIDTH = 260
 /** Room the overlay caption needs under the window. */
 export const OVERLAY_CAPTION_SPACE = 56
-export const PROGRESS_SPACE = 20
 
 export const MONO_FONT =
   "ui-monospace, SFMono-Regular, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace"

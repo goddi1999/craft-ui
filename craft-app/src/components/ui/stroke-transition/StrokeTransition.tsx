@@ -3,8 +3,8 @@ import { motion, useReducedMotion, useTransform } from 'motion/react'
 import { cn } from '@/lib/utils'
 
 import {
-  DEFAULT_STROKE,
   HALF_S,
+  STROKE_COLORS,
   STROKE_PATH,
   STROKE_WIDTH,
   VIEW_H,
@@ -23,7 +23,8 @@ export function StrokeTransition({
   children,
   direction = 'forward',
   duration = HALF_S,
-  strokeClassName = DEFAULT_STROKE,
+  color = 'lavender',
+  strokeClassName,
   onTransitionEnd,
   className,
   ...props
@@ -59,6 +60,7 @@ export function StrokeTransition({
         // the axes, so the gaps between them close the same way and coverage holds
         preserveAspectRatio="none"
         className={cn('pointer-events-none absolute inset-0 z-10 size-full', strokeClassName)}
+        style={{ color: STROKE_COLORS[color] }}
       >
         <g transform={direction === 'backward' ? `translate(${VIEW_W} 0) scale(-1 1)` : undefined}>
           <motion.path

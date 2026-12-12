@@ -1,5 +1,4 @@
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
-import { AnimatePresence, motion, type MotionValue } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useMemo, type CSSProperties } from 'react'
 import { ShikiMagicMovePrecompiled } from 'shiki-magic-move/react'
 import type { KeyedTokensInfo } from 'shiki-magic-move/types'
@@ -283,51 +282,6 @@ export function CodeBody({
 }
 
 /** Story-style segments: past ones full, the current one filling with the timer. */
-export function ProgressSegments({
-  count,
-  step,
-  progress,
-  tone,
-  onSelect,
-  titles,
-}: {
-  count: number
-  step: number
-  progress: MotionValue<number>
-  tone: 'dark' | 'light'
-  onSelect: (step: number) => void
-  titles: readonly (string | undefined)[]
-}) {
-  const fill = tone === 'dark' ? '#ffffff' : '#0a0a0c'
-  return (
-    <div data-slot="snippet-card-progress" className="absolute inset-x-5 top-3.5 z-10 flex gap-1.5">
-      {Array.from({ length: count }, (_, i) => (
-        <button
-          key={i}
-          type="button"
-          tabIndex={-1}
-          aria-label={titles[i] ? `Go to ${titles[i]}` : `Go to step ${i + 1}`}
-          onClick={() => onSelect(i)}
-          className="group relative h-3 flex-1 cursor-pointer outline-none"
-        >
-          <span
-            className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full transition-[height] duration-150 group-hover:h-[5px]"
-            style={{ background: withAlpha(fill, 0.28) }}
-          >
-            <motion.span
-              className="absolute inset-0 origin-left rounded-full"
-              style={{
-                background: fill,
-                scaleX: i === step ? progress : i < step ? 1 : 0,
-              }}
-            />
-          </span>
-        </button>
-      ))}
-    </div>
-  )
-}
-
 export function OverlayExplainer({
   step,
   current,
@@ -337,20 +291,26 @@ export function OverlayExplainer({
 }: {
   step: number
   current: SnippetStep
-  tone: 'dark' | 'light'
+  tone: 'dark' | 'light' | 'auto'
   timings: PhaseTimings
   reduced: boolean
 }) {
-  const ink = tone === 'dark' ? '#ffffff' : '#0a0a0c'
-  const scrim = tone === 'dark' ? '10,10,12' : '255,255,255'
   if (!current.title && !current.description) return null
+  // `auto` follows the page theme: page text on a scrim of the plain stage's own grey
+  const scrim =
+    tone === 'auto'
+      ? (alpha: number) => `color-mix(in srgb, var(--sc-surface) ${alpha * 100}%, transparent)`
+      : (alpha: number) => `rgba(${tone === 'dark' ? '10,10,12' : '255,255,255'},${alpha})`
   return (
     <div
       data-slot="snippet-card-explainer"
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-10 px-5 pt-10 pb-4"
+      className={cn(
+        'pointer-events-none absolute inset-x-0 bottom-0 z-10 px-5 pt-10 pb-4',
+        tone === 'auto' && 'text-foreground',
+      )}
       style={{
-        background: `linear-gradient(to top, rgba(${scrim},0.55), rgba(${scrim},0.25) 55%, transparent)`,
-        color: ink,
+        background: `linear-gradient(to top, ${scrim(tone === 'auto' ? 0.92 : 0.55)}, ${scrim(tone === 'auto' ? 0.5 : 0.25)} 55%, transparent)`,
+        color: tone === 'auto' ? undefined : tone === 'dark' ? '#ffffff' : '#0a0a0c',
       }}
     >
       <CaptionSwap id={step} timings={timings} reduced={reduced}>
@@ -402,13 +362,11 @@ export function BelowExplainer({
 export function SideExplainer({
   steps,
   step,
-  progress,
   onSelect,
   reduced,
 }: {
   steps: readonly SnippetStep[]
   step: number
-  progress: MotionValue<number>
   onSelect: (step: number) => void
   reduced: boolean
 }) {
@@ -454,65 +412,10 @@ export function SideExplainer({
                   </motion.span>
                 ) : null}
               </AnimatePresence>
-              {active ? (
-                <motion.span
-                  aria-hidden
-                  className="absolute inset-x-3.5 bottom-0 h-0.5 origin-left rounded-full bg-foreground/25"
-                  style={{ scaleX: progress }}
-                />
-              ) : null}
             </button>
           </li>
         )
       })}
     </ol>
-  )
-}
-
-const TOOL_BUTTON =
-  'grid size-8 place-items-center rounded-full text-foreground/80 outline-none transition-[background-color,transform] duration-150 hover:bg-foreground/[0.07] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] motion-reduce:active:scale-100'
-
-export function Toolbar({
-  step,
-  count,
-  playing,
-  onPrev,
-  onNext,
-  onToggle,
-}: {
-  step: number
-  count: number
-  playing: boolean
-  onPrev: () => void
-  onNext: () => void
-  onToggle: () => void
-}) {
-  return (
-    <div
-      data-slot="snippet-card-controls"
-      className="mx-auto flex items-center gap-1 rounded-full border bg-background/80 p-1 shadow-sm backdrop-blur"
-    >
-      <button type="button" className={TOOL_BUTTON} onClick={onPrev} aria-label="Previous step">
-        <ChevronLeft className="size-4" strokeWidth={2.2} aria-hidden />
-      </button>
-      <button
-        type="button"
-        className={TOOL_BUTTON}
-        onClick={onToggle}
-        aria-label={playing ? 'Pause' : 'Play'}
-      >
-        {playing ? (
-          <Pause className="size-3.5 fill-current" strokeWidth={2} aria-hidden />
-        ) : (
-          <Play className="size-3.5 translate-x-px fill-current" strokeWidth={2} aria-hidden />
-        )}
-      </button>
-      <button type="button" className={TOOL_BUTTON} onClick={onNext} aria-label="Next step">
-        <ChevronRight className="size-4" strokeWidth={2.2} aria-hidden />
-      </button>
-      <span className="min-w-12 px-2 text-center font-mono text-xs text-muted-foreground tabular-nums">
-        {step + 1} / {count}
-      </span>
-    </div>
   )
 }

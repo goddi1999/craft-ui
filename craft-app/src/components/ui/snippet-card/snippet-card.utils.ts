@@ -101,3 +101,28 @@ export function clampStep(step: number, count: number) {
   if (count <= 0) return 0
   return Math.min(Math.max(0, Math.round(step)), count - 1)
 }
+
+/** Ranges as people type them: `2-4, 7`. */
+export function formatRanges(ranges: readonly SnippetLineRange[] | undefined) {
+  return (ranges ?? [])
+    .map((range) => (typeof range === 'number' ? String(range) : `${range[0]}-${range[1]}`))
+    .join(', ')
+}
+
+/** `2-4, 7` back to ranges; null when a part is not a line or a range. Empty means none. */
+export function parseRanges(text: string): SnippetLineRange[] | null {
+  const parts = text
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+  const ranges: SnippetLineRange[] = []
+  for (const part of parts) {
+    const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part)
+    if (!match) return null
+    const from = Number(match[1])
+    const to = match[2] === undefined ? null : Number(match[2])
+    if (from < 1 || (to !== null && to < from)) return null
+    ranges.push(to === null ? from : [from, to])
+  }
+  return ranges
+}

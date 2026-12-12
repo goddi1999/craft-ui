@@ -42,20 +42,34 @@ export type SnippetStep = {
  * - `side`: a list of every step beside the stage; the current one opens.
  * - `none`: no explainer.
  */
+/** Watch the walkthrough, or edit its steps. */
+export type SnippetCardMode = 'preview' | 'edit'
+
 export type SnippetExplainerPosition = 'overlay' | 'below' | 'side' | 'none'
 
 export type SnippetCardProps = Omit<
   ComponentProps<'div'>,
   'children' | 'title' | 'onAnimationStart' | 'onDrag' | 'onDragStart' | 'onDragEnd'
 > & {
-  /** The tutorial, one entry per step. */
-  steps: readonly SnippetStep[]
+  /** The tutorial, one entry per step, when controlled. Pair it with `onStepsChange` to edit. */
+  steps?: readonly SnippetStep[]
+  /** The tutorial when uncontrolled; edits in the Edit tab are kept inside the card. */
+  defaultSteps?: readonly SnippetStep[]
+  /** Called with every step list the Edit tab makes: typing, adding or removing a step. */
+  onStepsChange?: (steps: SnippetStep[]) => void
   /** Controlled step index (0-based). */
   step?: number
   /** Starting step when uncontrolled. @default 0 */
   defaultStep?: number
-  /** Called with the next index on autoplay, buttons, keys or progress clicks. */
+  /** Called with the next index on autoplay, the step dots, ←/→, or a step tab in the editor. */
   onStepChange?: (step: number) => void
+  /** Show the Preview / Edit tabs, so each step can be edited and new ones added. @default false */
+  editable?: boolean
+  /** Controlled view. */
+  mode?: SnippetCardMode
+  /** Starting view when uncontrolled. @default 'preview' */
+  defaultMode?: SnippetCardMode
+  onModeChange?: (mode: SnippetCardMode) => void
   /** Step through on a timer. @default true */
   autoPlay?: boolean
   /** Time per step while playing, in ms. @default 3000 */
@@ -66,7 +80,7 @@ export type SnippetCardProps = Omit<
   language?: SnippetLanguage
   /** Shiki theme; the window takes its colours. @default 'github-dark' */
   theme?: SnippetTheme
-  /** Stage behind the window. @default 'purple-pink' */
+  /** Stage behind the window. @default 'plain' */
   background?: SnippetBackground
   /** Space between the stage edge and the window, in px. @default 56 */
   padding?: number
@@ -98,9 +112,7 @@ export type SnippetCardProps = Omit<
   mutedOpacity?: number
   /** Where the explainer text goes. @default 'overlay' */
   explainerPosition?: SnippetExplainerPosition
-  /** Segmented progress bar across the top of the stage. @default true */
-  progress?: boolean
-  /** Previous / play-pause / next toolbar under the stage. @default true */
+  /** Play / pause and one dot per step under the stage (Autoplay Tabs). Hidden, autoplay still runs. @default true */
   controls?: boolean
   /** Length of one step change (resize, slide, fade out, fade in), in ms. @default 800 */
   duration?: number

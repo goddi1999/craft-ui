@@ -4,6 +4,7 @@ import {
   useImperativeHandle,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type Ref,
 } from 'react'
@@ -23,7 +24,13 @@ import {
   TYPE_STEP_MS,
   VANISH,
 } from './blank-text.constants'
-import type { BlankCheck, BlankReason, BlankStatus, BlankTextHandle } from './blank-text.types'
+import type {
+  BlankCheck,
+  BlankReason,
+  BlankStatus,
+  BlankTextHandle,
+  BlankVariant,
+} from './blank-text.types'
 import { isMatch } from './blank-text.utils'
 
 /**
@@ -60,6 +67,8 @@ function Typewriter({ text }: { text: string }) {
   )
 }
 
+type ResultColor = { color: string; ink: string }
+
 /**
  * One blank: a grey box that hugs whatever is typed. It starts around the word it replaces,
  * the word dissolves out of it, and Enter (or the handle's `check`) checks the answer.
@@ -67,8 +76,9 @@ function Typewriter({ text }: { text: string }) {
 export function Blank({
   answer,
   matchCase,
-  correctColor,
-  wrongColor,
+  variant,
+  correct,
+  wrong,
   animateIn,
   onCheck,
   onRestore,
@@ -78,8 +88,10 @@ export function Blank({
 }: {
   answer: string
   matchCase: boolean
-  correctColor: string
-  wrongColor: string
+  variant: BlankVariant
+  /** The result colours, already resolved, with the text colour that reads on each. */
+  correct: ResultColor
+  wrong: ResultColor
   /** Play the word-to-blank dissolve; off for blanks that are there from the start. */
   animateIn: boolean
   onCheck: (value: string, correct: boolean) => BlankCheck
@@ -139,8 +151,13 @@ export function Blank({
     }
   }
 
-  const background =
-    status === 'correct' ? correctColor : status === 'wrong' ? wrongColor : undefined
+  const result = status === 'correct' ? correct : status === 'wrong' ? wrong : null
+  // a box fills with the colour; a line takes it, and so does the text written on it
+  const resultStyle = !result
+    ? undefined
+    : variant === 'box'
+      ? { backgroundColor: result.color, color: result.ink }
+      : ({ '--blank-line': result.color, color: result.color } as CSSProperties)
   // a plain reason shows any time; a per-result one only once that result is in
   const reasonText =
     typeof reason === 'string' ? reason : status === 'idle' ? undefined : reason?.[status]
@@ -150,6 +167,7 @@ export function Blank({
       ref={box}
       data-slot="blank"
       data-status={status}
+      data-variant={variant}
       // the box eases from the word's width to the empty blank's once; typing resizes it instantly
       layout={resizing ? 'size' : false}
       transition={{ layout: RESIZE }}
@@ -160,11 +178,13 @@ export function Blank({
       }}
       className={cn(
         // same inset as the word's button, so the word doesn't move when the box appears
-        'relative -mx-[0.18em] inline-grid min-w-[1.6em] rounded-[0.3em] bg-[color-mix(in_srgb,var(--blank-muted)_22%,transparent)] px-[0.18em] align-baseline transition-[background-color,color] duration-200',
-        // white on either result colour; the colour itself only fills the background
-        status !== 'idle' && 'text-white',
+        'relative -mx-[0.18em] inline-grid min-w-[1.6em] px-[0.18em] align-baseline transition-[background-color,color] duration-200',
+        variant === 'box'
+          ? 'rounded-[0.3em] bg-[color-mix(in_srgb,var(--blank-muted)_22%,transparent)]'
+          : // the line darkens while you write on it, and takes the result colour after a check
+            'min-w-[2.6em] [--blank-line:var(--blank-muted)] after:absolute after:inset-x-[0.1em] after:-bottom-[0.04em] after:h-[0.07em] after:rounded-full after:bg-(--blank-line) after:transition-[background-color,height] after:duration-200 focus-within:after:h-[0.09em] data-[status=idle]:focus-within:[--blank-line:var(--foreground)]',
       )}
-      style={background ? { backgroundColor: background } : undefined}
+      style={resultStyle}
     >
       {/* sets the width: the word while it dissolves, then whatever is typed */}
       <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
@@ -213,9 +233,11 @@ export function Blank({
     </motion.span>
   )
 
-  if (!reasonText) return blank
+  // the tooltip stays wrapped round the blank even with nothing to say: adding it later would
+  // remount the input and drop the caret after a check
+  if (!reason) return blank
   return (
-    <Tooltip delayDuration={reasonDelay}>
+    <Tooltip delayDuration={reasonDelay} open={reasonText ? undefined : false}>
       <TooltipTrigger asChild>{blank}</TooltipTrigger>
       <TooltipContent
         side="top"
@@ -223,7 +245,7 @@ export function Blank({
         className="max-w-64 text-left text-[13px] leading-snug"
       >
         {/* keyed so a new reason types out from the start */}
-        <Typewriter key={reasonText} text={reasonText} />
+        {reasonText ? <Typewriter key={reasonText} text={reasonText} /> : null}
       </TooltipContent>
     </Tooltip>
   )

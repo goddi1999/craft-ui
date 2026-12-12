@@ -140,6 +140,7 @@ const THEMES: readonly SnippetTheme[] = [
   'tokyo-night',
 ]
 const BACKGROUNDS: readonly SnippetBackground[] = [
+  'plain',
   'purple-pink',
   'orange-pink',
   'turquoise-blue',
@@ -162,7 +163,7 @@ const HIGHLIGHTS: readonly SnippetColor[] = ['blue', 'amber', 'green', 'pink', '
 
 const DEFAULTS = {
   theme: 'github-dark' as SnippetTheme,
-  background: 'orange-pink' as SnippetBackground,
+  background: 'plain' as SnippetBackground,
   explainerPosition: 'overlay' as SnippetExplainerPosition,
   highlightColor: 'blue' as SnippetColor,
   padding: 56,
@@ -174,13 +175,13 @@ const DEFAULTS = {
   autoPlay: true,
   windowControls: true,
   lineNumbers: true,
-  progress: true,
+  editable: true,
   lineCount: false,
 }
 
 const COMPONENT_DEFAULTS = {
   theme: 'github-dark',
-  background: 'purple-pink',
+  background: 'plain',
   explainerPosition: 'overlay',
   highlightColor: 'blue',
   padding: 56,
@@ -192,16 +193,34 @@ const COMPONENT_DEFAULTS = {
   autoPlay: true,
   windowControls: true,
   lineNumbers: true,
-  progress: true,
+  editable: false,
   lineCount: false,
 }
 
 const PROPS: DemoPropDoc[] = [
   {
-    name: 'steps',
+    name: 'steps / defaultSteps',
     type: 'SnippetStep[]',
     description:
-      '`{ code, title?, description?, focus?, highlight?, duration?, fileName? }` per step. `focus` / `highlight` take 1-based lines or `[from, to]` ranges.',
+      '`{ code, title?, description?, focus?, highlight?, duration?, fileName? }` per step. `focus` / `highlight` take 1-based lines or `[from, to]` ranges. Pass `steps` with `onStepsChange` to own the edits, or `defaultSteps` to keep them in the card.',
+  },
+  {
+    name: 'onStepsChange',
+    type: '(steps: SnippetStep[]) => void',
+    description: 'Called on every edit: typing in a field, adding a step with +, removing one.',
+  },
+  {
+    name: 'editable',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'Preview / Edit tabs. Edit shows one tab per step, + to add one after the current step, and fields for title, file name, description, code, focus and highlight lines.',
+  },
+  {
+    name: 'mode / defaultMode / onModeChange',
+    type: "'preview' | 'edit'",
+    default: "'preview'",
+    description: 'Which tab is open, controlled or not.',
   },
   { name: 'step', type: 'number', description: 'Controlled step index (0-based).' },
   {
@@ -213,7 +232,7 @@ const PROPS: DemoPropDoc[] = [
   {
     name: 'onStepChange',
     type: '(step: number) => void',
-    description: 'Called on autoplay, the toolbar, ←/→, or a click on the progress bar.',
+    description: 'Called on autoplay, a step dot, ←/→, or a step tab in the editor.',
   },
   {
     name: 'autoPlay',
@@ -337,16 +356,11 @@ const PROPS: DemoPropDoc[] = [
     description: 'Caption on the stage, text under it, a step list beside it, or nothing.',
   },
   {
-    name: 'progress',
-    type: 'boolean',
-    default: 'true',
-    description: 'Segmented progress bar across the top of the stage.',
-  },
-  {
     name: 'controls',
     type: 'boolean',
     default: 'true',
-    description: 'Previous / play-pause / next toolbar.',
+    description:
+      'Play / pause and one dot per step under the stage, filling while the step plays. Off hides them; autoplay still runs.',
   },
   {
     name: 'duration',
@@ -389,7 +403,7 @@ export function SnippetCardPage() {
     component: 'SnippetCard',
     from: '@/components/ui/snippet-card',
     props: {
-      steps: { expression: 'steps' },
+      defaultSteps: { expression: 'steps' },
       title: 'Profile.tsx',
       theme: v.theme,
       background: v.background,
@@ -404,7 +418,7 @@ export function SnippetCardPage() {
       autoPlay: v.autoPlay,
       windowControls: v.windowControls,
       lineNumbers: v.lineNumbers,
-      progress: v.progress,
+      editable: v.editable,
       lineCount: v.lineCount,
     },
     defaults: COMPONENT_DEFAULTS,
@@ -414,7 +428,7 @@ export function SnippetCardPage() {
     <DemoPage
       eyebrow="ui / snippet-card"
       title="Snippet Card"
-      description="A code walkthrough that animates itself. Each step morphs token by token: shared code slides, the window resizes, old tokens fade, new ones fade in. Lines outside the step mute, a highlight band lands once the code settles, and the explainer crossfades in sync. Click the card and use ←, → and space. Highlighting by Shiki, token morphing by shiki-magic-move (both MIT)."
+      description="A code walkthrough that animates itself. Each step morphs token by token: shared code slides, the window resizes, old tokens fade, new ones fade in. Lines outside the step mute, a highlight band lands once the code settles, and the explainer crossfades in sync. Click the card and use ← and →, or open Edit to change any step and add new ones with +. Highlighting by Shiki, token morphing by shiki-magic-move (both MIT)."
       align="stretch"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
@@ -510,9 +524,9 @@ export function SnippetCardPage() {
             onCheckedChange={(next) => settings.set('lineNumbers', next)}
           />
           <DemoSwitch
-            label="Progress bar"
-            checked={v.progress}
-            onCheckedChange={(next) => settings.set('progress', next)}
+            label="Editable"
+            checked={v.editable}
+            onCheckedChange={(next) => settings.set('editable', next)}
           />
           <DemoSwitch
             label="Line count"
@@ -525,7 +539,7 @@ export function SnippetCardPage() {
     >
       <SnippetCard
         className={v.explainerPosition === 'side' ? 'mx-auto max-w-5xl' : 'mx-auto max-w-3xl'}
-        steps={STEPS}
+        defaultSteps={STEPS}
         title="Profile.tsx"
         theme={v.theme}
         background={v.background}
@@ -540,7 +554,7 @@ export function SnippetCardPage() {
         autoPlay={v.autoPlay}
         windowControls={v.windowControls}
         lineNumbers={v.lineNumbers}
-        progress={v.progress}
+        editable={v.editable}
         lineCount={v.lineCount}
       />
     </DemoPage>

@@ -4,11 +4,11 @@ import { cn } from '@/lib/utils'
 
 import { CORRECT_COLOR, PALETTE_VARS, REASON_DELAY_MS, WRONG_COLOR } from './blank-text.constants'
 import type { BlankTextProps } from './blank-text.types'
-import { tokenize } from './blank-text.utils'
+import { blankColor, tokenize } from './blank-text.utils'
 import { Blank } from './blank-text-parts'
 
 /**
- * A sentence with one word as a fill-in-the-blank. Tap a word: a grey box appears behind it,
+ * A sentence with one word as a fill-in-the-blank. Tap a word: a grey box (or a line to write on) appears,
  * the word dissolves, and you type into the box, which grows and shrinks with your text. Tap
  * another word to move the blank there; tap the empty blank again to bring its word back.
  * Enter, or `ref.check()`, checks it — blue with an elastic jump when right, red with a small
@@ -27,6 +27,7 @@ export function BlankText({
   reason,
   reasonDelay = REASON_DELAY_MS,
   muted = false,
+  variant = 'box',
   ref,
   className,
   ...props
@@ -48,6 +49,7 @@ export function BlankText({
     <p
       data-slot="blank-text"
       data-muted={muted || undefined}
+      data-variant={variant}
       className={cn(
         'group/blank-text flex flex-wrap items-baseline gap-x-[0.48em] gap-y-[0.3em]',
         PALETTE_VARS,
@@ -65,8 +67,9 @@ export function BlankText({
               handle={ref}
               answer={token.word}
               matchCase={matchCase}
-              correctColor={correctColor}
-              wrongColor={wrongColor}
+              variant={variant}
+              correct={blankColor(correctColor)}
+              wrong={blankColor(wrongColor)}
               animateIn={tapped === index}
               reason={typeof reason === 'function' ? reason(token.word) : reason}
               reasonDelay={reasonDelay}

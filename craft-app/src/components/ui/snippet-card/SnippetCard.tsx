@@ -1,6 +1,12 @@
 import { motion, useReducedMotion } from 'motion/react'
-import { useCallback, useMemo, useState, type KeyboardEvent } from 'react'
+import { useDeferredValue, useMemo, useState, type KeyboardEvent } from 'react'
 
+import {
+  AutoplayTabsList,
+  AutoplayTabsPlayButton,
+  AutoplayTabsRoot,
+  AutoplayTabsTab,
+} from '@/components/ui/autoplay-tabs'
 import { cn } from '@/lib/utils'
 
 import {
@@ -12,14 +18,16 @@ import {
   MIN_WINDOW_WIDTH,
   MONO_FONT,
   OVERLAY_CAPTION_SPACE,
+  PANEL_VARS,
   SNIPPET_BACKGROUNDS,
   SNIPPET_CSS,
   SNIPPET_LANGUAGES,
   SNIPPET_THEMES,
   TITLE_BAR_HEIGHT,
 } from './snippet-card.constants'
-import type { SnippetCardProps } from './snippet-card.types'
+import type { SnippetCardMode, SnippetCardProps, SnippetStep } from './snippet-card.types'
 import {
+  clampStep,
   countLines,
   layeredShadow,
   longestLine,
@@ -33,14 +41,15 @@ import {
   BelowExplainer,
   CodeBody,
   OverlayExplainer,
-  ProgressSegments,
   SideExplainer,
   TitleBar,
-  Toolbar,
 } from './snippet-card-parts'
+import { ModeTabs, StepEditor } from './snippet-card-editor'
 import { PROBE_TEXT, useCharWidth } from './use-char-width'
+import { useControlled } from './use-controlled'
 import { useShikiTokens } from './use-shiki-tokens'
-import { useStepPlayer } from './use-step-player'
+
+const EMPTY: readonly SnippetStep[] = []
 
 /**
  * A code walkthrough in an editor window. Each step morphs token by token (shared tokens
@@ -48,16 +57,22 @@ import { useStepPlayer } from './use-step-player'
  * highlight band lands once the code settles, and the explainer crossfades in sync.
  */
 export function SnippetCard({
-  steps,
+  steps: stepsProp,
+  defaultSteps = EMPTY,
+  onStepsChange,
   step: stepProp,
   defaultStep = 0,
   onStepChange,
+  editable = false,
+  mode: modeProp,
+  defaultMode = 'preview',
+  onModeChange,
   autoPlay = true,
   stepDuration = 3000,
   loop = true,
   language = 'tsx',
   theme = 'github-dark',
-  background = 'purple-pink',
+  background = 'plain',
   padding = 56,
   radius = 16,
   shadow = 24,
@@ -73,7 +88,6 @@ export function SnippetCard({
   highlightColor = 'blue',
   mutedOpacity = 0.35,
   explainerPosition = 'overlay',
-  progress: showProgress = true,
   controls = true,
   duration = 800,
   stagger = 0,
@@ -86,22 +100,19 @@ export function SnippetCard({
   ...props
 }: SnippetCardProps) {
   const reduced = useReducedMotion() ?? false
+  const [steps, setSteps] = useControlled<readonly SnippetStep[]>(
+    stepsProp,
+    defaultSteps,
+    onStepsChange,
+  )
+  const [rawStep, setStep] = useControlled(stepProp, defaultStep, onStepChange)
+  const [mode, setMode] = useControlled<SnippetCardMode>(modeProp, defaultMode, onModeChange)
+  const editing = editable && mode === 'edit'
   const count = steps.length
-  const codes = useMemo(() => steps.map((item) => normalizeCode(item.code)), [steps])
-
-  const player = useStepPlayer({
-    count,
-    step: stepProp,
-    defaultStep,
-    onStepChange,
-    autoPlay,
-    loop,
-    durationOf: useCallback(
-      (index: number) => steps[index]?.duration ?? stepDuration,
-      [steps, stepDuration],
-    ),
-  })
-  const { step } = player
+  const step = clampStep(rawStep, count)
+  // typing in the editor should not re-highlight every step on each key
+  const shownSteps = useDeferredValue(steps)
+  const codes = useMemo(() => shownSteps.map((item) => normalizeCode(item.code)), [shownSteps])
 
   // remember where we came from, so the highlight knows whether to wait for a morph
   const [transition, setTransition] = useState({ step, from: step })
@@ -135,7 +146,7 @@ export function SnippetCard({
   const highlight = useMemo(() => toLineSet(current.highlight), [current.highlight])
 
   const overlay = explainerPosition === 'overlay'
-  const padTop = padding + (showProgress && count > 1 ? 8 : 0)
+  const padTop = padding
   const padBottom = padding + (overlay ? OVERLAY_CAPTION_SPACE : 0)
   // the stage is as tall as the tallest step, so the page never jumps while it plays
   const stageHeight = windowHeight(maxLines) + padTop + padBottom + borderWidth * 2
@@ -157,10 +168,10 @@ export function SnippetCard({
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
-    if (event.defaultPrevented || event.target !== event.currentTarget) return
-    if (event.key === 'ArrowRight') player.next()
-    else if (event.key === 'ArrowLeft') player.prev()
-    else if (event.key === ' ') player.toggle()
+    if (event.defaultPrevented || event.target !== event.currentTarget || editing) return
+    if (count < 2) return
+    if (event.key === 'ArrowRight') setStep(step < count - 1 ? step + 1 : loop ? 0 : step)
+    else if (event.key === 'ArrowLeft') setStep(step > 0 ? step - 1 : loop ? count - 1 : 0)
     else return
     event.preventDefault()
   }
@@ -172,22 +183,12 @@ export function SnippetCard({
       className="relative isolate flex min-w-0 items-center justify-center overflow-hidden"
       style={{
         background: stage.background,
+        boxShadow: 'hairline' in stage ? 'inset 0 0 0 1px var(--sc-hairline)' : undefined,
         height: stageHeight,
         borderRadius: stageRadius,
         padding: `${padTop}px ${padding}px ${padBottom}px`,
       }}
     >
-      {showProgress && count > 1 ? (
-        <ProgressSegments
-          count={count}
-          step={step}
-          progress={player.progress}
-          tone={stage.tone}
-          onSelect={player.goTo}
-          titles={steps.map((item) => item.title)}
-        />
-      ) : null}
-
       <div
         className="max-w-full"
         style={{
@@ -288,11 +289,12 @@ export function SnippetCard({
       aria-label={title ?? 'Code walkthrough'}
       tabIndex={0}
       onKeyDown={handleKeyDown}
+      data-mode={editing ? 'edit' : 'preview'}
       className={cn(
-        'relative flex w-full flex-col gap-4 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
+        'relative flex w-full flex-col gap-4 rounded-[inherit] outline-none scheme-light focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background dark:scheme-dark',
         className,
       )}
-      style={style}
+      style={{ ...PANEL_VARS, ...style }}
       {...props}
     >
       <style>{SNIPPET_CSS}</style>
@@ -308,22 +310,33 @@ export function SnippetCard({
         {`Step ${step + 1} of ${count}${current.title ? `: ${current.title}` : ''}`}
       </p>
 
-      {explainerPosition === 'side' ? (
+      {editable ? (
+        <div className="flex items-center gap-3">
+          <ModeTabs mode={editing ? 'edit' : 'preview'} onChange={setMode} reduced={reduced} />
+          <span className="ml-auto text-xs text-(--sc-muted) tabular-nums">
+            {count} {count === 1 ? 'step' : 'steps'}
+          </span>
+        </div>
+      ) : null}
+
+      {editing ? (
+        <StepEditor
+          steps={steps}
+          step={step}
+          onSelect={setStep}
+          onStepsChange={setSteps}
+          style={{ minHeight: stageHeight }}
+        />
+      ) : explainerPosition === 'side' ? (
         <div className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_15rem]">
           {stageNode}
-          <SideExplainer
-            steps={steps}
-            step={step}
-            progress={player.progress}
-            onSelect={player.goTo}
-            reduced={reduced}
-          />
+          <SideExplainer steps={steps} step={step} onSelect={setStep} reduced={reduced} />
         </div>
       ) : (
         stageNode
       )}
 
-      {explainerPosition === 'below' ? (
+      {!editing && explainerPosition === 'below' ? (
         <BelowExplainer
           step={step}
           count={count}
@@ -333,15 +346,26 @@ export function SnippetCard({
         />
       ) : null}
 
-      {controls && count > 1 ? (
-        <Toolbar
-          step={step}
+      {!editing && count > 1 ? (
+        <AutoplayTabsRoot
+          // autoplay is read once on mount; a new value starts a fresh clock
+          key={String(autoPlay)}
           count={count}
-          playing={player.playing}
-          onPrev={player.prev}
-          onNext={player.next}
-          onToggle={player.toggle}
-        />
+          value={step}
+          onValueChange={setStep}
+          duration={current.duration ?? stepDuration}
+          loop={loop}
+          autoPlay={autoPlay}
+          size="sm"
+          className={controls ? undefined : 'hidden'}
+        >
+          <AutoplayTabsPlayButton />
+          <AutoplayTabsList>
+            {steps.map((item, i) => (
+              <AutoplayTabsTab key={i}>{item.title ?? `Step ${i + 1}`}</AutoplayTabsTab>
+            ))}
+          </AutoplayTabsList>
+        </AutoplayTabsRoot>
       ) : null}
     </div>
   )

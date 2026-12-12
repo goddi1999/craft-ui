@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import {
   DemoAction,
   DemoControlGroup,
+  DemoControlLabel,
   DemoSettings,
   DemoSwitch,
   DemoTextField,
@@ -11,7 +12,23 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import { Button } from '@/components/ui/button'
-import { BlankText, type BlankCheck, type BlankTextHandle } from '@/components/ui/blank-text'
+import {
+  BLANK_COLORS,
+  BlankText,
+  blankColor,
+  type BlankCheck,
+  type BlankColor,
+  type BlankTextHandle,
+  type BlankVariant,
+} from '@/components/ui/blank-text'
+import { cn } from '@/lib/utils'
+
+const VARIANTS: BlankVariant[] = ['box', 'underline']
+// the component's own theme-aware pair, then every theme token
+const DEFAULT_CORRECT = 'var(--blank-correct)'
+const DEFAULT_WRONG = 'var(--blank-wrong)'
+const COLORS = ['default', ...BLANK_COLORS] as const
+type ColorChoice = (typeof COLORS)[number]
 
 const SIZES = ['md', 'lg', 'xl'] as const
 const SIZE_CLASS = {
@@ -19,15 +36,6 @@ const SIZE_CLASS = {
   lg: 'text-3xl sm:text-4xl',
   xl: 'text-4xl sm:text-5xl',
 }
-
-// the default soft pair, pure primaries, or green for right
-// classic is the component's own theme-aware default; the others are fixed colours
-const PALETTES = {
-  classic: { correct: 'var(--blank-correct)', wrong: 'var(--blank-wrong)' },
-  soft: { correct: '#4F6BFE', wrong: '#FF6B6B' },
-  pure: { correct: '#0000FF', wrong: '#FF0000' },
-  green: { correct: '#00BF8F', wrong: '#FF6B6B' },
-} as const
 
 // a reason per word of the demo sentence; words without one show none
 const REASONS: Record<string, { correct: string; wrong: string }> = {
@@ -44,12 +52,12 @@ const REASONS: Record<string, { correct: string; wrong: string }> = {
     wrong: 'Student is “estudiante”, the same word for a man or a woman.',
   },
 }
-type Palette = keyof typeof PALETTES
-
 const DEFAULTS = {
   text: 'Yo soy estudiante.',
   size: 'lg' as (typeof SIZES)[number],
-  palette: 'classic' as Palette,
+  variant: 'box' as BlankVariant,
+  correct: 'default' as ColorChoice,
+  wrong: 'default' as ColorChoice,
   muted: true,
   matchCase: false,
   reasons: true,
@@ -113,23 +121,69 @@ const PROPS: DemoPropDoc[] = [
     description: 'Ms of hover before the reason opens.',
   },
   {
+    name: 'variant',
+    type: "'box' | 'underline'",
+    default: "'box'",
+    description: 'A grey box to type into, or a line to write on. The line darkens while you type.',
+  },
+  {
     name: 'correctColor',
-    type: 'string',
+    type: 'BlankColor',
     default: 'green, #128238 light / #34A85F dark',
-    description: 'Box colour when right.',
+    description: `A token (${BLANK_COLORS.join(', ')}) or any CSS colour. Fills the box, or tints the line and text.`,
   },
   {
     name: 'wrongColor',
-    type: 'string',
+    type: 'BlankColor',
     default: 'deep red, #A50B0B light / #D9473F dark',
-    description: 'Box colour when wrong.',
+    description: 'Colour when wrong, the same way.',
   },
 ]
 
+/** Default plus every theme token, as round swatches. */
+function ColorChoices({
+  label,
+  value,
+  onChange,
+  fallback,
+}: {
+  label: string
+  value: ColorChoice
+  onChange: (next: ColorChoice) => void
+  fallback: string
+}) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      <DemoControlLabel>{label}</DemoControlLabel>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+        {COLORS.map((name) => (
+          <button
+            key={name}
+            type="button"
+            title={name}
+            aria-label={name}
+            aria-pressed={name === value}
+            onClick={() => onChange(name)}
+            className={cn(
+              'size-7 rounded-full ring-1 ring-foreground/10 transition-transform active:scale-95',
+              'outline-none focus-visible:ring-2 focus-visible:ring-ring',
+              name === value && 'ring-2 ring-foreground ring-offset-2 ring-offset-background',
+            )}
+            style={{ backgroundColor: name === 'default' ? fallback : blankColor(name).color }}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function BlankTextPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { text, size, palette, matchCase, reasons, muted } = settings.values
-  const colors = PALETTES[palette]
+  const { text, size, variant, correct, wrong, matchCase, reasons, muted } = settings.values
+  const colors: Record<'correct' | 'wrong', BlankColor> = {
+    correct: correct === 'default' ? DEFAULT_CORRECT : correct,
+    wrong: wrong === 'default' ? DEFAULT_WRONG : wrong,
+  }
   const blank = useRef<BlankTextHandle>(null)
   const [round, setRound] = useState(0)
   const [last, setLast] = useState<BlankCheck | null>(null)
@@ -148,12 +202,14 @@ export function BlankTextPage() {
       defaultBlank: 1,
       matchCase,
       muted,
+      variant,
       correctColor: colors.correct,
       wrongColor: colors.wrong,
     },
     defaults: {
       matchCase: false,
       muted: false,
+      variant: 'box',
       correctColor: 'var(--blank-correct)',
       wrongColor: 'var(--blank-wrong)',
     },
@@ -182,10 +238,22 @@ export function BlankTextPage() {
             onChange={(next) => settings.set('size', next)}
           />
           <DemoControlGroup
-            title="Colours"
-            options={Object.keys(PALETTES) as Palette[]}
-            value={palette}
-            onChange={(next) => settings.set('palette', next)}
+            title="Look"
+            options={VARIANTS}
+            value={variant}
+            onChange={(next) => settings.set('variant', next)}
+          />
+          <ColorChoices
+            label="Correct colour"
+            value={correct}
+            onChange={(next) => settings.set('correct', next)}
+            fallback={DEFAULT_CORRECT}
+          />
+          <ColorChoices
+            label="Wrong colour"
+            value={wrong}
+            onChange={(next) => settings.set('wrong', next)}
+            fallback={DEFAULT_WRONG}
           />
           <DemoSwitch
             label="Match case"
@@ -215,6 +283,7 @@ export function BlankTextPage() {
           defaultBlank={1}
           matchCase={matchCase}
           muted={muted}
+          variant={variant}
           correctColor={colors.correct}
           wrongColor={colors.wrong}
           onCheck={setLast}
@@ -228,15 +297,21 @@ export function BlankTextPage() {
           </Button>
           {/* preview a result straight away, in the colours it will use */}
           <Button
-            className="h-11 px-5 text-white hover:opacity-90 sm:h-9"
-            style={{ backgroundColor: colors.correct }}
+            className="h-11 px-5 hover:opacity-90 sm:h-9"
+            style={{
+              backgroundColor: blankColor(colors.correct).color,
+              color: blankColor(colors.correct).ink,
+            }}
             onClick={() => blank.current?.show('correct')}
           >
             Correct
           </Button>
           <Button
-            className="h-11 px-5 text-white hover:opacity-90 sm:h-9"
-            style={{ backgroundColor: colors.wrong }}
+            className="h-11 px-5 hover:opacity-90 sm:h-9"
+            style={{
+              backgroundColor: blankColor(colors.wrong).color,
+              color: blankColor(colors.wrong).ink,
+            }}
             onClick={() => blank.current?.show('wrong')}
           >
             Wrong

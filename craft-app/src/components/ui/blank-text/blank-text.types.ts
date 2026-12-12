@@ -1,5 +1,13 @@
 import type { ComponentProps, Ref } from 'react'
 
+import type { BLANK_COLORS } from './blank-text.constants'
+
+/** A theme colour token by name, or any CSS colour. */
+export type BlankColor = (typeof BLANK_COLORS)[number] | (string & {})
+
+/** box: a grey box to type into. underline: a line to write on, like a worksheet. */
+export type BlankVariant = 'box' | 'underline'
+
 export type BlankStatus = 'idle' | 'correct' | 'wrong'
 
 export type BlankReason = string | { correct?: string; wrong?: string }
@@ -38,10 +46,12 @@ export type BlankTextProps = Omit<ComponentProps<'p'>, 'children' | 'ref'> & {
   selectable?: boolean
   /** Compare case too. Accents always count. @default false */
   matchCase?: boolean
-  /** Box colour when right. Any CSS colour. @default green, `#128238` light / `#34A85F` dark */
-  correctColor?: string
-  /** Box colour when wrong. Any CSS colour. @default deep red, `#A50B0B` light / `#D9473F` dark */
-  wrongColor?: string
+  /** How the blank looks: a grey box, or a line to write on. @default 'box' */
+  variant?: BlankVariant
+  /** Colour when right: a token (`'green'`, `'blue'`, …) or any CSS colour. Fills the box, or tints the line and text. @default green, `#128238` light / `#34A85F` dark */
+  correctColor?: BlankColor
+  /** Colour when wrong, the same way. @default deep red, `#A50B0B` light / `#D9473F` dark */
+  wrongColor?: BlankColor
   /** Set every word but the blank in the palette's grey, so the blank stands out. @default false */
   muted?: boolean
   /**

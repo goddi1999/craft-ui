@@ -5,6 +5,24 @@ export const WRONG_COLOR = 'var(--blank-wrong)'
 export const PALETTE_VARS =
   '[--blank-correct:#128238] [--blank-wrong:#A50B0B] [--blank-muted:#9E9E9E] dark:[--blank-correct:#34A85F] dark:[--blank-wrong:#D9473F] dark:[--blank-muted:#8A8A8A]'
 
+/** The theme's colour tokens (`--oklch-*` in index.css) a result can take by name. */
+export const BLANK_COLORS = [
+  'violet',
+  'indigo',
+  'blue',
+  'cyan',
+  'teal',
+  'green',
+  'lime',
+  'orange',
+  'pink',
+  'darkblue',
+  'black',
+] as const
+// the tokens dark enough for white text; the light ones get dark text
+export const DARK_COLORS: readonly string[] = ['darkblue', 'black']
+export const DARK_INK = '#141414'
+
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 // the word dissolves out of the grey box before the caret takes its place

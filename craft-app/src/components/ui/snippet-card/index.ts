@@ -7,6 +7,7 @@ export {
 } from './snippet-card.constants'
 export type {
   SnippetBackground,
+  SnippetCardMode,
   SnippetCardProps,
   SnippetColor,
   SnippetExplainerPosition,
