@@ -1,3 +1,5 @@
+import type { KeyboardEvent, Ref } from 'react'
+
 import type { ACCENT_TOKENS } from './input-dissolution.constants'
 
 export type InputDissolutionNoise = 'fractalNoise' | 'turbulence'
@@ -8,7 +10,29 @@ export type InputDissolutionAccent = (typeof ACCENT_TOKENS)[number]
 /** What a correct submit plays: the noise dissolve, or a lift with an elastic settle. */
 export type InputDissolutionEffect = 'dissolve' | 'bounce'
 
+/** field: the standalone email field with its submit button. inline: fills its container and takes the surrounding font, for a word inside a sentence. */
+export type InputDissolutionLayout = 'field' | 'inline'
+
+/** Drive the field from outside. */
+export type InputDissolutionHandle = {
+  /** Dissolves whatever is in the field, then clears it. Resolves once it is empty. */
+  dissolve: () => Promise<void>
+  focus: () => void
+}
+
 export type InputDissolutionProps = {
+  /** @default 'field' */
+  layout?: InputDissolutionLayout
+  /** @default 'email' */
+  type?: 'email' | 'text'
+  /** Controlled text. */
+  value?: string
+  /** Text the field starts with. @default '' */
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
+  /** Controlled invalid state: tints the underline and sets `aria-invalid`. @default from the last submit */
+  invalid?: boolean
   /** Placeholder shown in the empty field. @default 'rockstar@ui.dev' */
   placeholder?: string
   /** Accessible name for the email field. @default 'Email address' */
@@ -42,7 +66,7 @@ export type InputDissolutionProps = {
    * that `--oklch-*` colour; anything else is taken as a CSS colour. @default '#ff1e1e'
    */
   accent?: InputDissolutionAccent | (string & {})
-  /** A line under the field, darker while focused. @default false */
+  /** A line under the field, darker while focused. Set `--idis-line` to colour it from outside. @default false */
   underline?: boolean
   /** Colour of the underline after a wrong submit. @default 'var(--destructive)' */
   invalidColor?: string
@@ -57,4 +81,5 @@ export type InputDissolutionProps = {
   /** feDisplacementMap scale — how far the grains scatter. @default 20 */
   displacementScale?: number
   className?: string
+  ref?: Ref<InputDissolutionHandle>
 }

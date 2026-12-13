@@ -27,6 +27,8 @@ export const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
 // the word dissolves out of the grey box before the caret takes its place
 export const VANISH = { duration: 0.18, ease: EASE_OUT } as const
+// on a line the word goes through Input Dissolution's noise sweep instead, in seconds
+export const LINE_DISSOLVE_S = 0.7
 // the box settles from the word's width to the empty blank's
 export const RESIZE = { duration: 0.22, ease: EASE_OUT } as const
 

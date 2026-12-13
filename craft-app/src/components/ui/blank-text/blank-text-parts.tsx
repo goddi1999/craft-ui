@@ -9,6 +9,7 @@ import {
   type Ref,
 } from 'react'
 
+import { InputDissolution, type InputDissolutionHandle } from '@/components/ui/input-dissolution'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +17,7 @@ import {
   EMPTY,
   LIFT,
   LIFT_Y,
+  LINE_DISSOLVE_S,
   RESIZE,
   SETTLE,
   SHAKE,
@@ -107,12 +109,30 @@ export function Blank({
   const [showWord, setShowWord] = useState(animateIn && !reduced)
   const [resizing, setResizing] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const line = useRef<InputDissolutionHandle>(null)
   const [box, animate] = useAnimate<HTMLSpanElement>()
+  const isLine = variant === 'underline'
 
   // a blank made by a tap takes the caret as soon as the word is gone
   useEffect(() => {
-    if (animateIn && !showWord) input.current?.focus({ preventScroll: true })
-  }, [animateIn, showWord])
+    if (!animateIn || showWord) return
+    if (isLine) line.current?.focus()
+    else input.current?.focus({ preventScroll: true })
+  }, [animateIn, showWord, isLine])
+
+  // on a line, the word dissolves out through Input Dissolution's noise sweep
+  useEffect(() => {
+    if (!isLine || !showWord) return
+    let live = true
+    line.current?.dissolve().then(() => {
+      if (!live) return
+      setResizing(true)
+      setShowWord(false)
+    })
+    return () => {
+      live = false
+    }
+  }, [isLine, showWord])
 
   const show = (result: 'correct' | 'wrong') => {
     setStatus(result)
@@ -157,7 +177,7 @@ export function Blank({
     ? undefined
     : variant === 'box'
       ? { backgroundColor: result.color, color: result.ink }
-      : ({ '--blank-line': result.color, color: result.color } as CSSProperties)
+      : ({ '--idis-line': result.color, color: result.color } as CSSProperties)
   // a plain reason shows any time; a per-result one only once that result is in
   const reasonText =
     typeof reason === 'string' ? reason : status === 'idle' ? undefined : reason?.[status]
@@ -174,15 +194,15 @@ export function Blank({
       onLayoutAnimationComplete={() => setResizing(false)}
       // a second tap on an empty blank that already has the caret brings the word back
       onPointerDown={() => {
-        if (!value && document.activeElement === input.current) onRestore()
+        if (!value && box.current?.contains(document.activeElement)) onRestore()
       }}
       className={cn(
         // same inset as the word's button, so the word doesn't move when the box appears
         'relative -mx-[0.18em] inline-grid min-w-[1.6em] px-[0.18em] align-baseline transition-[background-color,color] duration-200',
         variant === 'box'
           ? 'rounded-[0.3em] bg-[color-mix(in_srgb,var(--blank-muted)_22%,transparent)]'
-          : // the line darkens while you write on it, and takes the result colour after a check
-            'min-w-[2.6em] [--blank-line:var(--blank-muted)] after:absolute after:inset-x-[0.1em] after:-bottom-[0.04em] after:h-[0.07em] after:rounded-full after:bg-(--blank-line) after:transition-[background-color,height] after:duration-200 focus-within:after:h-[0.09em] data-[status=idle]:focus-within:[--blank-line:var(--foreground)]',
+          : // Input Dissolution draws the line; it takes the result colour after a check
+            'min-w-[2.6em] data-[status=idle]:[--idis-line:var(--blank-muted)] data-[status=idle]:focus-within:[--idis-line:var(--foreground)]',
       )}
       style={resultStyle}
     >
@@ -191,7 +211,30 @@ export function Blank({
         {showWord ? answer : value || EMPTY}
       </span>
 
-      {showWord && (
+      {isLine ? (
+        <InputDissolution
+          ref={line}
+          layout="inline"
+          type="text"
+          underline
+          label="Fill in the blank"
+          placeholder=""
+          value={showWord ? answer : value}
+          onValueChange={(next) => {
+            if (showWord) return
+            setValue(next)
+            // editing after a check goes back to the plain line
+            if (status !== 'idle') setStatus('idle')
+          }}
+          onKeyDown={handleKeyDown}
+          invalid={status === 'wrong'}
+          color="currentColor"
+          speed={LINE_DISSOLVE_S}
+          shake={false}
+        />
+      ) : null}
+
+      {!isLine && showWord && (
         <motion.span
           aria-hidden
           className="col-start-1 row-start-1 whitespace-pre"
@@ -207,29 +250,31 @@ export function Blank({
         </motion.span>
       )}
 
-      <input
-        ref={input}
-        type="text"
-        value={value}
-        onChange={(event) => {
-          setValue(event.target.value)
-          // editing after a check goes back to the plain grey box
-          if (status !== 'idle') setStatus('idle')
-        }}
-        onKeyDown={handleKeyDown}
-        aria-label="Fill in the blank"
-        aria-invalid={status === 'wrong' || undefined}
-        enterKeyHint="done"
-        autoComplete="off"
-        autoCapitalize="off"
-        autoCorrect="off"
-        spellCheck={false}
-        className={cn(
-          // laid over the box instead of in it, so only the hidden copy of the text sets the width
-          'absolute inset-0 size-full min-w-0 border-0 bg-transparent px-[0.18em] py-0 text-inherit outline-none [font:inherit]',
-          showWord && 'opacity-0',
-        )}
-      />
+      {!isLine && (
+        <input
+          ref={input}
+          type="text"
+          value={value}
+          onChange={(event) => {
+            setValue(event.target.value)
+            // editing after a check goes back to the plain grey box
+            if (status !== 'idle') setStatus('idle')
+          }}
+          onKeyDown={handleKeyDown}
+          aria-label="Fill in the blank"
+          aria-invalid={status === 'wrong' || undefined}
+          enterKeyHint="done"
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          className={cn(
+            // laid over the box instead of in it, so only the hidden copy of the text sets the width
+            'absolute inset-0 size-full min-w-0 border-0 bg-transparent px-[0.18em] py-0 text-inherit outline-none [font:inherit]',
+            showWord && 'opacity-0',
+          )}
+        />
+      )}
     </motion.span>
   )
 

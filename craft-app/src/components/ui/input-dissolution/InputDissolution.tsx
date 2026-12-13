@@ -1,6 +1,8 @@
 import {
   useEffect,
+  useEffectEvent,
   useId,
+  useImperativeHandle,
   useLayoutEffect,
   useRef,
   useState,
@@ -13,14 +15,7 @@ import { cn } from '@/lib/utils'
 
 import './input-dissolution.css'
 
-import {
-  DEFAULT_ACCENT,
-  LIFT,
-  LIFT_Y,
-  SETTLE,
-  SHAKE,
-  SHAKE_X,
-} from './input-dissolution.constants'
+import { DEFAULT_ACCENT, LIFT, LIFT_Y, SETTLE, SHAKE, SHAKE_X } from './input-dissolution.constants'
 import type { InputDissolutionProps } from './input-dissolution.types'
 import { resolveAccent } from './input-dissolution.utils'
 
@@ -30,6 +25,14 @@ import { resolveAccent } from './input-dissolution.utils'
  * backdrop sweep across it), or the field bounces and clears.
  */
 export function InputDissolution({
+  layout = 'field',
+  type = 'email',
+  value: valueProp,
+  defaultValue = '',
+  onValueChange,
+  onKeyDown,
+  invalid: invalidProp,
+  ref,
   placeholder = 'rockstar@ui.dev',
   label = 'Email address',
   submitLabel = 'Enlist',
@@ -56,12 +59,20 @@ export function InputDissolution({
 }: InputDissolutionProps) {
   const reduced = useReducedMotion() === true
   const [field, animate] = useAnimate<HTMLDivElement>()
-  const [invalid, setInvalid] = useState(false)
+  const [lastInvalid, setInvalid] = useState(false)
+  const invalid = invalidProp ?? lastInvalid
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const previousExplode = useRef(explode)
-  const [value, setValue] = useState('')
+  const [inner, setInner] = useState(defaultValue)
+  const value = valueProp ?? inner
+  const setValue = (next: string) => {
+    setInner(next)
+    onValueChange?.(next)
+  }
   const [submitted, setSubmitted] = useState(false)
+  // resolves the pending dissolve() once the field has cleared
+  const dissolved = useRef<(() => void) | null>(null)
 
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const dissolveId = `idis-dissolve-${uid}`
@@ -78,18 +89,22 @@ export function InputDissolution({
 
   useLayoutEffect(syncScroll, [value])
 
+  // the sweep is over: empty the field and settle a pending dissolve()
+  const clear = useEffectEvent(() => {
+    setSubmitted(false)
+    setValue('')
+    dissolved.current?.()
+    dissolved.current = null
+  })
+
   // Once the sweep's transitions settle, reset the field.
   useEffect(() => {
     const root = rootRef.current
     if (!submitted || !root) return
     let cancelled = false
-    const finished = root
-      .getAnimations({ subtree: true })
-      .map((animation) => animation.finished)
+    const finished = root.getAnimations({ subtree: true }).map((animation) => animation.finished)
     Promise.allSettled(finished).then(() => {
-      if (cancelled) return
-      setSubmitted(false)
-      setValue('')
+      if (!cancelled) clear()
     })
     return () => {
       cancelled = true
@@ -103,9 +118,7 @@ export function InputDissolution({
     previousExplode.current = explode
     let cancelled = false
     root.dataset.exploding = 'true'
-    const finished = root
-      .getAnimations({ subtree: true })
-      .map((animation) => animation.finished)
+    const finished = root.getAnimations({ subtree: true }).map((animation) => animation.finished)
     Promise.allSettled(finished).then(() => {
       if (!cancelled) root.dataset.exploding = 'false'
     })
@@ -113,6 +126,19 @@ export function InputDissolution({
       cancelled = true
     }
   }, [explode])
+
+  const dissolve = () => {
+    if (!value || submitted) return Promise.resolve()
+    return new Promise<void>((resolve) => {
+      dissolved.current = resolve
+      setSubmitted(true)
+    })
+  }
+
+  useImperativeHandle(ref, () => ({
+    dissolve,
+    focus: () => inputRef.current?.focus({ preventScroll: true }),
+  }))
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -166,6 +192,7 @@ export function InputDissolution({
     <div
       ref={rootRef}
       data-slot="input-dissolution"
+      data-layout={layout}
       data-rtl={rtl}
       data-debug={debug}
       data-explode={explode}
@@ -179,23 +206,11 @@ export function InputDissolution({
     >
       <svg className="idis__defs" aria-hidden="true" focusable="false">
         <defs>
-          <filter
-            id={dissolveId}
-            colorInterpolationFilters="sRGB"
-            overflow="visible"
-          >
+          <filter id={dissolveId} colorInterpolationFilters="sRGB" overflow="visible">
             <feTurbulence {...turbulence} result="noise" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="noise"
-              scale={displacementScale}
-            />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale={displacementScale} />
           </filter>
-          <filter
-            id={noiseId}
-            colorInterpolationFilters="sRGB"
-            overflow="visible"
-          >
+          <filter id={noiseId} colorInterpolationFilters="sRGB" overflow="visible">
             <feTurbulence {...turbulence} />
           </filter>
         </defs>
@@ -205,15 +220,10 @@ export function InputDissolution({
         {/* noValidate: invalid input shakes here instead of opening the browser's bubble */}
         <form className="idis__form" noValidate onSubmit={handleSubmit}>
           <div ref={field} className="idis__field">
-            <div
-              className="idis__layer idis__layer--filter"
-              aria-hidden="true"
-            >
+            <div className="idis__layer idis__layer--filter" aria-hidden="true">
               <span className="idis__label">filtered</span>
               <div className="idis__debug-wrapper">
-                <div className="idis__dupe idis__filter-debug idis__filtered">
-                  {value}
-                </div>
+                <div className="idis__dupe idis__filter-debug idis__filtered">{value}</div>
               </div>
             </div>
             <div className="idis__layer idis__layer--input" aria-hidden="true">
@@ -222,10 +232,7 @@ export function InputDissolution({
                 <div className="idis__dupe idis__input-debug">{value}</div>
               </div>
             </div>
-            <div
-              className="idis__layer idis__layer--displace"
-              aria-hidden="true"
-            >
+            <div className="idis__layer idis__layer--displace" aria-hidden="true">
               <span className="idis__label">displace</span>
               <div className="idis__debug-wrapper">
                 <div className="idis__displace-debug" />
@@ -235,9 +242,11 @@ export function InputDissolution({
             <div className="idis__wrap">
               <input
                 ref={inputRef}
-                type="email"
+                type={type}
                 required
                 autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
                 spellCheck={false}
                 aria-label={label}
                 placeholder={placeholder}
@@ -248,23 +257,23 @@ export function InputDissolution({
                   setValue(event.target.value)
                   if (invalid) setInvalid(false)
                 }}
+                onKeyDown={onKeyDown}
                 onKeyUp={syncScroll}
                 onScroll={syncScroll}
                 onSelect={syncScroll}
               />
-              <div
-                className="idis__dupe idis__filtered"
-                aria-hidden="true"
-              >
+              <div className="idis__dupe idis__filtered" aria-hidden="true">
                 {value}
               </div>
               <div className="idis__displacer" aria-hidden="true" />
             </div>
           </div>
 
-          <button type="submit" className="idis__submit" aria-label={submitLabel}>
-            [{submitLabel}]
-          </button>
+          {layout === 'field' ? (
+            <button type="submit" className="idis__submit" aria-label={submitLabel}>
+              [{submitLabel}]
+            </button>
+          ) : null}
         </form>
       </div>
     </div>

@@ -5,7 +5,7 @@ import type { BLANK_COLORS } from './blank-text.constants'
 /** A theme colour token by name, or any CSS colour. */
 export type BlankColor = (typeof BLANK_COLORS)[number] | (string & {})
 
-/** box: a grey box to type into. underline: a line to write on, like a worksheet. */
+/** box: a grey box to type into. underline: a line to write on, like a worksheet, where the word dissolves into noise (Input Dissolution). */
 export type BlankVariant = 'box' | 'underline'
 
 export type BlankStatus = 'idle' | 'correct' | 'wrong'
