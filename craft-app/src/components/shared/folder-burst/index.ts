@@ -1,0 +1,1 @@
+export { FolderBurstPage } from './page'
