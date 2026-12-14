@@ -81,6 +81,7 @@ export function Blank({
   variant,
   correct,
   wrong,
+  caret,
   animateIn,
   onCheck,
   onRestore,
@@ -94,6 +95,8 @@ export function Blank({
   /** The result colours, already resolved, with the text colour that reads on each. */
   correct: ResultColor
   wrong: ResultColor
+  /** Caret and selection colour, already resolved. */
+  caret: string
   /** Play the word-to-blank dissolve; off for blanks that are there from the start. */
   animateIn: boolean
   onCheck: (value: string, correct: boolean) => BlankCheck
@@ -229,6 +232,7 @@ export function Blank({
           onKeyDown={handleKeyDown}
           invalid={status === 'wrong'}
           color="currentColor"
+          accent={caret}
           speed={LINE_DISSOLVE_S}
           shake={false}
         />
@@ -268,6 +272,7 @@ export function Blank({
           autoCapitalize="off"
           autoCorrect="off"
           spellCheck={false}
+          style={{ caretColor: caret }}
           className={cn(
             // laid over the box instead of in it, so only the hidden copy of the text sets the width
             'absolute inset-0 size-full min-w-0 border-0 bg-transparent px-[0.18em] py-0 text-inherit outline-none [font:inherit]',

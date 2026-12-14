@@ -1,3 +1,4 @@
+import { AGENT_DETAILS } from './agent-computer-icon.agents'
 import { MELON_ARC } from './agent-computer-icon.fruits'
 import type { BotShape, DetailPart, Point, ShapeDetail } from './agent-computer-icon.types'
 
@@ -276,6 +277,7 @@ export const SHAPE_DETAILS: Partial<Record<BotShape, ShapeDetail>> = {
       green(leaf(0.62, -0.96, 0.44, 0.18, -164)),
     ],
   },
+  ...AGENT_DETAILS,
 }
 
 /** Points along a shape's stems and leaves, the parts that reach past its outline. */

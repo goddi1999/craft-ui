@@ -1,5 +1,6 @@
 export { AgentComputerIcon } from './AgentComputerIcon'
 export {
+  BOT_AGENTS,
   BOT_BASIC_SHAPES,
   BOT_COLOR_NAMES,
   BOT_COLORS,

@@ -251,6 +251,8 @@ export type AgentComputerIconProps = Omit<ComponentProps<'svg'>, 'color' | 'chil
   onMotionEnd?: (motion: BotMotion) => void
   /** One still frame: no idle life, instant changes, and `motion` held at its most telling pose. Good for thumbnails. @default false */
   paused?: boolean
+  /** Greyed out and still: no idle life, no moves, no reaction to the pointer. @default false */
+  disabled?: boolean
   /** Accessible name. Without it the bot is decorative and hidden from screen readers. */
   label?: string
 }

@@ -2,8 +2,10 @@
 // the variables, so one prop value works in both themes
 export const CORRECT_COLOR = 'var(--blank-correct)'
 export const WRONG_COLOR = 'var(--blank-wrong)'
+// a blue that keeps white selected text readable in both themes
+export const CARET_COLOR = 'var(--blank-caret)'
 export const PALETTE_VARS =
-  '[--blank-correct:#128238] [--blank-wrong:#A50B0B] [--blank-muted:#9E9E9E] dark:[--blank-correct:#34A85F] dark:[--blank-wrong:#D9473F] dark:[--blank-muted:#8A8A8A]'
+  '[--blank-correct:#128238] [--blank-wrong:#A50B0B] [--blank-muted:#9E9E9E] [--blank-caret:#0A66E8] dark:[--blank-correct:#34A85F] dark:[--blank-wrong:#D9473F] dark:[--blank-muted:#8A8A8A] dark:[--blank-caret:#3B8CFF]'
 
 /** The theme's colour tokens (`--oklch-*` in index.css) a result can take by name. */
 export const BLANK_COLORS = [

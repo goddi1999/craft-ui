@@ -1,3 +1,5 @@
+import type { LucideIcon } from 'lucide-react'
+
 import { DOMAIN_BRANDS } from './research-log.constants'
 import type { ResearchSource } from './research-log.types'
 
@@ -11,15 +13,17 @@ export function resolveBrand(brand: string | undefined, domain?: string) {
   return match ? DOMAIN_BRANDS[match] : undefined
 }
 
-export type SourceMark = { key: string; brand?: string; domain: string }
+export type SourceMark = { key: string; brand?: string; domain: string; icon?: LucideIcon }
 
-/** One mark per site, so three Reddit threads read as one Reddit mark. */
+/** One mark per site or per icon, so three Reddit threads read as one Reddit mark. */
 export function uniqueMarks(sources: ResearchSource[]) {
   const marks = new Map<string, SourceMark>()
   for (const source of sources) {
     const brand = resolveBrand(source.brand, source.domain)
-    const key = brand ?? source.domain.toLowerCase().replace(/^www\./, '')
-    if (!marks.has(key)) marks.set(key, { key, brand, domain: source.domain })
+    const site = brand ?? source.domain.toLowerCase().replace(/^www\./, '')
+    // sources with the same icon share one mark, like three threads from one site
+    const key = source.icon ? `icon:${source.icon.displayName ?? source.icon.name}` : site
+    if (!marks.has(key)) marks.set(key, { key, brand, domain: source.domain, icon: source.icon })
   }
   return [...marks.values()]
 }

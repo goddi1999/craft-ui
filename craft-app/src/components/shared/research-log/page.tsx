@@ -1,4 +1,14 @@
-import { FileText, Scale } from 'lucide-react'
+import {
+  BookOpen,
+  FileText,
+  GitBranch,
+  MessageSquare,
+  MessagesSquare,
+  Newspaper,
+  PlayCircle,
+  Scale,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import {
@@ -10,6 +20,32 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import { ResearchLog, type ResearchStep } from '@/components/ui/research-log'
+
+// lucide stand-ins for the drawn brand marks, for the "Lucide icons" switch
+const BRAND_ICONS: Record<string, LucideIcon> = {
+  x: MessageSquare,
+  reddit: MessagesSquare,
+  github: GitBranch,
+}
+const DOMAIN_ICONS: Record<string, LucideIcon> = {
+  'x.com': MessageSquare,
+  'reddit.com': MessagesSquare,
+  'github.com': GitBranch,
+  'youtube.com': PlayCircle,
+  'wikipedia.org': BookOpen,
+  'news.ycombinator.com': Newspaper,
+}
+
+/** Every brand mark swapped for a lucide icon. */
+const withIcons = (steps: ResearchStep[]): ResearchStep[] =>
+  steps.map((step) => ({
+    ...step,
+    icon: step.icon ?? (step.brand ? BRAND_ICONS[step.brand] : undefined),
+    sources: step.sources?.map((source) => ({
+      ...source,
+      icon: source.icon ?? DOMAIN_ICONS[source.domain] ?? FileText,
+    })),
+  }))
 
 const STEPS: ResearchStep[] = [
   {
@@ -81,7 +117,7 @@ const SECONDS = 12
 // each streamed step searches this long before it lands and the next one starts
 const STEP_MS = 900
 
-const DEFAULTS = { stream: true, sourcesOpen: false }
+const DEFAULTS = { stream: true, sourcesOpen: false, icons: false }
 
 const PROPS: DemoPropDoc[] = [
   {
@@ -115,14 +151,20 @@ const PROPS: DemoPropDoc[] = [
     description: 'Called on header toggle.',
   },
   {
+    name: 'ResearchStep.icon',
+    type: 'LucideIcon',
+    description: 'Any lucide icon for the rail dot, e.g. `FileText`. Wins over `brand`.',
+  },
+  {
     name: 'ResearchStep.brand',
     type: "'x' | 'reddit' | 'github' | 'youtube' | 'wikipedia' | 'news' | string",
     description: 'Draws that site’s mark in the rail. Other strings become a letter monogram.',
   },
   {
     name: 'ResearchSource',
-    type: '{ title, domain, href?, brand? }',
-    description: 'The mark comes from `brand` or the domain; `href` makes the row a link.',
+    type: '{ title, domain, href?, brand?, icon? }',
+    description:
+      'The mark is a lucide `icon` when given, else the brand from `brand` or the domain. `href` makes the row a link.',
   },
   { name: 'className', type: 'string', description: 'Merged onto the root.' },
 ]
@@ -131,7 +173,7 @@ type Run = { id: number; shown: number; live: boolean }
 
 export function ResearchLogPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { stream, sourcesOpen } = settings.values
+  const { stream, sourcesOpen, icons } = settings.values
   const [run, setRun] = useState<Run>({ id: 0, shown: STEPS.length, live: false })
 
   useEffect(() => {
@@ -146,11 +188,13 @@ export function ResearchLogPage() {
     return () => clearTimeout(timer)
   }, [run])
 
-  const steps = STEPS.slice(0, run.shown).map((step, i) =>
-    run.live && i === run.shown - 1
-      ? { ...step, status: 'running' as const, meta: undefined, sources: undefined }
-      : step,
-  )
+  const steps = (icons ? withIcons(STEPS) : STEPS)
+    .slice(0, run.shown)
+    .map((step, i) =>
+      run.live && i === run.shown - 1
+        ? { ...step, status: 'running' as const, meta: undefined, sources: undefined }
+        : step,
+    )
 
   function handleReplay() {
     setRun((current) =>
@@ -188,6 +232,11 @@ export function ResearchLogPage() {
             label="Expand sources by default"
             checked={sourcesOpen}
             onCheckedChange={(next) => settings.set('sourcesOpen', next)}
+          />
+          <DemoSwitch
+            label="Lucide icons"
+            checked={icons}
+            onCheckedChange={(next) => settings.set('icons', next)}
           />
           <DemoAction onClick={handleReplay}>Replay research</DemoAction>
         </DemoSettings>

@@ -62,7 +62,7 @@ function StepDot({
   running: boolean
   reduced: boolean
 }) {
-  const Icon = step.icon ?? (step.query ? Search : Globe)
+  const icon = step.icon ?? (step.brand ? undefined : step.query ? Search : Globe)
   const key = running ? 'running' : 'done'
 
   return (
@@ -80,12 +80,8 @@ function StepDot({
             <span className="grid size-5 place-items-center rounded-full bg-muted">
               <Spinner />
             </span>
-          ) : step.brand ? (
-            <SiteMark brand={step.brand} size={20} />
           ) : (
-            <span className="grid size-5 place-items-center rounded-full bg-muted text-muted-foreground">
-              <Icon className="size-3" strokeWidth={2.2} aria-hidden />
-            </span>
+            <SiteMark brand={step.brand} icon={icon} size={20} />
           )}
         </motion.span>
       </AnimatePresence>
@@ -231,7 +227,7 @@ function SourcesBranch({
 function SourceRow({ source }: { source: ResearchSource }) {
   const content = (
     <>
-      <SiteMark brand={source.brand} domain={source.domain} size={16} />
+      <SiteMark brand={source.brand} domain={source.domain} icon={source.icon} size={16} />
       <span className="min-w-0 flex-1 truncate text-[12.5px] text-foreground/85 transition-colors group-hover:text-foreground">
         {source.title}
       </span>
@@ -276,7 +272,7 @@ function MarkStack({ marks }: { marks: SourceMark[] }) {
           className={plate}
           style={{ zIndex: shown.length - i + 1, marginLeft: i === 0 ? 0 : -STACK_OVERLAP }}
         >
-          <SiteMark brand={mark.brand} domain={mark.domain} size={STACK_SIZE} />
+          <SiteMark brand={mark.brand} domain={mark.domain} icon={mark.icon} size={STACK_SIZE} />
         </span>
       ))}
       {extra > 0 && (

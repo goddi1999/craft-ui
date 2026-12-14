@@ -14,6 +14,8 @@ export type ResearchSource = {
   /** Makes the row a link that opens in a new tab. */
   href?: string
   brand?: ResearchBrand
+  /** A lucide icon in a soft circle instead of the brand mark, e.g. `FileText`, `BookOpen`. */
+  icon?: LucideIcon
 }
 
 export type ResearchStep = {
@@ -21,9 +23,12 @@ export type ResearchStep = {
   label: string
   /** Shown in a quoted chip after the label. */
   query?: string
-  /** Rail icon when there is no brand. Defaults to a magnifier for queries, a globe otherwise. */
+  /**
+   * Any lucide icon for the rail dot. Wins over `brand`. Without both: a magnifier for queries,
+   * a globe otherwise.
+   */
   icon?: LucideIcon
-  /** Draws the brand mark in the rail dot instead of an icon. */
+  /** Draws the brand mark in the rail dot when there is no `icon`. */
   brand?: ResearchBrand
   /** Muted note on the right, e.g. "7 posts". */
   meta?: string

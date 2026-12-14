@@ -1,3 +1,4 @@
+import { AGENT_ORDER, AGENT_SHAPES } from './agent-computer-icon.agents'
 import { arcEye, eye, pair } from './agent-computer-icon.eyes'
 import { FRUIT_SHAPES } from './agent-computer-icon.fruits'
 import type {
@@ -79,7 +80,7 @@ const BASIC_SHAPES = {
   droplet: { kind: 'hull', from: [0, 0.28, 0.66], to: [0, -0.96, 0.05] },
 } as const satisfies Record<string, ShapeRecipe>
 
-export const SHAPE_RECIPES = { ...BASIC_SHAPES, ...FRUIT_SHAPES }
+export const SHAPE_RECIPES = { ...BASIC_SHAPES, ...FRUIT_SHAPES, ...AGENT_SHAPES }
 
 export const BOT_FACES = {
   neutral: {
@@ -124,7 +125,13 @@ export const BOT_FACES = {
 
 export const BOT_BASIC_SHAPES = Object.keys(BASIC_SHAPES) as (keyof typeof BASIC_SHAPES)[]
 export const BOT_FRUITS = Object.keys(FRUIT_SHAPES) as (keyof typeof FRUIT_SHAPES)[]
-export const BOT_SHAPES: readonly BotShape[] = [...BOT_BASIC_SHAPES, ...BOT_FRUITS]
+/** Objects and creatures from the Open Bot Avatar set (cloud is shared with the basic shapes). */
+export const BOT_AGENTS: readonly BotShape[] = AGENT_ORDER
+export const BOT_SHAPES: readonly BotShape[] = [
+  ...BOT_BASIC_SHAPES,
+  ...BOT_FRUITS,
+  ...(Object.keys(AGENT_SHAPES) as BotShape[]),
+]
 export const BOT_FACE_NAMES = Object.keys(BOT_FACES) as BotFace[]
 export const BOT_COLOR_NAMES = Object.keys(BOT_COLORS) as BotColor[]
 export const BOT_MOTIONS: readonly BotMotion[] = [

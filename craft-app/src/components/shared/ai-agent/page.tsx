@@ -9,22 +9,37 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
+  BOT_AGENTS,
   BOT_COLOR_NAMES,
   BOT_FACE_NAMES,
+  BOT_FRUITS,
   BOT_MOTIONS,
-  BOT_PRESET_NAMES,
   BOT_SHAPES,
   type BotLook,
+  type BotPresetName,
+  type BotShape,
 } from '@/components/ui/agent-computer-icon'
 
 import { BotCard, BotLineup, BotPicker, BotRow, FeaturedBot } from './bot-examples'
 import { TEAM, WORKERS, type BotSample } from './bot-samples'
-import { BotStudio } from './bot-studio'
+import { BotStudio, type BotStudioFilter } from './bot-studio'
 import { readStudioLook, useStudioUrl } from './use-studio-url'
 
 const DEFAULT_LOOK: BotLook = { shape: 'hexagon', face: 'neutral', color: 'pink' }
 
-const DEFAULTS = { size: 208, lookAtCursor: true, animated: true, online: false }
+const DEFAULTS = {
+  size: 208,
+  lookAtCursor: true,
+  animated: true,
+  online: false,
+  disabled: false,
+  hideFruits: false,
+  lockCreatures: false,
+}
+
+/** The agents with faces of their own, to show how a set can be locked. */
+const CREATURES: readonly BotShape[] = ['ghost', 'bull', 'cat', 'bunny', 'fox', 'bird', 'puppy']
+const AGENT_PRESETS = BOT_AGENTS as readonly BotPresetName[]
 
 /** The component's own defaults, so the snippet only prints real changes. */
 const COMPONENT_DEFAULTS = {
@@ -35,6 +50,7 @@ const COMPONENT_DEFAULTS = {
   online: false,
   animated: true,
   lookAtCursor: false,
+  disabled: false,
 }
 
 const union = (values: readonly string[]) => values.map((value) => `'${value}'`).join(' | ')
@@ -103,6 +119,13 @@ const PROPS: DemoPropDoc[] = [
       'One still frame: no idle life, instant changes, and motion held at its most telling pose. Use it for thumbnails.',
   },
   {
+    name: 'disabled',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'Greyed out and still: no idle life, no moves, no blink on hover. Sets data-disabled and aria-disabled, so a picker can style or skip it.',
+  },
+  {
     name: 'label',
     type: 'string',
     description:
@@ -117,7 +140,10 @@ const PROPS: DemoPropDoc[] = [
 
 export function AgentComputerIconPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { size, lookAtCursor, animated, online } = settings.values
+  const { size, lookAtCursor, animated, online, disabled, hideFruits, lockCreatures } =
+    settings.values
+  const hide: BotStudioFilter = hideFruits ? { shapes: BOT_FRUITS } : {}
+  const disable: BotStudioFilter = lockCreatures ? { shapes: CREATURES } : {}
   const [look, setLook] = useState(() => readStudioLook(DEFAULT_LOOK))
   const [picked, setPicked] = useState('')
   useStudioUrl(look)
@@ -134,7 +160,7 @@ export function AgentComputerIconPage() {
   const usage = toUsageSnippet({
     component: 'AgentComputerIcon',
     from: '@/components/ui/agent-computer-icon',
-    props: { ...look, size, online, animated, lookAtCursor },
+    props: { ...look, size, online, animated, lookAtCursor, disabled },
     defaults: COMPONENT_DEFAULTS,
   })
 
@@ -142,7 +168,7 @@ export function AgentComputerIconPage() {
     <DemoPage
       eyebrow="ui / agent-computer-icon"
       title="Agent Bot"
-      description={`Bot avatars in the Grok Bots studio style: ${BOT_SHAPES.length} shapes, ${BOT_FACE_NAMES.length} faces and ${BOT_COLOR_NAMES.length} colours, each one solid matte fill with the eyes cut through. Eight plain shapes and twelve fruits, all centred and sized alike. Shapes, faces and eyes of every kind morph into each other, the gaze drifts and blinks while idle, it can follow your cursor, and it plays all fourteen of the studio's moves. The address keeps the bot, so a link opens the same one. Adapted from grokbots.ai.`}
+      description={`Bot avatars in the Grok Bots studio style: ${BOT_SHAPES.length} shapes, ${BOT_FACE_NAMES.length} faces and ${BOT_COLOR_NAMES.length} colours, each one solid matte fill with the eyes cut through. Eight plain shapes, twelve fruits and ${BOT_AGENTS.length} agents (objects and creatures), all centred and sized alike. Any of them can be hidden from the studio or shown locked. Shapes, faces and eyes of every kind morph into each other, the gaze drifts and blinks while idle, it can follow your cursor, and it plays all fourteen of the studio's moves. The address keeps the bot, so a link opens the same one. Adapted from grokbots.ai.`}
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoSlider
@@ -169,6 +195,21 @@ export function AgentComputerIconPage() {
             checked={online}
             onCheckedChange={(next) => settings.set('online', next)}
           />
+          <DemoSwitch
+            label="Disabled"
+            checked={disabled}
+            onCheckedChange={(next) => settings.set('disabled', next)}
+          />
+          <DemoSwitch
+            label="Hide fruits"
+            checked={hideFruits}
+            onCheckedChange={(next) => settings.set('hideFruits', next)}
+          />
+          <DemoSwitch
+            label="Lock creatures"
+            checked={lockCreatures}
+            onCheckedChange={(next) => settings.set('lockCreatures', next)}
+          />
         </DemoSettings>
       }
       docs={{
@@ -185,9 +226,13 @@ export function AgentComputerIconPage() {
           lookAtCursor={lookAtCursor}
           animated={animated}
           online={online}
+          disabled={disabled}
+          hide={hide}
+          disable={disable}
         />
 
-        <BotLineup title="Fruit stand" presets={BOT_PRESET_NAMES} onPick={changeLook} />
+        <BotLineup title="Agents" presets={AGENT_PRESETS} onPick={changeLook} />
+        <BotLineup title="Fruit stand" presets={BOT_FRUITS} onPick={changeLook} />
 
         <div className="grid w-full max-w-3xl gap-6 md:grid-cols-2">
           <BotPicker value={picked} onValueChange={load} />

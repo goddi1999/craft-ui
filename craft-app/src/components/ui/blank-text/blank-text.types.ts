@@ -52,6 +52,8 @@ export type BlankTextProps = Omit<ComponentProps<'p'>, 'children' | 'ref'> & {
   correctColor?: BlankColor
   /** Colour when wrong, the same way. @default deep red, `#A50B0B` light / `#D9473F` dark */
   wrongColor?: BlankColor
+  /** Colour of the caret, and of selected text in the blank: a token (`'blue'`, `'pink'`, …) or any CSS colour. A block caret on the underline, a thin one in the box. @default blue, `#0A66E8` light / `#3B8CFF` dark */
+  caretColor?: BlankColor
   /** Set every word but the blank in the palette's grey, so the blank stands out. @default false */
   muted?: boolean
   /**

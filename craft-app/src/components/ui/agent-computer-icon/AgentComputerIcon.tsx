@@ -26,6 +26,7 @@ export function AgentComputerIcon({
   motionKey,
   onMotionEnd,
   paused = false,
+  disabled = false,
   label,
   className,
   onPointerEnter,
@@ -46,13 +47,13 @@ export function AgentComputerIcon({
     refs: { svg, body, shape: outline, eyes: [leftEye, rightEye], notch, dot },
     shape,
     face,
-    animated,
-    lookAtCursor,
+    animated: animated && !disabled,
+    lookAtCursor: lookAtCursor && !disabled,
     online,
-    motion,
+    motion: disabled ? 'idle' : motion,
     motionKey,
     onMotionEnd,
-    paused,
+    paused: paused || disabled,
     phase: phaseFrom(id),
   })
   const fill = BOT_COLORS[color as BotColor] ?? color
@@ -63,7 +64,7 @@ export function AgentComputerIcon({
   const handlePointerEnter = (event: PointerEvent<SVGSVGElement>) => {
     onPointerEnter?.(event)
     // it notices you
-    if (event.pointerType !== 'touch') blink()
+    if (event.pointerType !== 'touch' && !disabled) blink()
   }
 
   return (
@@ -75,6 +76,8 @@ export function AgentComputerIcon({
       data-face={face}
       data-color={color}
       data-motion={motion}
+      data-disabled={disabled || undefined}
+      aria-disabled={disabled || undefined}
       viewBox={`${-VIEW} ${-VIEW} ${VIEW * 2} ${VIEW * 2}`}
       width={size}
       height={size}
@@ -82,7 +85,11 @@ export function AgentComputerIcon({
       aria-label={label}
       aria-hidden={label ? undefined : true}
       onPointerEnter={handlePointerEnter}
-      className={cn('inline-block shrink-0 overflow-visible', className)}
+      className={cn(
+        'inline-block shrink-0 overflow-visible',
+        disabled && 'opacity-40 grayscale',
+        className,
+      )}
     >
       <defs>
         <mask

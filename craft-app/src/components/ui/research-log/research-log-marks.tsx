@@ -1,3 +1,4 @@
+import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
@@ -74,17 +75,37 @@ const MARKS: Record<string, ReactNode> = {
 }
 
 /** A site's mark: a drawn brand glyph, or a coloured letter for anything else. */
+/** A brand mark, a lucide icon in a soft circle, or a letter monogram, in that order. */
 export function SiteMark({
   brand,
   domain,
+  icon: Icon,
   size = 16,
   className,
 }: {
   brand?: string
   domain?: string
+  icon?: LucideIcon
   size?: number
   className?: string
 }) {
+  if (Icon) {
+    return (
+      <span
+        aria-hidden
+        data-slot="research-log-mark"
+        data-kind="icon"
+        className={cn(
+          'grid shrink-0 place-items-center rounded-full bg-muted text-muted-foreground',
+          className,
+        )}
+        style={{ width: size, height: size }}
+      >
+        <Icon style={{ width: size * 0.6, height: size * 0.6 }} strokeWidth={2.2} />
+      </span>
+    )
+  }
+
   const resolved = resolveBrand(brand, domain)
   const mark = resolved ? MARKS[resolved] : undefined
 

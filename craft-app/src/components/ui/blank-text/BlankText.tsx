@@ -2,7 +2,13 @@ import { useMemo, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { CORRECT_COLOR, PALETTE_VARS, REASON_DELAY_MS, WRONG_COLOR } from './blank-text.constants'
+import {
+  CARET_COLOR,
+  CORRECT_COLOR,
+  PALETTE_VARS,
+  REASON_DELAY_MS,
+  WRONG_COLOR,
+} from './blank-text.constants'
 import type { BlankTextProps } from './blank-text.types'
 import { blankColor, tokenize } from './blank-text.utils'
 import { Blank } from './blank-text-parts'
@@ -24,6 +30,7 @@ export function BlankText({
   matchCase = false,
   correctColor = CORRECT_COLOR,
   wrongColor = WRONG_COLOR,
+  caretColor = CARET_COLOR,
   reason,
   reasonDelay = REASON_DELAY_MS,
   muted = false,
@@ -70,6 +77,7 @@ export function BlankText({
               variant={variant}
               correct={blankColor(correctColor)}
               wrong={blankColor(wrongColor)}
+              caret={blankColor(caretColor).color}
               animateIn={tapped === index}
               reason={typeof reason === 'function' ? reason(token.word) : reason}
               reasonDelay={reasonDelay}

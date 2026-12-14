@@ -27,6 +27,7 @@ const VARIANTS: BlankVariant[] = ['box', 'underline']
 // the component's own theme-aware pair, then every theme token
 const DEFAULT_CORRECT = 'var(--blank-correct)'
 const DEFAULT_WRONG = 'var(--blank-wrong)'
+const DEFAULT_CARET = 'var(--blank-caret)'
 const COLORS = ['default', ...BLANK_COLORS] as const
 type ColorChoice = (typeof COLORS)[number]
 
@@ -57,6 +58,7 @@ const DEFAULTS = {
   size: 'lg' as (typeof SIZES)[number],
   variant: 'box' as BlankVariant,
   correct: 'default' as ColorChoice,
+  caret: 'default' as ColorChoice,
   wrong: 'default' as ColorChoice,
   muted: true,
   matchCase: false,
@@ -138,6 +140,13 @@ const PROPS: DemoPropDoc[] = [
     default: 'deep red, #A50B0B light / #D9473F dark',
     description: 'Colour when wrong, the same way.',
   },
+  {
+    name: 'caretColor',
+    type: 'BlankColor',
+    default: 'blue, #0A66E8 light / #3B8CFF dark',
+    description:
+      'Colour of the caret and of selected text in the blank: a block caret on the line, a thin one in the box.',
+  },
 ]
 
 /** Default plus every theme token, as round swatches. */
@@ -155,7 +164,12 @@ function ColorChoices({
   return (
     <div className="flex flex-col gap-2.5">
       <DemoControlLabel>{label}</DemoControlLabel>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+      {/* the panel sits outside Blank Text, so it needs the palette for the default swatch */}
+      <div
+        className="flex flex-wrap gap-1.5 [--blank-caret:#0A66E8] [--blank-correct:#128238] [--blank-wrong:#A50B0B] dark:[--blank-caret:#3B8CFF] dark:[--blank-correct:#34A85F] dark:[--blank-wrong:#D9473F]"
+        role="group"
+        aria-label={label}
+      >
         {COLORS.map((name) => (
           <button
             key={name}
@@ -179,8 +193,9 @@ function ColorChoices({
 
 export function BlankTextPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { text, size, variant, correct, wrong, matchCase, reasons, muted } = settings.values
-  const colors: Record<'correct' | 'wrong', BlankColor> = {
+  const { text, size, variant, correct, wrong, caret, matchCase, reasons, muted } = settings.values
+  const colors: Record<'correct' | 'wrong' | 'caret', BlankColor> = {
+    caret: caret === 'default' ? DEFAULT_CARET : caret,
     correct: correct === 'default' ? DEFAULT_CORRECT : correct,
     wrong: wrong === 'default' ? DEFAULT_WRONG : wrong,
   }
@@ -205,6 +220,7 @@ export function BlankTextPage() {
       variant,
       correctColor: colors.correct,
       wrongColor: colors.wrong,
+      caretColor: colors.caret,
     },
     defaults: {
       matchCase: false,
@@ -212,6 +228,7 @@ export function BlankTextPage() {
       variant: 'box',
       correctColor: 'var(--blank-correct)',
       wrongColor: 'var(--blank-wrong)',
+      caretColor: 'var(--blank-caret)',
     },
   })
 
@@ -255,6 +272,12 @@ export function BlankTextPage() {
             onChange={(next) => settings.set('wrong', next)}
             fallback={DEFAULT_WRONG}
           />
+          <ColorChoices
+            label="Caret colour"
+            value={caret}
+            onChange={(next) => settings.set('caret', next)}
+            fallback={DEFAULT_CARET}
+          />
           <DemoSwitch
             label="Match case"
             checked={matchCase}
@@ -286,6 +309,7 @@ export function BlankTextPage() {
           variant={variant}
           correctColor={colors.correct}
           wrongColor={colors.wrong}
+          caretColor={colors.caret}
           onCheck={setLast}
           reason={reasons ? (answer) => REASONS[answer.toLowerCase()] : undefined}
           className={`justify-center text-center font-semibold ${SIZE_CLASS[size]}`}
