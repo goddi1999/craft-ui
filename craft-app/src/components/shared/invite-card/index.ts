@@ -1,0 +1,1 @@
+export { InviteCardPage } from './page'

@@ -1,0 +1,1 @@
+export { GlassIconPage } from './page'

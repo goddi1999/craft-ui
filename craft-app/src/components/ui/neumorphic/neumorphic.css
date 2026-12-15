@@ -1,0 +1,105 @@
+/*
+ * One light from the top left. A raised shape has a light shadow up there and a dark one opposite;
+ * a pressed shape has the same two inside. Every shadow lists all four, so that a press can move
+ * from one to the other instead of jumping.
+ */
+.neu {
+  --neu-surface: #ecf0f3;
+  --neu-ink: #55585f;
+  --neu-muted: #666a73;
+  --neu-light: rgb(255 255 255 / 0.8);
+  --neu-shade: rgb(166 180 200 / 0.7);
+  --neu-error: #b3264a;
+  --neu-label: color-mix(in oklab, var(--neu-accent) 68%, #14161c);
+}
+
+.dark .neu {
+  --neu-surface: #2b2e35;
+  --neu-ink: #e3e6ec;
+  --neu-muted: #a9aeba;
+  --neu-light: rgb(255 255 255 / 0.065);
+  --neu-shade: rgb(0 0 0 / 0.46);
+  --neu-error: #ff9db4;
+  --neu-label: color-mix(in oklab, var(--neu-accent) 70%, #fff);
+}
+
+/* `--neu-depth` scales every distance: 1 is a card, a button is about half of that. */
+.neu-raised,
+.neu-flat,
+.neu-inset {
+  --d: calc(var(--neu-depth, 1) * 1px);
+  border-radius: var(--neu-radius, 1.25rem);
+}
+
+.neu-raised {
+  box-shadow:
+    calc(10 * var(--d)) calc(10 * var(--d)) calc(24 * var(--d)) var(--neu-shade),
+    calc(-12 * var(--d)) calc(-12 * var(--d)) calc(20 * var(--d)) var(--neu-light),
+    inset 0 0 0 transparent,
+    inset 0 0 0 transparent;
+}
+
+.neu-inset,
+.neu-press:active:not(:disabled),
+.neu-press[aria-pressed='true'],
+[data-state='open'] > .neu-press {
+  box-shadow:
+    0 0 0 transparent,
+    0 0 0 transparent,
+    inset calc(7 * var(--d)) calc(7 * var(--d)) calc(14 * var(--d)) var(--neu-shade),
+    inset calc(-7 * var(--d)) calc(-7 * var(--d)) calc(14 * var(--d)) var(--neu-light);
+}
+
+/* Quick to go down, a little slower to come back. */
+.neu-press {
+  transition:
+    box-shadow 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    color 150ms ease;
+}
+
+.neu-press:active:not(:disabled) {
+  transform: scale(0.98);
+  transition-duration: 110ms;
+}
+
+/* Rows grow from 0 to the height of the content, so nothing has to be measured. */
+.neu-collapse-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 160ms ease,
+    visibility 240ms;
+}
+
+.neu-collapse-body[data-state='open'] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+}
+
+.neu-collapse-chevron {
+  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-state='open'] > * > .neu-collapse-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neu-press,
+  .neu-collapse-chevron {
+    transition: none;
+  }
+
+  .neu-press:active:not(:disabled) {
+    transform: none;
+  }
+
+  .neu-collapse-body {
+    transition: opacity 160ms ease;
+  }
+}

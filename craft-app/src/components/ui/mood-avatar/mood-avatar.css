@@ -1,0 +1,176 @@
+/*
+ * Two layers of movement. Changing the expression transitions the shapes; while the face rests,
+ * keyframes blink the lids and move the pupils, on their own groups so the two never fight.
+ * Lengths are in face units: the face is 100 wide, whatever its size in px.
+ */
+[data-slot='mood-avatar'] {
+  --mood-ease: cubic-bezier(0.77, 0, 0.175, 1);
+  /* near black on a light body, near white on a dark one */
+  --mood-line: oklch(from var(--mood-body) clamp(0.15, (0.45 - l) * 1000, 0.97) 0 0);
+
+  background-color: var(--mood-body);
+  transition: background-color 200ms ease;
+
+  & :is(g, path, ellipse, circle, line) {
+    transition-duration: 260ms;
+    transition-property: transform, opacity, d, cx, cy, r, rx, ry, x1, x2;
+    transition-timing-function: var(--mood-ease);
+  }
+
+  & [data-part='lid-fill'] {
+    fill: var(--mood-body);
+    transition:
+      fill 200ms ease,
+      d 260ms var(--mood-ease);
+  }
+}
+
+[data-slot='mood-avatar'][data-animated] {
+  & [data-part='blink'] {
+    animation: mood-blink var(--mood-blink-s) var(--mood-phase) linear infinite;
+  }
+
+  & [data-part='pupil-motion'] {
+    animation: mood-glance var(--mood-motion-s) var(--mood-phase) ease-in-out infinite;
+  }
+
+  &[data-motion='roll'] [data-part='pupil-motion'] {
+    animation-name: mood-roll;
+  }
+
+  &[data-motion='shiver'] [data-part='pupil-motion'] {
+    animation-name: mood-shiver;
+  }
+
+  &[data-motion='dilate'] [data-part='pupil-motion'] {
+    animation-name: mood-dilate;
+  }
+
+  &[data-motion='droop'] {
+    & [data-part='blink'] {
+      animation-duration: var(--mood-motion-s);
+      animation-name: mood-droop;
+    }
+
+    & [data-part='pupil-motion'] {
+      animation: none;
+    }
+  }
+}
+
+/* --shut is how far the lid travels to meet the lower one */
+@keyframes mood-blink {
+  0%,
+  94%,
+  100% {
+    transform: translateY(0);
+  }
+  96%,
+  97% {
+    transform: translateY(var(--shut));
+  }
+}
+
+/* nodding off: the lids sink, hold, then start open again */
+@keyframes mood-droop {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+  50%,
+  62% {
+    transform: translateY(var(--shut));
+  }
+  65%,
+  78% {
+    transform: translateY(-5px);
+  }
+  90%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* --left and --right are how far the pupil can go before it leaves the eye */
+@keyframes mood-glance {
+  0%,
+  30%,
+  84%,
+  100% {
+    transform: translateX(0);
+  }
+  34%,
+  52% {
+    transform: translateX(calc(var(--left) * -1px));
+  }
+  57%,
+  80% {
+    transform: translateX(calc(var(--right) * 1px));
+  }
+}
+
+@keyframes mood-roll {
+  0%,
+  44%,
+  92%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(calc(var(--left) * -1px), -1px);
+  }
+  56% {
+    transform: translate(calc(var(--left) * -0.5px), -5px);
+  }
+  62% {
+    transform: translate(calc(var(--right) * 0.6px), -5px);
+  }
+  68%,
+  86% {
+    transform: translate(calc(var(--right) * 1px), 0);
+  }
+}
+
+@keyframes mood-shiver {
+  0%,
+  60%,
+  64%,
+  68%,
+  72%,
+  76%,
+  80%,
+  100% {
+    transform: translateX(0);
+  }
+  62%,
+  70%,
+  78% {
+    transform: translateX(-0.9px);
+  }
+  66%,
+  74% {
+    transform: translateX(0.9px);
+  }
+}
+
+@keyframes mood-dilate {
+  0%,
+  40%,
+  74%,
+  100% {
+    transform: scale(1);
+  }
+  46%,
+  66% {
+    transform: scale(1.14);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='mood-avatar'] {
+    & :is(g, path, ellipse, circle, line) {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

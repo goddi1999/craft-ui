@@ -69,3 +69,11 @@ export type DemoToggleRowProps = {
   children?: ReactNode
   className?: string
 }
+
+export type DemoSwatchesProps<T extends string> = {
+  label: string
+  /** CSS colours by name, in the order they are shown. */
+  colors: Readonly<Record<T, string>>
+  value: T
+  onChange: (next: T) => void
+}

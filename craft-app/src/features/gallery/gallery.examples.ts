@@ -321,6 +321,18 @@ RadarChartPage,
   CommentThreadPage,
   RollingAvatarGroupPage,
   HeadlineRevealPage,
+  GlideHeaderPage,
+  InviteCardPage,
+  NeumorphicPage,
+  GlassIconPage,
+  MushroomBuddyPage,
+  MoodAvatarPage,
+  SoftFieldGroupPage,
+  SoftInputPage,
+  SoftTextareaPage,
+  RoomSheetPage,
+  ChargeCardPage,
+  WaitlistCardPage,
 } from '@/components/shared'
 import { TreeSearchPage } from '@/pages/TreeSearchPage'
 
@@ -2897,6 +2909,126 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · SVG · CSS',
     categories: ['animation'],
     page: WalkLoaderPage,
+  },
+  {
+    slug: 'glide-header',
+    addedAt: '2026-12-15',
+    title: 'Glide Header',
+    description:
+      'A header for three pages: tap an icon at the edge and it glides to the centre to become the title while the pill slides away.',
+    tech: 'React · Motion',
+    categories: ['navigation', 'animation'],
+    page: GlideHeaderPage,
+  },
+  {
+    slug: 'invite-card',
+    addedAt: '2026-12-15',
+    title: 'Invite Card',
+    description:
+      'A notification that reads as one sentence, with the two pictures set into the text like words and lines that rise in one by one.',
+    tech: 'React · Motion',
+    categories: ['layout', 'animation'],
+    page: InviteCardPage,
+  },
+  {
+    slug: 'neumorphic',
+    addedAt: '2026-12-15',
+    title: 'Neumorphic',
+    description:
+      'A kit pressed out of one soft surface: card, title, subtitle, text, button, form input and collapse. Buttons sink in when you hold them.',
+    tech: 'React · Radix · CSS',
+    categories: ['inputs', 'layout'],
+    page: NeumorphicPage,
+  },
+  {
+    slug: 'glass-icon',
+    addedAt: '2026-12-15',
+    title: 'Glass Icon',
+    description:
+      'Fourteen two-tone icons: a solid shape behind frosted glass. On hover the shape slides behind the pane, with its soft glow.',
+    tech: 'React · SVG · CSS',
+    categories: ['effects'],
+    page: GlassIconPage,
+  },
+  {
+    slug: 'mushroom-buddy',
+    addedAt: '2026-12-15',
+    title: 'Mushroom Buddy',
+    description:
+      'A 3D vinyl toy with twelve moods and eleven colours that sweeps into a blueprint of the simple shapes it is built from.',
+    tech: 'React · Three.js',
+    categories: ['animation', 'effects'],
+    page: MushroomBuddyPage,
+  },
+  {
+    slug: 'mood-avatar',
+    addedAt: '2026-12-15',
+    title: 'Mood Avatar',
+    description:
+      'A flat coloured avatar with twelve cartoon expressions, where only the eyes move: they blink, glance, roll or nod off.',
+    tech: 'React · CSS',
+    categories: ['animation', 'effects'],
+    page: MoodAvatarPage,
+  },
+  {
+    slug: 'soft-field-group',
+    addedAt: '2026-12-15',
+    title: 'Soft Field Group',
+    description:
+      'Fields stacked in one soft grey card: two inputs, or an input over a textarea, with icons or plain.',
+    tech: 'React · Radix',
+    categories: ['inputs'],
+    page: SoftFieldGroupPage,
+  },
+  {
+    slug: 'soft-input',
+    addedAt: '2026-12-15',
+    title: 'Soft Input',
+    description:
+      'A soft grey one-line field whose plus turns into a cross, to clear it, once there is text.',
+    tech: 'React · CSS',
+    categories: ['inputs'],
+    page: SoftInputPage,
+  },
+  {
+    slug: 'soft-textarea',
+    addedAt: '2026-12-15',
+    title: 'Soft Textarea',
+    description:
+      'The many-line soft field: a fixed height, with longer text scrolling inside its own scroll area.',
+    tech: 'React · Radix',
+    categories: ['inputs'],
+    page: SoftTextareaPage,
+  },
+  {
+    slug: 'room-sheet',
+    addedAt: '2026-12-15',
+    title: 'Room Sheet',
+    description:
+      'A phone sheet for setting up a meeting room: name it, add people, pick a time, flip the switches and start.',
+    tech: 'React · Motion',
+    categories: ['inputs', 'layout'],
+    page: RoomSheetPage,
+  },
+  {
+    slug: 'charge-card',
+    addedAt: '2026-12-15',
+    title: 'Charge Card',
+    description:
+      'A battery widget where the charge is a block of light that spills over the dark card and breathes while it fills.',
+    tech: 'React · CSS',
+    categories: ['data', 'effects'],
+    page: ChargeCardPage,
+  },
+  {
+    slug: 'waitlist-card',
+    addedAt: '2026-12-15',
+    title: 'Waitlist Card',
+    description:
+      'A sign-up card with a collage tucked behind it that springs out, drifts with the pointer and bursts when someone joins.',
+    tech: 'React · Motion',
+    categories: ['inputs', 'animation'],
+    page: WaitlistCardPage,
   },
   {
     slug: 'dnd-math',

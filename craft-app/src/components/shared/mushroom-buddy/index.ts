@@ -1,0 +1,1 @@
+export { MushroomBuddyPage } from './page'

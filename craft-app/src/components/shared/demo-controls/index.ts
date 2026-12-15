@@ -4,6 +4,7 @@ export { DemoControlLabel } from './DemoControlLabel'
 export { DemoPanel } from './DemoPanel'
 export { DemoSettings } from './DemoSettings'
 export { DemoSlider } from './DemoSlider'
+export { DemoSwatches } from './DemoSwatches'
 export { DemoSwitch } from './DemoSwitch'
 export { DemoTextField } from './DemoTextField'
 export { DemoToggle, DemoToggleRow } from './DemoToggle'
@@ -14,6 +15,7 @@ export type {
   DemoPanelProps,
   DemoSettingsProps,
   DemoSliderProps,
+  DemoSwatchesProps,
   DemoSwitchProps,
   DemoTextFieldProps,
   DemoToggleProps,

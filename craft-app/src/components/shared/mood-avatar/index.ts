@@ -1,0 +1,1 @@
+export { MoodAvatarPage } from './page'

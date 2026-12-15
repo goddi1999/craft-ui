@@ -1,0 +1,19 @@
+/* The light swells and dims slowly, like a sleeping laptop. */
+@keyframes charge-card-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+
+[data-slot='charge-card'][data-charging] [data-part='glow'] {
+  animation: charge-card-breathe 1.8s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='charge-card'][data-charging] [data-part='glow'] {
+    animation: none;
+  }
+}

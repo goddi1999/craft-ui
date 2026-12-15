@@ -1,0 +1,1 @@
+export { WaitlistCardPage } from './page'

@@ -1,0 +1,1 @@
+export { GlideHeaderPage } from './page'

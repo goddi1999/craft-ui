@@ -1,0 +1,30 @@
+.glass-icon {
+  --glass-icon-pane: rgb(112 116 128 / 0.34);
+}
+
+.dark .glass-icon {
+  --glass-icon-pane: rgb(255 255 255 / 0.5);
+}
+
+.glass-icon-back {
+  transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Reacts to itself, and to the button, link or .glass-icon-group around it. */
+@media (hover: hover) and (pointer: fine) {
+  :is(.glass-icon, button, a, .glass-icon-group):hover .glass-icon-back {
+    transform: var(--glass-icon-motion);
+  }
+}
+
+:is(button, a):focus-visible .glass-icon-back,
+.glass-icon[data-active='true'] .glass-icon-back {
+  transform: var(--glass-icon-motion);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-icon-back {
+    transform: none !important;
+    transition: none;
+  }
+}
