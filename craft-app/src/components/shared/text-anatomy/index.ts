@@ -1,0 +1,1 @@
+export { TextAnatomyPage } from './page'

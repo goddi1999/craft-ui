@@ -1,0 +1,137 @@
+/* One stride, sampled from the reference: the planted foot slides back at a
+   constant speed, rolls onto the toe, swings through and lands on the heel. */
+@keyframes walk-loader-step {
+  0%,
+  100% {
+    transform: translate(427px, 453px) rotate(-26deg);
+  }
+  3.33% {
+    transform: translate(422px, 455px) rotate(-17deg);
+  }
+  6.67% {
+    transform: translate(417px, 457px) rotate(-5deg);
+  }
+  8.33% {
+    transform: translate(414px, 458px) rotate(0deg);
+  }
+  50% {
+    transform: translate(345px, 458px) rotate(0deg);
+  }
+  53.33% {
+    transform: translate(346px, 458px) rotate(4deg);
+  }
+  56.67% {
+    transform: translate(348px, 457px) rotate(10deg);
+  }
+  60% {
+    transform: translate(353px, 453px) rotate(14deg);
+  }
+  63.33% {
+    transform: translate(358px, 451px) rotate(23deg);
+  }
+  66.67% {
+    transform: translate(364px, 448px) rotate(31deg);
+  }
+  70% {
+    transform: translate(371px, 446px) rotate(36deg);
+  }
+  73.33% {
+    transform: translate(379px, 444px) rotate(40deg);
+  }
+  76.67% {
+    transform: translate(388px, 443px) rotate(38deg);
+  }
+  80% {
+    transform: translate(397px, 443px) rotate(27deg);
+  }
+  83.33% {
+    transform: translate(406px, 443px) rotate(12deg);
+  }
+  86.67% {
+    transform: translate(413px, 442px) rotate(-4deg);
+  }
+  90% {
+    transform: translate(419px, 443px) rotate(-19deg);
+  }
+  93.33% {
+    transform: translate(423px, 445px) rotate(-30deg);
+  }
+  96.67% {
+    transform: translate(426px, 448px) rotate(-32deg);
+  }
+}
+
+@keyframes walk-loader-bob {
+  from {
+    transform: translateY(calc(var(--walk-bob) * -1));
+  }
+  to {
+    transform: translateY(var(--walk-bob));
+  }
+}
+
+@keyframes walk-loader-shadow {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.93);
+  }
+}
+
+@keyframes walk-loader-breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+[data-slot='walk-loader'] :is([data-part]) {
+  animation-iteration-count: infinite;
+  animation-play-state: var(--walk-state, running);
+}
+
+[data-slot='walk-loader'] [data-part='foot'] {
+  animation-name: walk-loader-step;
+  animation-duration: var(--walk-duration);
+  animation-timing-function: linear;
+}
+
+[data-slot='walk-loader'] [data-part='foot'][data-side='far'] {
+  animation-delay: calc(var(--walk-duration) / -2);
+}
+
+[data-slot='walk-loader'] :is([data-part='head'], [data-part='torso'], [data-part='shadow']) {
+  animation-name: walk-loader-bob;
+  animation-duration: calc(var(--walk-duration) / 4);
+  animation-delay: calc(var(--walk-duration) / -12);
+  animation-direction: alternate;
+  animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1);
+}
+
+[data-slot='walk-loader'] [data-part='head'] {
+  --walk-bob: 5px;
+}
+[data-slot='walk-loader'] [data-part='torso'] {
+  --walk-bob: 3px;
+}
+
+[data-slot='walk-loader'] [data-part='shadow'] {
+  animation-name: walk-loader-shadow;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Stand still mid-step and breathe instead of walking. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='walk-loader'] [data-part] {
+    animation-play-state: paused;
+  }
+
+  [data-slot='walk-loader'] svg {
+    animation: walk-loader-breathe 1.2s ease-in-out infinite alternate;
+    animation-play-state: var(--walk-state, running);
+  }
+}
