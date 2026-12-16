@@ -10,6 +10,7 @@ Pinned upstream skills (hashes): [`../skills-lock.json`](../skills-lock.json).
 
 | Skill                                                                | What it does                                                                     | When to use                                                          |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [`animation-principles`](./skills/animation-principles/SKILL.md)     | Gives motion weight, cause and character with the 12 principles of animation     | Motion graphics, characters, 2D/3D scenes; motion that looks stiff   |
 | [`audit-data`](./skills/audit-data/SKILL.md)                         | Keeps audit events on the DSGVO allowlist; blocks free-text PII                  | Writing or changing audit triggers, payloads, retention, or audit UI |
 | [`clean-code`](./skills/clean-code/SKILL.md)                         | Places and shapes React/TS under `src/` (folders, barrels, naming, JSX)          | Adding, moving, or refactoring modules/components                    |
 | [`code-review`](./skills/code-review/SKILL.md)                       | Two-axis review of a diff: Standards vs Spec (parallel sub-agents)               | Reviewing a branch/PR/WIP — “review since \<fixed-point\>”           |
@@ -73,4 +74,5 @@ Pinned upstream skills (hashes): [`../skills-lock.json`](../skills-lock.json).
 | Will this design die?            | `where-it-breaks`                      |
 | Commit text                      | `commit-message`                       |
 | Package README                   | `readme`                               |
+| Motion looks stiff or floaty     | `animation-principles`                 |
 | Writing / splitting a skill      | `write-skill`                          |
