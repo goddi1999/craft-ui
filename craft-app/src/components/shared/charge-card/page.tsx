@@ -1,4 +1,5 @@
 import {
+  DemoControlGroup,
   DemoSettings,
   DemoSlider,
   DemoSwatches,
@@ -7,9 +8,20 @@ import {
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { CHARGE_COLORS, ChargeCard, type ChargeColor } from '@/components/ui/charge-card'
+import {
+  CHARGE_COLORS,
+  CHARGE_ORIENTATIONS,
+  ChargeCard,
+  type ChargeColor,
+  type ChargeOrientation,
+} from '@/components/ui/charge-card'
 
-const DEFAULTS = { level: 75, charging: true, color: 'white' as ChargeColor }
+const DEFAULTS = {
+  level: 75,
+  charging: true,
+  color: 'white' as ChargeColor,
+  orientation: 'horizontal' as ChargeOrientation,
+}
 
 const PROPS: DemoPropDoc[] = [
   { name: 'level', type: 'number', description: 'Battery level, 0 to 100.' },
@@ -32,6 +44,12 @@ const PROPS: DemoPropDoc[] = [
       'The light of the bar: plain white, one of the eleven agent bot colours, or an accent token.',
   },
   {
+    name: 'orientation',
+    type: "'horizontal' | 'vertical'",
+    default: "'horizontal'",
+    description: 'Lies down and fills to the right, or stands up and fills to the top.',
+  },
+  {
     name: '...props',
     type: "ComponentProps<'div'>",
     description: 'Any other div attribute, merged onto the root.',
@@ -50,7 +68,7 @@ export function ChargeCardPage() {
     component: 'ChargeCard',
     from: '@/components/ui/charge-card',
     props: { ...options, minutesLeft },
-    defaults: { charging: true, color: 'white' },
+    defaults: { charging: true, color: 'white', orientation: 'horizontal' },
   })
 
   return (
@@ -58,9 +76,15 @@ export function ChargeCardPage() {
       eyebrow="ui / charge-card"
       title="Charge Card"
       align="stretch"
-      description="A battery widget where the charge is a block of light. The bar follows the level, spills its glow over the dark card and breathes while it is charging."
+      description="A battery widget where the charge is a block of light. The bar follows the level, spills its glow over the dark card and breathes while it is charging. It lies down or stands upright."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoControlGroup
+            title="Orientation"
+            options={CHARGE_ORIENTATIONS}
+            value={options.orientation}
+            onChange={(next) => settings.set('orientation', next)}
+          />
           <DemoSwatches
             label="Light"
             colors={CHARGE_COLORS}

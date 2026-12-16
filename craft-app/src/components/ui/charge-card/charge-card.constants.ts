@@ -18,7 +18,9 @@ export const CHARGE_COLORS = {
   violet: 'oklch(var(--oklch-violet))',
 } as const
 
-/** The numbers above the bar. */
+export const CHARGE_ORIENTATIONS = ['horizontal', 'vertical'] as const
+
+/** The numbers of the scale, from empty to full. */
 export const MARKS = [0, 50, 100] as const
 
 /** Below this the bar is only a sliver, so it keeps its rounded shape. */
