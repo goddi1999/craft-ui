@@ -10,8 +10,11 @@ import { BuddyCard, CARD_ACCENTS, type CardAccent } from '@/components/ui/buddy-
 import {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
-  type BuddyColor,
+  BUDDY_EYE_COLORS,
+  BUDDY_SKINS,
   type BuddyExpression,
+  type BuddyEyeColor,
+  type BuddySkin,
 } from '@/components/ui/mushroom-buddy'
 
 const ACCENTS = Object.keys(CARD_ACCENTS) as CardAccent[]
@@ -22,7 +25,8 @@ const SWATCHES = Object.fromEntries(
 const DEFAULTS = {
   accent: 'red' as CardAccent,
   expression: 'happy' as BuddyExpression,
-  bodyColor: 'ink' as BuddyColor,
+  skin: 'ink' as BuddySkin,
+  eyeColor: 'auto' as BuddyEyeColor,
 }
 
 const PROPS: DemoPropDoc[] = [
@@ -52,10 +56,10 @@ const PROPS: DemoPropDoc[] = [
   },
   { name: 'onBack', type: '() => void', description: 'Shows a back button at the top.' },
   {
-    name: 'expression, bodyColor',
-    type: 'BuddyExpression, BuddyColor',
-    default: "'happy', 'ink'",
-    description: 'Mood and body colour of the buddy.',
+    name: 'expression, skin, eyeColor',
+    type: 'BuddyExpression, BuddySkin, BuddyEyeColor',
+    default: "'happy', 'ink', 'auto'",
+    description: 'Mood, skin and eye colour of the buddy.',
   },
 ]
 
@@ -79,10 +83,17 @@ export function BuddyCardPage() {
             onChange={(next) => set('accent', next)}
           />
           <DemoSwatches
-            label="Body"
-            colors={BUDDY_COLORS}
-            value={values.bodyColor}
-            onChange={(next) => set('bodyColor', next)}
+            label="Skin"
+            colors={BUDDY_SKINS}
+            separatorBefore="ink"
+            value={values.skin}
+            onChange={(next) => set('skin', next)}
+          />
+          <DemoControlGroup
+            title="Eyes"
+            options={BUDDY_EYE_COLORS}
+            value={values.eyeColor}
+            onChange={(next) => set('eyeColor', next)}
           />
           <DemoControlGroup
             title="Expression"

@@ -1,6 +1,7 @@
 import {
   DemoControlGroup,
   DemoSettings,
+  DemoSlider,
   DemoSwatches,
   DemoSwitch,
   useDemoSettings,
@@ -12,28 +13,29 @@ import {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
   BUDDY_EYE_COLORS,
-  BUDDY_SKIN_COLORS,
+  BUDDY_SKINS,
   BUDDY_VIEWS,
+  BUDDY_WALKS,
   MushroomBuddy,
-  type BuddyBodyColor,
   type BuddyColor,
   type BuddyExpression,
   type BuddyEyeColor,
   type BuddyLook,
-  type BuddySkinColor,
+  type BuddySkin,
   type BuddyTheme,
   type BuddyView,
+  type BuddyWalk,
 } from '@/components/ui/mushroom-buddy'
 
 const LOOKS: BuddyLook[] = ['solid', 'blueprint']
 const THEMES = Object.keys(BLUEPRINT_COLORS) as BuddyTheme[]
 
-const isSkin = (color: BuddyBodyColor): color is BuddySkinColor => color in BUDDY_SKIN_COLORS
-
 const DEFAULTS = {
   expression: 'happy' as BuddyExpression,
+  walk: 'none' as BuddyWalk,
+  pace: 1,
   color: 'amber' as BuddyColor,
-  bodyColor: 'ink' as BuddyBodyColor,
+  skin: 'ink' as BuddySkin,
   eyeColor: 'auto' as BuddyEyeColor,
   look: 'solid' as BuddyLook,
   theme: 'blue' as BuddyTheme,
@@ -51,16 +53,29 @@ const PROPS: DemoPropDoc[] = [
     description: 'Changes the eyes, the bill and how the whole body stands and moves.',
   },
   {
+    name: 'walk',
+    type: BUDDY_WALKS.map((name) => `'${name}'`).join(' | '),
+    default: "'none'",
+    description:
+      'Walks or runs on the spot: strut and stroll are walks, run, cheer and chase are runs. The face stays that of the expression.',
+  },
+  {
+    name: 'pace',
+    type: 'number',
+    default: '1',
+    description: 'How fast it walks: 1 as drawn, 2 twice as fast.',
+  },
+  {
     name: 'color',
     type: 'BuddyColor',
     default: "'amber'",
     description: 'Colour of the hat and the bill: one of the 37 agent bot colours.',
   },
   {
-    name: 'bodyColor',
-    type: 'BuddyColor | BuddySkinColor',
+    name: 'skin',
+    type: 'BuddySkin',
     default: "'ink'",
-    description: 'Colour of the head and the body: one of the 37 colours or the 18 skin colours.',
+    description: 'Colour of the head and the body: one of the 18 skin colours or the 37 others.',
   },
   {
     name: 'eyeColor',
@@ -97,7 +112,7 @@ const PROPS: DemoPropDoc[] = [
     name: 'animated',
     type: 'boolean',
     default: 'true',
-    description: 'Breathing, blinking and the movement of each mood.',
+    description: 'Breathing, blinking, walking and the movement of each mood.',
   },
 ]
 
@@ -109,7 +124,7 @@ export function MushroomBuddyPage() {
     <DemoPage
       eyebrow="ui / mushroom-buddy"
       title="Mushroom Buddy"
-      description="A vinyl toy in a ribbed wool hat, built in three.js, with twelve moods, from happy to angry. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
+      description="A vinyl toy in a ribbed wool hat, built in three.js, with twelve moods, from happy to angry, and five walks on the spot. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
       align="stretch"
       bleed
       settings={
@@ -120,6 +135,23 @@ export function MushroomBuddyPage() {
             value={values.expression}
             onChange={(next) => set('expression', next)}
           />
+          <DemoControlGroup
+            title="Walk"
+            options={BUDDY_WALKS}
+            value={values.walk}
+            onChange={(next) => set('walk', next)}
+          />
+          {values.walk !== 'none' && (
+            <DemoSlider
+              label="Pace"
+              value={values.pace}
+              onValueChange={(next) => set('pace', next)}
+              min={0.25}
+              max={2}
+              step={0.05}
+              unit="×"
+            />
+          )}
           <DemoControlGroup
             title="View"
             options={BUDDY_VIEWS}
@@ -133,16 +165,11 @@ export function MushroomBuddyPage() {
             onChange={(next) => set('color', next)}
           />
           <DemoSwatches
-            label="Body"
-            colors={BUDDY_COLORS}
-            value={isSkin(values.bodyColor) ? null : values.bodyColor}
-            onChange={(next) => set('bodyColor', next)}
-          />
-          <DemoSwatches
-            label="Skin colours"
-            colors={BUDDY_SKIN_COLORS}
-            value={isSkin(values.bodyColor) ? values.bodyColor : null}
-            onChange={(next) => set('bodyColor', next)}
+            label="Skin"
+            colors={BUDDY_SKINS}
+            separatorBefore="ink"
+            value={values.skin}
+            onChange={(next) => set('skin', next)}
           />
           <DemoControlGroup
             title="Eyes"

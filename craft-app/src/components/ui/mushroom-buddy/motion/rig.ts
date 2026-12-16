@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 
 import type { EyeShape } from '../model/face'
-import type { BuddyExpression } from '../mushroom-buddy.types'
+import type { BuddyExpression, BuddyWalk } from '../mushroom-buddy.types'
 import { moodOf, type BodyPose, type BuddyPose, type Motion } from './expressions'
+import { walkOf } from './walks'
 
 /** The body is a soft toy: it overshoots a little. The face only eases. */
 const SPRING = { stiffness: 150, damping: 17 } as const
@@ -14,6 +15,13 @@ const REST = { speed: 0.08, gap: 0.002 } as const
 
 const BLINK = { every: 3.7, length: 0.17 } as const
 const BREATH = { period: 2.9, depth: 0.012 } as const
+
+/** Seconds from standing to walking, or from one walk to the next. */
+const CHANGE = 0.35
+/** Both legs are under the body here, so a first step starts from standing. */
+const SET_OFF = 0.26
+/** The head keeps what its mood does and takes the walk on top. The rest is the walk's alone. */
+const OF_THE_MOOD: readonly (keyof BodyPose)[] = ['headPitch', 'headYaw', 'headRoll']
 
 type Numbers<T> = { [K in keyof T]: number }
 
@@ -59,6 +67,53 @@ export function createRig(first: BuddyExpression) {
     mouth: BuddyPose['mouth']
   }
   const speed = Object.fromEntries(keysOf(current.body).map((key) => [key, 0])) as BodyPose
+  // what is drawn: the mood's body, the walk, or something in between
+  let shown = { ...current.body }
+  let walk: BuddyWalk = 'none'
+  let pace = 1
+  let phase = SET_OFF
+  /** How far each walk has taken over, 0 to 1. Together never more than 1. */
+  const shares = new Map<Exclude<BuddyWalk, 'none'>, number>()
+  /** The share of all walks together. */
+  let walking = 0
+
+  const advanceWalk = (delta: number) => {
+    if (walk !== 'none' && !shares.has(walk)) {
+      if (shares.size === 0) phase = SET_OFF
+      shares.set(walk, 0)
+    }
+    for (const [name, share] of shares) {
+      const next = THREE.MathUtils.clamp(share + (name === walk ? delta : -delta) / CHANGE, 0, 1)
+      if (next === 0 && name !== walk) shares.delete(name)
+      else shares.set(name, next)
+    }
+    const parts = [...shares].map(([name, share]) => ({
+      ...walkOf(name),
+      share: THREE.MathUtils.smoothstep(share, 0, 1),
+    }))
+    walking = Math.min(
+      parts.reduce((sum, { share }) => sum + share, 0),
+      1,
+    )
+    if (walking === 0) return { ...current.body }
+
+    const total = parts.reduce((sum, { share }) => sum + share, 0)
+    // all walks share one phase, so that changing between them never crosses the legs
+    phase +=
+      parts.reduce((sum, { share, period }) => sum + share / total / period, 0) * pace * delta
+    phase %= 1
+    const poses = parts.map(({ pose, share }) => ({
+      body: pose(phase),
+      share: (share / total) * walking,
+    }))
+    return Object.fromEntries(
+      keysOf(current.body).map((key) => {
+        const own = current.body[key] * (OF_THE_MOOD.includes(key) ? 1 : 1 - walking)
+        return [key, poses.reduce((sum, { body, share }) => sum + body[key] * share, own)]
+      }),
+    ) as BodyPose
+  }
+
   // the hat is loose: it trails behind the head and swings back
   const hat = { pitch: 0, roll: 0, pitchSpeed: 0, rollSpeed: 0 }
 
@@ -69,10 +124,17 @@ export function createRig(first: BuddyExpression) {
       seconds = 0
       blinkClock = BLINK.length + Math.random() * (BLINK.every / 2)
     },
+    setWalk: (next: BuddyWalk, speed = 1) => {
+      walk = next
+      pace = speed
+    },
     /** Takes the mood's pose at once, without its movement. */
     settle: () => {
       Object.assign(current, structuredClone(mood.pose))
       for (const key of keysOf(speed)) speed[key] = 0
+      shares.clear()
+      walking = 0
+      shown = { ...current.body }
       Object.assign(hat, { pitch: 0, roll: 0, pitchSpeed: 0, rollSpeed: 0 })
     },
     /**
@@ -98,9 +160,12 @@ export function createRig(first: BuddyExpression) {
       })
       gap = Math.max(gap, ease(current.mouth, mood.pose.mouth, delta))
 
+      const before = shown
+      shown = advanceWalk(delta)
+      const rate = (key: keyof BodyPose) => (delta > 0 ? (shown[key] - before[key]) / delta : 0)
       const trail = {
-        pitch: speed.headPitch * -0.06 + speed.lift * 2,
-        roll: (speed.headRoll + speed.roll) * -0.06,
+        pitch: rate('headPitch') * -0.06 + rate('lift') * 2,
+        roll: (rate('headRoll') + rate('roll')) * -0.06,
       }
       hat.pitchSpeed +=
         ((trail.pitch - hat.pitch) * HAT_SPRING.stiffness - hat.pitchSpeed * HAT_SPRING.damping) *
@@ -113,14 +178,16 @@ export function createRig(first: BuddyExpression) {
 
       const speeds = [...Object.values(speed), hat.pitchSpeed, hat.rollSpeed]
       const moving = speeds.some((value) => Math.abs(value) > REST.speed)
-      return moving || gap > REST.gap || blinkAt(blinkClock) > 0
+      return walking > 0 || moving || gap > REST.gap || blinkAt(blinkClock) > 0
     },
     /** The pose to draw now; `alive` adds the breathing and the blinking. */
     pose: (alive: boolean) => {
       const blink = alive ? blinkAt(blinkClock) : 0
-      const breath = alive ? Math.sin((seconds / BREATH.period) * Math.PI * 2) * BREATH.depth : 0
+      const breath = alive
+        ? Math.sin((seconds / BREATH.period) * Math.PI * 2) * BREATH.depth * (1 - walking)
+        : 0
       return {
-        body: { ...current.body, squash: current.body.squash + breath },
+        body: { ...shown, squash: shown.squash + breath },
         eyes: current.eyes.map((eye) => shut(eye, blink)) as [EyeShape, EyeShape],
         mouth: current.mouth,
         hat,

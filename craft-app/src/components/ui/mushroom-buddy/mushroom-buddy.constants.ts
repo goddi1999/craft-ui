@@ -61,6 +61,9 @@ export const BUDDY_SKIN_COLORS = {
   cocoa: '#8b4622',
 } as const
 
+/** Everything the head and the body can be: the skin colours, then the rest. */
+export const BUDDY_SKINS = { ...BUDDY_SKIN_COLORS, ...BUDDY_COLORS } as const
+
 /** `auto` is black on a light body and white on a dark one. */
 export const BUDDY_EYE_COLORS = ['auto', 'white', 'black'] as const
 
@@ -78,6 +81,9 @@ export const BUDDY_EXPRESSIONS = [
   'sad',
   'angry',
 ] as const
+
+/** Walks on the spot; the last three are runs. */
+export const BUDDY_WALKS = ['none', 'strut', 'stroll', 'run', 'cheer', 'chase'] as const
 
 export const BUDDY_VIEWS = ['angle', 'front', 'side', 'back', 'sheet'] as const
 

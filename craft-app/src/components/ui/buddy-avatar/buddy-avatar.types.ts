@@ -1,7 +1,12 @@
 import type { VariantProps } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
-import type { BuddyColor, BuddyExpression } from '@/components/ui/mushroom-buddy'
+import type {
+  BuddyColor,
+  BuddyExpression,
+  BuddyEyeColor,
+  BuddySkin,
+} from '@/components/ui/mushroom-buddy'
 
 import type { AVATAR_MOTIONS } from './buddy-avatar.constants'
 import type { buddyAvatarVariants } from './buddy-avatar.variants'
@@ -16,8 +21,10 @@ export type BuddyAvatarProps = Omit<ComponentProps<'span'>, 'children' | 'color'
     expression?: BuddyExpression
     /** Colour of the hat and the mouth. @default 'amber' */
     color?: BuddyColor
-    /** Colour of the head. Light ones get dark eyes. @default 'ink' */
-    bodyColor?: BuddyColor
+    /** Colour of the head: a skin colour or a palette colour. @default 'ink' */
+    skin?: BuddySkin
+    /** `auto` is black on a light head and white on a dark one. @default 'auto' */
+    eyeColor?: BuddyEyeColor
     /** Who this is, for screen readers. Pass '' when the name is written next to it. */
     label?: string
     /**

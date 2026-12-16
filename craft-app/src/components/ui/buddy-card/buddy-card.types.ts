@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import type { BuddyColor, BuddyExpression } from '@/components/ui/mushroom-buddy'
+import type { BuddyExpression, BuddyEyeColor, BuddySkin } from '@/components/ui/mushroom-buddy'
 
 import type { CARD_ACCENTS } from './buddy-card.constants'
 
@@ -26,5 +26,8 @@ export type BuddyCardProps = Omit<ComponentProps<'article'>, 'title' | 'children
   onBack?: () => void
   /** How the buddy looks while nothing happens. @default 'happy' */
   expression?: BuddyExpression
-  bodyColor?: BuddyColor
+  /** Colour of the buddy's head and body. @default 'ink' */
+  skin?: BuddySkin
+  /** `auto` is black on a light buddy and white on a dark one. @default 'auto' */
+  eyeColor?: BuddyEyeColor
 }

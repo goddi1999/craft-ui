@@ -28,7 +28,8 @@ export function BuddyCard({
   detailsLabel = 'know more',
   onBack,
   expression = 'happy',
-  bodyColor = 'ink',
+  skin = 'ink',
+  eyeColor = 'auto',
   className,
   style,
   ...props
@@ -78,7 +79,8 @@ export function BuddyCard({
       <MushroomBuddy
         expression={cheering ? 'excited' : open ? 'wink' : expression}
         color={current}
-        bodyColor={bodyColor}
+        skin={skin}
+        eyeColor={eyeColor}
         view="angle"
         className={cn(
           'absolute inset-x-0 top-11 z-10 aspect-auto h-[22.5rem] origin-top bg-transparent dark:bg-transparent',

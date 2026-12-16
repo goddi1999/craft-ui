@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
-import { BUDDY_COLORS, BUDDY_SKIN_COLORS } from '../mushroom-buddy.constants'
-import type { BuddyBodyColor, BuddyColor, BuddyEyeColor } from '../mushroom-buddy.types'
+import { BUDDY_SKINS } from '../mushroom-buddy.constants'
+import type { BuddyColor, BuddyEyeColor, BuddySkin } from '../mushroom-buddy.types'
 import { createFuzz, createWool } from './wool'
 
 /** Values shared by every material of one stage. */
@@ -36,13 +36,12 @@ const readHex = (into: THREE.Vector3, hex: string) => {
 }
 
 /** True black swallows every shadow, so as surfaces the darkest colours are lighter. */
-const SURFACES: Record<BuddyBodyColor, string> = {
-  ...BUDDY_COLORS,
-  ...BUDDY_SKIN_COLORS,
+const SURFACES: Record<BuddySkin, string> = {
+  ...BUDDY_SKINS,
   ink: '#3b3b3f',
   charcoal: '#57575f',
 }
-const surfaceColor = (color: BuddyBodyColor) => new THREE.Color(SURFACES[color])
+const surfaceColor = (color: BuddySkin) => new THREE.Color(SURFACES[color])
 
 const EYES = { white: '#ffffff', black: '#1c1c1f' } as const
 
@@ -54,11 +53,11 @@ export type BuddyPalette = Record<(typeof SURFACE_NAMES)[number], THREE.Color>
 
 export function paletteOf(
   hatColor: BuddyColor,
-  bodyColor: BuddyBodyColor,
+  skin: BuddySkin,
   eyeColor: BuddyEyeColor = 'auto',
 ): BuddyPalette {
   const hat = surfaceColor(hatColor)
-  const body = surfaceColor(bodyColor)
+  const body = surfaceColor(skin)
   const contrasting = brightness(body) > 0.33 ? 'black' : 'white'
   return {
     body,
@@ -144,8 +143,8 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
       fibres.frustumCulled = false
       return fibres
     },
-    setColors: (hatColor: BuddyColor, bodyColor: BuddyBodyColor, eyeColor: BuddyEyeColor) => {
-      targets = paletteOf(hatColor, bodyColor, eyeColor)
+    setColors: (hatColor: BuddyColor, skin: BuddySkin, eyeColor: BuddyEyeColor) => {
+      targets = paletteOf(hatColor, skin, eyeColor)
     },
     /** Moves the colours a `share` of the way to the new ones. */
     fade: (share: number) => {

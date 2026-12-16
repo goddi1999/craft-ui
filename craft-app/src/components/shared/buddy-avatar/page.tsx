@@ -11,8 +11,12 @@ import { AVATAR_MOTIONS, BuddyAvatar, type AvatarMotion } from '@/components/ui/
 import {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
+  BUDDY_EYE_COLORS,
+  BUDDY_SKINS,
   type BuddyColor,
   type BuddyExpression,
+  type BuddyEyeColor,
+  type BuddySkin,
 } from '@/components/ui/mushroom-buddy'
 
 const COLORS = Object.keys(BUDDY_COLORS) as BuddyColor[]
@@ -23,7 +27,8 @@ type Shape = (typeof SHAPES)[number]
 const DEFAULTS = {
   expression: 'happy' as BuddyExpression,
   color: 'amber' as BuddyColor,
-  bodyColor: 'ink' as BuddyColor,
+  skin: 'ink' as BuddySkin,
+  eyeColor: 'auto' as BuddyEyeColor,
   motion: 'still' as AvatarMotion,
   shape: 'circle' as Shape,
   background: true,
@@ -43,10 +48,16 @@ const PROPS: DemoPropDoc[] = [
     description: 'Colour of the hat and the mouth: one of the 37 agent bot colours.',
   },
   {
-    name: 'bodyColor',
-    type: 'BuddyColor',
+    name: 'skin',
+    type: 'BuddySkin',
     default: "'ink'",
-    description: 'Colour of the head. Light ones get dark eyes.',
+    description: 'Colour of the head: one of the 18 skin colours or the 37 others.',
+  },
+  {
+    name: 'eyeColor',
+    type: BUDDY_EYE_COLORS.map((name) => `'${name}'`).join(' | '),
+    default: "'auto'",
+    description: 'Matt eyes. Auto is black on a light head and white on a dark one.',
   },
   {
     name: 'size',
@@ -90,7 +101,7 @@ export function BuddyAvatarPage() {
     <DemoPage
       eyebrow="ui / buddy-avatar"
       title="Buddy Avatar"
-      description="Only the head of the mushroom buddy, seen from the front, as a profile picture. Twelve expressions and 37 colours each for the hat and the head. It stands still until you let it follow the mouse or move with its mood."
+      description="Only the head of the mushroom buddy, seen from the front, as a profile picture. Twelve expressions, 37 colours for the hat, and 18 skin colours on top of those for the head. It stands still until you let it follow the mouse or move with its mood."
       align="stretch"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
@@ -113,10 +124,17 @@ export function BuddyAvatarPage() {
             onChange={(next) => set('color', next)}
           />
           <DemoSwatches
-            label="Head"
-            colors={BUDDY_COLORS}
-            value={values.bodyColor}
-            onChange={(next) => set('bodyColor', next)}
+            label="Skin"
+            colors={BUDDY_SKINS}
+            separatorBefore="ink"
+            value={values.skin}
+            onChange={(next) => set('skin', next)}
+          />
+          <DemoControlGroup
+            title="Eyes"
+            options={BUDDY_EYE_COLORS}
+            value={values.eyeColor}
+            onChange={(next) => set('eyeColor', next)}
           />
           <DemoControlGroup
             title="Shape"
@@ -183,7 +201,8 @@ export function BuddyAvatarPage() {
               <BuddyAvatar
                 expression={expression}
                 color={name}
-                bodyColor={values.bodyColor}
+                skin={values.skin}
+                eyeColor={values.eyeColor}
                 label=""
               />
             </button>

@@ -15,7 +15,8 @@ import type { HeadPortrait } from './stage/head-studio'
 export function BuddyAvatar({
   expression = 'happy',
   color = 'amber',
-  bodyColor = 'ink',
+  skin = 'ink',
+  eyeColor = 'auto',
   size,
   shape,
   background = true,
@@ -33,7 +34,8 @@ export function BuddyAvatar({
   const first = useEffectEvent(() => ({
     expression,
     color,
-    bodyColor,
+    skin,
+    eyeColor,
     motion: movement,
     instant: reduced,
   }))
@@ -57,8 +59,16 @@ export function BuddyAvatar({
   }, [])
 
   useEffect(
-    () => portrait?.update({ expression, color, bodyColor, motion: movement, instant: reduced }),
-    [portrait, expression, color, bodyColor, movement, reduced],
+    () =>
+      portrait?.update({
+        expression,
+        color,
+        skin,
+        eyeColor,
+        motion: movement,
+        instant: reduced,
+      }),
+    [portrait, expression, color, skin, eyeColor, movement, reduced],
   )
 
   return (

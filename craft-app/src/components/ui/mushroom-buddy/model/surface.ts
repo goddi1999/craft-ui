@@ -78,6 +78,14 @@ function stitchUvs(columns: number, rows: number, ribs: number, stitches: number
   return new THREE.BufferAttribute(uv, 2)
 }
 
+/** The smooth line through a profile. */
+export const outline = (profile: readonly (readonly [radius: number, y: number])[]) =>
+  new THREE.CatmullRomCurve3(
+    profile.map(([radius, y]) => new THREE.Vector3(radius, y, 0)),
+    false,
+    'centripetal',
+  )
+
 /** A shape turned around the y axis, stretched to an ellipse. `profile` runs from top to bottom. */
 export function turned(
   profile: readonly (readonly [radius: number, y: number])[],
@@ -96,11 +104,7 @@ export function turned(
     knit?: { ribs: number; height: number; stitch: number; coarse?: boolean }
   } = {},
 ) {
-  const curve = new THREE.CatmullRomCurve3(
-    profile.map(([radius, y]) => new THREE.Vector3(radius, y, 0)),
-    false,
-    'centripetal',
-  )
+  const curve = outline(profile)
   const point = new THREE.Vector3()
   const tangent = new THREE.Vector3()
   const columns = knit ? knit.ribs * (knit.coarse ? 4 : 8) : 72

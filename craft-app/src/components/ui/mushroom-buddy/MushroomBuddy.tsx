@@ -38,13 +38,15 @@ const PAPER = [100, 20]
 
 /**
  * A vinyl toy in a round woollen hat, modelled in three.js from a handful of simple shapes. It has
- * twelve moods, and can turn into the blueprint of those shapes. Drag it, or use the arrow keys,
- * to turn it.
+ * twelve moods, walks on the spot in five ways, and can turn into the blueprint of those shapes.
+ * Drag it, or use the arrow keys, to turn it.
  */
 export function MushroomBuddy({
   expression = 'happy',
+  walk = 'none',
+  pace = 1,
   color = 'amber',
-  bodyColor = 'ink',
+  skin = 'ink',
   eyeColor = 'auto',
   look = 'solid',
   theme = 'blue',
@@ -96,19 +98,17 @@ export function MushroomBuddy({
 
   // the first values are set at once; later ones move
   const settled = useRef<BuddyStage | null>(null)
-  const pace = useEffectEvent((seconds: number) =>
+  const over = useEffectEvent((seconds: number) =>
     reduced || settled.current !== stage ? 0 : seconds,
   )
-  useEffect(
-    () => stage?.setColors(color, bodyColor, eyeColor),
-    [stage, color, bodyColor, eyeColor],
-  )
+  useEffect(() => stage?.setColors(color, skin, eyeColor), [stage, color, skin, eyeColor])
   useEffect(() => stage?.setAnimated(alive), [stage, alive])
   useEffect(() => stage?.setExpression(expression), [stage, expression])
+  useEffect(() => stage?.setWalk(walk, pace), [stage, walk, pace])
   useEffect(() => stage?.setTheme(theme), [stage, theme])
-  useEffect(() => stage?.setBlueprint(look === 'blueprint', pace(SWEEP)), [stage, look])
-  useEffect(() => stage?.setOpen(open, pace(OPEN)), [stage, open])
-  useEffect(() => stage?.setView(view, pace(TURN)), [stage, view])
+  useEffect(() => stage?.setBlueprint(look === 'blueprint', over(SWEEP)), [stage, look])
+  useEffect(() => stage?.setOpen(open, over(OPEN)), [stage, open])
+  useEffect(() => stage?.setView(view, over(TURN)), [stage, view])
   useEffect(() => {
     settled.current = stage
   }, [stage])
@@ -151,7 +151,7 @@ export function MushroomBuddy({
         <div
           ref={host}
           role="img"
-          aria-label={`A toy in a knitted hat, looking ${expression}. Use the arrow keys to turn it.`}
+          aria-label={`A toy in a knitted hat, looking ${expression}${alive && walk !== 'none' ? ' and walking on the spot' : ''}. Use the arrow keys to turn it.`}
           tabIndex={0}
           onKeyDown={handleKeyDown}
           className={cn(

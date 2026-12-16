@@ -7,9 +7,15 @@ export type BodyPose = {
   lift: number
   /** Share of its height it is pressed down by. */
   squash: number
+  /** The same for everything above the hips; the legs keep their length. */
+  press: number
   lean: number
+  /** Leans from the hips, over legs that stay where they are. */
+  bend: number
   roll: number
   yaw: number
+  /** Turns the shoulders against the hips. */
+  twist: number
   /** More than 0 looks down. */
   headPitch: number
   headYaw: number
@@ -19,9 +25,14 @@ export type BodyPose = {
   rightArm: number
   leftArmFront: number
   rightArmFront: number
+  /** Share both arms are longer by. */
+  armReach: number
   /** How far a leg swings to the front. */
   leftLeg: number
   rightLeg: number
+  /** Share a leg is longer by. */
+  leftReach: number
+  rightReach: number
 }
 
 export type BuddyPose = {
@@ -43,12 +54,15 @@ type Mood = {
   motion: Motion
 }
 
-const BODY: BodyPose = {
+export const BODY: BodyPose = {
   lift: 0,
   squash: 0,
+  press: 0,
   lean: 0,
+  bend: 0,
   roll: 0,
   yaw: 0,
+  twist: 0,
   headPitch: 0,
   headYaw: 0,
   headRoll: 0,
@@ -56,8 +70,11 @@ const BODY: BodyPose = {
   rightArm: 34,
   leftArmFront: 0,
   rightArmFront: 0,
+  armReach: 0,
   leftLeg: 0,
   rightLeg: 0,
+  leftReach: 0,
+  rightReach: 0,
 }
 const EYE: EyeShape = {
   width: 0.31,

@@ -1,4 +1,6 @@
-import { createSurface, turned } from './surface'
+import * as THREE from 'three'
+
+import { createSurface, outline, turned } from './surface'
 
 /*
  * One unit is about a quarter of the buddy, which stands 4.4 tall on y = 0 and faces +z. The
@@ -73,21 +75,48 @@ export const torsoGeometry = () =>
     { depth: 0.83, lines: [16, 8] },
   )
 
+const LEG = [
+  [0, 0.18],
+  [0.22, 0.12],
+  [0.33, -0.08],
+  [0.34, -0.4],
+  [0.34, -0.66],
+  [0.31, -0.77],
+  [0.22, -0.82],
+  [0, -0.82],
+] as const
+const LEG_DEPTH = 1.06
+
 /** Hangs down from its joint, like the arm. */
-export const legGeometry = () =>
-  turned(
-    [
-      [0, 0.18],
-      [0.22, 0.12],
-      [0.33, -0.08],
-      [0.34, -0.4],
-      [0.34, -0.66],
-      [0.31, -0.77],
-      [0.22, -0.82],
-      [0, -0.82],
-    ],
-    { depth: 1.06, lines: [12, 7] },
-  )
+export const legGeometry = () => turned(LEG, { depth: LEG_DEPTH, lines: [12, 7] })
+
+const SOLE = outline(LEG)
+  .getSpacedPoints(60)
+  .filter(({ y }) => y < -0.6)
+
+/** How long a leg at an angle has to be, 1 as it is built, for its sole to touch a floor `hip` below. */
+export const legToGround = (angle: number, hip: number) => {
+  const sin = Math.abs(Math.sin(angle)) * LEG_DEPTH
+  const cos = Math.max(Math.cos(angle), 0.15)
+  let length = 1
+  // a longer leg is a thinner one, which changes where it touches; this settles at once
+  for (let i = 0; i < 3; i++) {
+    const thin = 1 / Math.sqrt(Math.max(length, 0.1))
+    length = Math.min(...SOLE.map(({ x, y }) => (hip - x * thin * sin) / (-y * cos)))
+  }
+  return length
+}
+
+/** The angle and the length of a leg whose foot stands `ahead` of the hip. */
+export const legTo = (ahead: number, hip: number) => {
+  let angle = 0
+  let length = 1
+  for (let i = 0; i < 8; i++) {
+    length = legToGround(angle, hip)
+    angle = Math.asin(THREE.MathUtils.clamp(ahead / (0.82 * length), -0.95, 0.95))
+  }
+  return { angle, length }
+}
 
 export const armGeometry = () =>
   turned(

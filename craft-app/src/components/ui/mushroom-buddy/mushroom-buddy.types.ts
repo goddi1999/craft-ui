@@ -5,26 +5,31 @@ import type {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
   BUDDY_EYE_COLORS,
-  BUDDY_SKIN_COLORS,
+  BUDDY_SKINS,
   BUDDY_VIEWS,
+  BUDDY_WALKS,
 } from './mushroom-buddy.constants'
 
 export type BuddyColor = keyof typeof BUDDY_COLORS
-export type BuddySkinColor = keyof typeof BUDDY_SKIN_COLORS
-export type BuddyBodyColor = BuddyColor | BuddySkinColor
+export type BuddySkin = keyof typeof BUDDY_SKINS
 export type BuddyEyeColor = (typeof BUDDY_EYE_COLORS)[number]
 export type BuddyExpression = (typeof BUDDY_EXPRESSIONS)[number]
 export type BuddyTheme = keyof typeof BLUEPRINT_COLORS
 export type BuddyView = (typeof BUDDY_VIEWS)[number]
+export type BuddyWalk = (typeof BUDDY_WALKS)[number]
 export type BuddyLook = 'solid' | 'blueprint'
 
 export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color'> & {
   /** Changes the eyes, the bill and how the whole body stands and moves. @default 'happy' */
   expression?: BuddyExpression
+  /** Walks or runs on the spot, and keeps the face of its mood. @default 'none' */
+  walk?: BuddyWalk
+  /** How fast it walks: 1 as drawn, 2 twice as fast. @default 1 */
+  pace?: number
   /** Colour of the hat and the bill. @default 'amber' */
   color?: BuddyColor
-  /** Colour of the head and the body: a palette colour or a skin colour. @default 'ink' */
-  bodyColor?: BuddyBodyColor
+  /** Colour of the head and the body: a skin colour or a palette colour. @default 'ink' */
+  skin?: BuddySkin
   /** `auto` is black on a light body and white on a dark one. @default 'auto' */
   eyeColor?: BuddyEyeColor
   /** The toy, or the shapes it is built from; a change sweeps across the picture. @default 'solid' */
@@ -37,6 +42,6 @@ export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color
   open?: boolean
   /** Where it is seen from; `sheet` shows four sides at once. Dragging turns it too. @default 'angle' */
   view?: BuddyView
-  /** Breathing, blinking and the movement of each mood. @default true */
+  /** Breathing, blinking, walking and the movement of each mood. @default true */
   animated?: boolean
 }

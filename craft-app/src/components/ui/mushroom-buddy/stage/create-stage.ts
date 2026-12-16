@@ -5,12 +5,13 @@ import { createBuddy } from '../model/buddy'
 import { createRig } from '../motion/rig'
 import { BLUEPRINT_COLORS, PART_LABELS } from '../mushroom-buddy.constants'
 import type {
-  BuddyBodyColor,
   BuddyColor,
   BuddyExpression,
   BuddyEyeColor,
+  BuddySkin,
   BuddyTheme,
   BuddyView,
+  BuddyWalk,
 } from '../mushroom-buddy.types'
 import { createLighting } from './lighting'
 import { createGroundMaterial, createMaterials, createUniforms } from './materials'
@@ -235,8 +236,12 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
       if (!alive) rig.settle()
       invalidate()
     },
-    setColors: (hat: BuddyColor, body: BuddyBodyColor, eye: BuddyEyeColor) => {
-      materials.setColors(hat, body, eye)
+    setWalk: (walk: BuddyWalk, pace: number) => {
+      rig.setWalk(walk, pace)
+      invalidate()
+    },
+    setColors: (hat: BuddyColor, skin: BuddySkin, eye: BuddyEyeColor) => {
+      materials.setColors(hat, skin, eye)
       if (!alive) materials.fade(1)
       invalidate()
     },

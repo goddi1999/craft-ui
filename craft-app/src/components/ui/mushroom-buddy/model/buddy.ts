@@ -31,7 +31,8 @@ export function createBuddy(materials: BuddyMaterials) {
   }
 
   const root = new THREE.Group()
-  const trunk = joint(root, 0, 0, 0)
+  const waist = joint(root, 0, HIP.y, 0)
+  const trunk = joint(waist, 0, -HIP.y, 0)
   const neck = joint(trunk, 0, NECK, 0)
 
   const { object: head, hat, bill, eyes, setFace } = createHead(materials)
@@ -83,23 +84,31 @@ export function createBuddy(materials: BuddyMaterials) {
     head.position.y = HEAD.y - NECK + APART.head[1] * amount
   }
 
+  /** A longer limb is a thinner one, so that it keeps its volume. */
+  const stretch = (limb: THREE.Object3D, length: number) =>
+    limb.scale.set(1 / Math.sqrt(length), length, 1 / Math.sqrt(length))
+
   const setPose = (pose: RigPose) => {
     const { body } = pose
     root.position.y = body.lift
     root.rotation.y = rad(body.yaw)
     root.scale.set(1 + body.squash / 2, 1 - body.squash, 1 + body.squash / 2)
+    waist.rotation.set(rad(body.bend), rad(body.twist), 0)
+    waist.scale.set(1 + body.press / 2, 1 - body.press, 1 + body.press / 2)
     trunk.rotation.set(rad(body.lean), 0, rad(-body.roll))
     neck.rotation.set(rad(body.headPitch), rad(body.headYaw), rad(-body.headRoll), 'YXZ')
 
     limbs.forEach(({ side, shoulder, hip }) => {
-      const [arm, front, leg] =
+      const [arm, front, leg, reach] =
         side < 0
-          ? [body.leftArm, body.leftArmFront, body.leftLeg]
-          : [body.rightArm, body.rightArmFront, body.rightLeg]
+          ? [body.leftArm, body.leftArmFront, body.leftLeg, 1 + body.leftReach]
+          : [body.rightArm, body.rightArmFront, body.rightLeg, 1 + body.rightReach]
       // the shoulder comes along, or a hand in front would sink into the body
       shoulder.position.z = (front / 90) * 0.38
       shoulder.rotation.set(rad(-front), 0, rad(side * arm))
       hip.rotation.x = rad(-leg)
+      stretch(shoulder, 1 + body.armReach)
+      stretch(hip, reach)
     })
     setFace(pose)
     if (spread > 0) setApart(spread)

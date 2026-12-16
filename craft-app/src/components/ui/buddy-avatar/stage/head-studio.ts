@@ -1,6 +1,11 @@
 import * as THREE from 'three'
 
-import type { BuddyColor, BuddyExpression } from '@/components/ui/mushroom-buddy'
+import type {
+  BuddyColor,
+  BuddyExpression,
+  BuddyEyeColor,
+  BuddySkin,
+} from '@/components/ui/mushroom-buddy'
 import {
   createHead,
   createLighting,
@@ -18,7 +23,8 @@ import { gazeAt, trackPointer } from './gaze'
 export type HeadLook = {
   expression: BuddyExpression
   color: BuddyColor
-  bodyColor: BuddyColor
+  skin: BuddySkin
+  eyeColor: BuddyEyeColor
   motion: AvatarMotion
   /** Takes a new look at once, without easing over to it. */
   instant: boolean
@@ -220,8 +226,8 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
     canvas,
     look,
     rig,
-    palette: paletteOf(look.color, look.bodyColor),
-    goal: paletteOf(look.color, look.bodyColor),
+    palette: paletteOf(look.color, look.skin, look.eyeColor),
+    goal: paletteOf(look.color, look.skin, look.eyeColor),
     visible: false,
     stale: true,
     restless: false,
@@ -255,11 +261,11 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
     update: (next: HeadLook) => {
       if (next.expression !== portrait.look.expression) rig.setExpression(next.expression)
       portrait.look = next
-      portrait.goal = paletteOf(next.color, next.bodyColor)
+      portrait.goal = paletteOf(next.color, next.skin, next.eyeColor)
       portrait.restless = !next.instant
       if (next.instant) {
         rig.settle()
-        portrait.palette = paletteOf(next.color, next.bodyColor)
+        portrait.palette = paletteOf(next.color, next.skin, next.eyeColor)
       }
       refresh()
     },

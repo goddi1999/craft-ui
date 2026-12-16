@@ -74,7 +74,8 @@ export type DemoSwatchesProps<T extends string> = {
   label: string
   /** CSS colours by name, in the order they are shown. */
   colors: Readonly<Record<T, string>>
-  /** Null when the colour in use is not one of these. */
-  value: NoInfer<T> | null
+  /** Starts a second group at this colour, under a line. */
+  separatorBefore?: NoInfer<T>
+  value: T
   onChange: (next: T) => void
 }
