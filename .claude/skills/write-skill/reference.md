@@ -1,95 +1,63 @@
-# Write Skill — Reference
+# Write Skill: reference
 
-Deep context for authoring skills the Matt Pocock way. Load only when a Process step needs it.
+## Worked split decisions
 
-## Shared repository seams
+| Skill | Jobs compared | Alone / output / process | Verdict |
+| --- | --- | --- | --- |
+| `animation-principles` | build a motion · find out why one looks wrong | yes / yes / yes | Split off `animation-diagnosis` |
+| `animation-principles` | the 12 principles | no / no / no | Keep: nobody animates with one of them. One reference file |
+| `design-review` | list findings in the code · decide where to invest | yes / yes / yes | Split off `refactor-strategy` |
+| `design-review` | seven focuses (errors, layers, comments, …) | yes / no / no | Keep: same steps, same table, other checklist. One reference file |
+| `commit-message` | write the message · push | no / yes / yes | Keep: pushing is its last step |
+| `write-skill` | write · split or prune | yes / no / no | Keep: both end in skills that pass the same test |
 
-| Path                           | Role                                                   |
-| ------------------------------ | ------------------------------------------------------ |
-| `docs/agents/issue-tracker.md` | Where issues live — GitHub, Linear, or local Markdown  |
-| `CONTEXT.md`                   | Project domain glossary; kills agent verbosity         |
-| `docs/adr/`                    | Architecture Decision Records, updated during grilling |
-| `.agents/README.md`            | Router / index of every skill in this repo             |
-| `.agents/skills/<name>/`       | One skill, one folder; folder name is the command      |
+The trap is the fourth row: "can be asked for alone" is not enough. Splitting it would give seven skills with the same process, and every change to the process would have to be made seven times.
 
-## Directory layout
+## Signs of low cohesion
+
+- The description needs "and", "or also" or two unrelated "Use when" parts
+- A menu whose options end in different kinds of output
+- Steps that begin with "if the user wants X instead"
+- The reference file repeats the process, or contradicts it
+- Two sections that never change together
+
+## Signs of a split that went too far
+
+- Skills that always run one after the other
+- The same step copied into both
+- A request that fits both, so that the agent guesses
+- A skill that only says "now use that skill"
+
+## Granularity in Matt Pocock's catalogue
+
+| Failure mode | Skill | Mechanism |
+| --- | --- | --- |
+| Misalignment, scope drift | `/grill-me` | Interview along a design tree, before code |
+| Untested code | `/tdd` | Vertical slices; the test fails before the code exists |
+| Architectural entropy | `/improve-codebase-architecture` | Find shallow modules, deepen the interfaces |
+
+None of them is "write good code". Each names one way in which agents reliably fail.
+
+## Folder
 
 ```
-.agents/skills/
-└── <skill-name>/           # MUST match the invoked command
-    ├── SKILL.md            # REQUIRED — entry point
-    ├── reference.md        # OPTIONAL — heavy rules, loaded on demand
-    ├── agents/openai.yaml  # OPTIONAL — display metadata
-    └── scripts/            # OPTIONAL — wizards, bash tooling
+<skills folder>/
+└── <skill-name>/          # the command
+    ├── SKILL.md           # required: steps and guardrails
+    ├── reference.md       # optional: loaded when a step asks for it; a speaking name is better
+    ├── scripts/           # optional
+    └── agents/openai.yaml # only where the repo uses it: display name and short description
 ```
 
-## Progressive disclosure (three layers)
+Project facts stay outside: `CONTEXT.md` for the vocabulary, `docs/adr/` for decisions.
 
-1. `SKILL.md` — execution steps and guardrails only
-2. `reference.md` — deep context, loaded when the step demands it
-3. `CONTEXT.md` and `docs/adr/` — project inputs, reached by pointer
-
-If a paragraph is not needed to take the next action, it belongs in a lower layer.
-
-## Process determinism over output rigidness
-
-Determinism comes from **mandatory feedback loops**, never from prescribing exact wording.
+## A check that works
 
 - ❌ "Write a clear summary of the change."
-- ✅ "Run the type check. Do not proceed until it passes."
-- ✅ "Write the failing test first. Show the failure output before implementing."
-
-## Scope boundaries — one skill, one failure mode
-
-Matt's catalogue as granularity reference:
-
-| Failure mode                 | Skill                            | Mechanism                                                                                   |
-| ---------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------- |
-| Misalignment and scope drift | `/grill-me`, `/grill-with-docs`  | Round-based interview mapping a design tree until every assumption resolves — _before_ code |
-| Agent verbosity              | `CONTEXT.md` integration         | Shared glossary; one domain term instead of twenty words                                    |
-| Flaky or untested code       | `/tdd`                           | Vertical slices; test must fail Red before implementation turns it Green                    |
-| Architectural entropy        | `/improve-codebase-architecture` | Scan for shallow modules, deepen interfaces                                                 |
-
-None of these is "write good code." Each names a specific way agents reliably fail.
-
-## The five authoring rules (detail)
-
-### Rule 1 — Manage context load against cognitive load
-
-Model-invoked descriptions are permanently resident: compress them to the trigger. User-invoked skills are free at rest but invisible: index them in the README router.
-
-### Rule 2 — Anchor with leading words
-
-Use dense terms the model already knows from pretraining. One established term replaces a page of explanation. Invent a term only when none exists — then define it once in `CONTEXT.md`.
-
-### Rule 3 — Enforce progressive disclosure
-
-See three layers above.
-
-### Rule 4 — Process determinism over output rigidness
-
-See feedback-loop examples above.
-
-### Rule 5 — Pass the no-op test
-
-Read sentence by sentence: _if I delete this line, does model behaviour change?_ If no, delete it. Prompt sprawl dilutes the lines that matter.
-
-## Self-check before shipping
-
-- [ ] The failure mode fits in one sentence with no "and"
-- [ ] Invocation mode is deliberate, and the frontmatter matches it
-- [ ] A model-invoked description is trigger-only and short
-- [ ] Folder name equals the command
-- [ ] Every workflow step ends in a checkable signal
-- [ ] Guardrails are written as prohibitions
-- [ ] Leading words carry the weight instead of explanation
-- [ ] Nothing in `SKILL.md` survives that fails the no-op test
-- [ ] Deep material sits in `reference.md`, project facts in `CONTEXT.md`
-- [ ] Two real runs produced the same process
-- [ ] Skill is listed in `.agents/README.md`
+- ✅ "Run the type check. Do not go on until it passes."
+- ✅ "Write the failing test first. Show the failure before implementing."
 
 ## Sources
 
-- `github.com/mattpocock/skills` — the skill catalogue and open folder standard
-- `aihero.dev/skills-grill-me` — the grilling workflow and design-tree method
-- Matt's internal meta-skill `writing-for-agents` / `writing-great-skills` — origin of the five rules
+- `github.com/mattpocock/skills`: the catalogue and the open folder standard
+- Matt Pocock's `writing-for-agents` and `writing-great-skills`

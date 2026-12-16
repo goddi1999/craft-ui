@@ -1,91 +1,94 @@
 ---
 name: write-skill
-description: Author or prune agent skills (one failure mode, progressive disclosure). Use when writing, reviewing, or splitting a skill.
+description: Writes, splits, merges or prunes agent skills so that each one does one job. Use when creating, reviewing or restructuring a skill.
 ---
 
 # Write Skill
 
 ## What It Does
 
-Turns engineering discipline into a portable, folder-based instruction set. A skill is not a prompt: a prompt asks for an outcome; a skill enforces a **process**. Output may differ every run — the process must not.
+Closes one failure mode: **skills that do more than one job.** They trigger at the wrong time, load text nobody needs, and their steps contradict each other.
 
-Closes **one** operational failure mode. If it closes two, it is two skills.
-
-## When to Reach for It
-
-- Writing a new skill from scratch
-- An existing skill has grown past one responsibility and needs splitting
-- An agent keeps failing the same way and no skill covers that failure
-- Reviewing a skill for pruning and naming
-
-**Do not** use this for project docs, ADRs, glossaries, or user stories — those are outputs a skill may produce, not skills.
-
-## Prerequisites & Seams
-
-Name these four in one sentence each before writing. If you cannot, stop.
-
-1. **Failure mode** — what goes wrong today, concretely (no "and")
-2. **Invocation mode** — user-invoked or model-invoked (see Rules)
-3. **Feedback loop** — what proves each step succeeded (test, type-check, diff, browser)
-4. **Done state** — which files or state exist when complete
-
-## Process
-
-1. **Name the failure mode** in one sentence. Reject anything that needs "and".
-2. **Check overlap.** If an existing skill under `.agents/skills/` covers ~70%, extend that skill instead.
-3. **Choose invocation mode.** Set frontmatter: user-invoked → `disable-model-invocation: true`; model-invoked → omit it.
-4. **Write the description first.** Trigger only. Model-invoked descriptions are billed every turn — pay per word.
-5. **Draft the workflow as a numbered loop.** Every step ends in a checkable signal.
-6. **Write guardrails as prohibitions** ("Never X"). Include destructive commands the agent must never run.
-7. **Push depth downward.** Anything not needed for the next action → `reference.md`. Project facts → `CONTEXT.md`, never inside a portable skill.
-8. **Prune with the no-op test.** Delete any line that would not change model behaviour if removed.
-9. **Create the folder** at `.agents/skills/<skill-name>/` (folder name = command). Required: `SKILL.md`. Optional: `reference.md`, `scripts/`, `agents/openai.yaml`.
-10. **Register it** in `.agents/README.md` (All skills + Quick router if relevant).
-11. **Verify.** SKILL.md has the seven body sections below; description is third-person WHAT+WHEN; no-op test passed; two real runs share the same process (different outputs OK).
-
-### Required SKILL.md body sections
-
-```markdown
-## What It Does
+A prompt asks for an outcome; a skill enforces a **process**. Output may differ every run, the process must not.
 
 ## When to Reach for It
 
+- Writing a new skill
+- Reviewing, splitting, merging or pruning an existing one
+- An agent keeps failing the same way and no skill covers it
+
+**Not** for project docs, ADRs, glossaries or user stories. A skill may produce those; they are not skills.
+
 ## Prerequisites & Seams
+
+- The text of the skill and of every skill it names or resembles, read in full
+- The skills folder (`.claude/skills/` or `.agents/skills/`) and its README. If a skill of the same name is also installed elsewhere, find out which copy runs
+- [reference.md](reference.md): worked split decisions and folder layout. Read it when a verdict in step 2 is unclear
 
 ## Process
 
+1. **List the jobs.** One row per thing the skill does, or will do. For an existing skill, go through it section by section, reference files included.
+
+   | Job | Trigger: what the user says | Output | Failure it prevents |
+   | --- | --- | --- | --- |
+
+   A section that only holds facts (a template, an example, a list of rules) is not a job. Note which job uses it.
+   Check: every section is a job or serves one. A section that does neither is deleted.
+
+2. **Run the cohesion test.** First set aside every job that nobody asks for alone: it is a step and stays. Compare the rest in pairs. Ask three questions:
+
+   1. **Alone?** Would somebody ask for one without the other?
+   2. **Different output?** Is the finished result another kind of thing?
+   3. **Different process?** Would the steps differ, not only the facts used in them?
+
+   Take the first row that fits:
+
+   | Answers | Verdict |
+   | --- | --- |
+   | Another skill already does it | **Hand off**: delete it here, name that skill |
+   | Yes to all three | **Split**: own skill |
+   | Any no | **Keep** in one skill, and name each no. Different facts go to a reference file |
+
+   Check: one verdict with its reason per pair, also when nothing is split. This step runs for every skill, new or old.
+
+3. **Name each failure mode** in one sentence. Check: no "and" that joins two failures.
+
+4. **Check overlap.** Compare the descriptions of all skills, then read the two nearest in full. One of them has the same failure mode: extend it and repeat step 2 on it. Check: the two are named, with the difference.
+
+5. **Choose the invocation.** Explicit command only → `disable-model-invocation: true`. Found by the agent → omit it; its description then costs context on every turn. Check: the choice has a reason.
+
+6. **Write the description.** What it does, then "Use when …", in the words of the user. Check with the **trigger test**: write three requests per skill, and one near miss per neighbour. Each must lead to exactly one skill. Two fit: sharpen the descriptions, or go back to step 2.
+
+7. **Write the process** as a numbered loop. An existing skill that is only a report has none yet: write it, and move the report to a reference file. Check: every step ends in a signal that can be seen: a test, a diff, a file, a picture.
+
+8. **Write the guardrails** as prohibitions ("Never X"), with the destructive commands the agent must not run.
+
+9. **Push depth down.** What the next action does not need → a reference file. Project facts → `CONTEXT.md`. Check: nothing is said in two files. Shared knowledge has one owner, the others link to it.
+
+10. **Prune with the no-op test.** Delete every line that would not change behaviour if it were gone.
+
+11. **Wire it up.** Folder name = command. After a split, each half names the other under "When to Reach for It". Update the README table, its router, and every skill that mentions an old name. Check: search for the old names and open every relative link.
+
+12. **Run it twice** on real input, in fresh agents that have not seen this conversation. Check: same steps, same verdicts. The wording may differ. If you could not run it, say so.
+
+### Sections of a SKILL.md
+
+Frontmatter (`name`, `description`), then: What It Does · When to Reach for It · Prerequisites & Seams · Process · Rules & Constraints · Deliverables.
+
 ## Rules & Constraints
 
-## Deliverables
-```
-
-(Plus YAML frontmatter: `name`, `description`; optional `disable-model-invocation`.)
-
-## Rules & Constraints
-
-- **Never** close two failure modes in one skill.
-- **Never** add `disable-model-invocation` to a skill meant for automatic discovery.
-- **Never** explain a concept the model already knows — name it (**Red-Green-Refactor**, **Tracer Bullet**, **Deep Modules**, **Design Tree**, **vertical slice**, **seam**).
-- **Never** write a step without a way to verify it.
-- **Never** let `SKILL.md` hold reference material a step does not need.
-- Prefer "Never X" over "try to avoid X".
-- Cap interview-style skills (questions per round).
-- Folder name matches the command exactly.
-- Model-invoked description = trigger only. User-invoked tax = human forgetting → keep the README router current.
-
-| Dimension    | User-invoked                       | Model-invoked                         |
-| ------------ | ---------------------------------- | ------------------------------------- |
-| Invocation   | Explicit `/skill-name`             | Agent reaches when context fits       |
-| Frontmatter  | `disable-model-invocation: true`   | Omitted                               |
-| Context cost | Zero on ordinary turns             | Description in window every turn      |
-| Primary job  | Orchestration, interview, commands | Reusable discipline, strict procedure |
+- **Never** skip the cohesion test because a skill is short, new or already works.
+- **Never** split by length or by topic. A long skill with one job needs a reference file, not a second skill.
+- **Never** split off something that cannot be asked for alone.
+- **Never** split without wiring the hand-off. Two skills that do not know each other are worse than one.
+- **Never** drop a rule during a split. Account for each: moved, merged, or deleted with a reason.
+- **Never** explain a concept the model already knows. Name it (**Red-Green-Refactor**, **Tracer Bullet**, **Deep Modules**, **vertical slice**, **seam**).
+- **Never** add `disable-model-invocation` to a skill the agent should find by itself.
+- **Never** let an interview-style skill ask without a limit per round.
 
 ## Deliverables
 
-1. `.agents/skills/<skill-name>/SKILL.md` with valid frontmatter and the seven body sections
-2. Optional `reference.md` / `scripts/` / `agents/openai.yaml`
-3. Entry in `.agents/README.md` (and router row if useful)
-4. New domain terms in `CONTEXT.md` if any
-5. Evidence of two runs with a stable process
-
-For catalogue examples, shared repo paths, and sources, read [reference.md](reference.md) only when needed.
+- The job table and the verdicts, shown to the user
+- One folder per job with its `SKILL.md`, and reference files where needed
+- README table, router and cross-references up to date
+- The results of the trigger test and of the two runs

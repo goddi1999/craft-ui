@@ -1,6 +1,6 @@
 ---
 name: animation-principles
-description: Applies the 12 principles of animation to motion graphics, characters, logos and 2D/3D scenes. Use when building or critiquing expressive motion, or when motion looks stiff, floaty, weightless or robotic. For UI transitions use animate.
+description: Builds expressive motion with the 12 principles of animation, from brief to finished frames. Use when animating a character, mascot, logo, kinetic type or 2D/3D scene. For UI transitions use animate.
 ---
 
 # Animation Principles
@@ -13,7 +13,8 @@ Closes one failure mode: **things travel from A to B without weight, cause or ch
 
 - Motion graphics: logo stings, kinetic type, explainers, title sequences
 - Characters, mascots and props in SVG, canvas, Lottie, three.js, Blender, After Effects
-- "It looks stiff / floaty / cheap / robotic": start at the symptom table
+
+The motion exists already and looks wrong: use **animation-diagnosis**. A reference has to be copied: use **reanimate**.
 
 Not for menus, modals, toasts or hovers: use `animate`. Its rules win in UI (under 300 ms, no squash, no wind-up).
 
@@ -60,20 +61,6 @@ Not for menus, modals, toasts or hovers: use `animate`. Its rules win in UI (und
 | Moves itself from rest to rest | grow, then shrink | ease-in-out |
 | Hits something hard | full speed into the contact | no ease before the hit; squash after it |
 | Machine, conveyor, clock | equal | linear, on purpose |
-
-### Symptom → principle
-
-| It looks | Check first |
-| --- | --- |
-| floaty, weightless | Timing (too slow), then slow in/out before a contact |
-| stiff, like cardboard | Follow through and overlap, then squash and stretch |
-| robotic | Arcs, then all parts starting on the same frame |
-| sudden, "what happened?" | Anticipation, then staging |
-| busy, no focus | Staging, then delete secondary actions |
-| dead when it stops | Moving hold, settle |
-| flat in 3D | Solid drawing: twinning, light, pivots |
-| correct but boring | Exaggeration, then appeal |
-| like jelly | Too much squash, or volume not kept |
 
 ## Rules & Constraints
 
