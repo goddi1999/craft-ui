@@ -45,6 +45,7 @@ export function MushroomBuddy({
   expression = 'happy',
   color = 'amber',
   bodyColor = 'ink',
+  eyeColor = 'auto',
   look = 'solid',
   theme = 'blue',
   labels = true,
@@ -98,7 +99,10 @@ export function MushroomBuddy({
   const pace = useEffectEvent((seconds: number) =>
     reduced || settled.current !== stage ? 0 : seconds,
   )
-  useEffect(() => stage?.setColors(color, bodyColor), [stage, color, bodyColor])
+  useEffect(
+    () => stage?.setColors(color, bodyColor, eyeColor),
+    [stage, color, bodyColor, eyeColor],
+  )
   useEffect(() => stage?.setAnimated(alive), [stage, alive])
   useEffect(() => stage?.setExpression(expression), [stage, expression])
   useEffect(() => stage?.setTheme(theme), [stage, theme])

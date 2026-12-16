@@ -11,11 +11,16 @@ import {
   BLUEPRINT_COLORS,
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
+  BUDDY_EYE_COLORS,
+  BUDDY_SKIN_COLORS,
   BUDDY_VIEWS,
   MushroomBuddy,
+  type BuddyBodyColor,
   type BuddyColor,
   type BuddyExpression,
+  type BuddyEyeColor,
   type BuddyLook,
+  type BuddySkinColor,
   type BuddyTheme,
   type BuddyView,
 } from '@/components/ui/mushroom-buddy'
@@ -23,10 +28,13 @@ import {
 const LOOKS: BuddyLook[] = ['solid', 'blueprint']
 const THEMES = Object.keys(BLUEPRINT_COLORS) as BuddyTheme[]
 
+const isSkin = (color: BuddyBodyColor): color is BuddySkinColor => color in BUDDY_SKIN_COLORS
+
 const DEFAULTS = {
   expression: 'happy' as BuddyExpression,
   color: 'amber' as BuddyColor,
-  bodyColor: 'ink' as BuddyColor,
+  bodyColor: 'ink' as BuddyBodyColor,
+  eyeColor: 'auto' as BuddyEyeColor,
   look: 'solid' as BuddyLook,
   theme: 'blue' as BuddyTheme,
   view: 'angle' as BuddyView,
@@ -50,9 +58,15 @@ const PROPS: DemoPropDoc[] = [
   },
   {
     name: 'bodyColor',
-    type: 'BuddyColor',
+    type: 'BuddyColor | BuddySkinColor',
     default: "'ink'",
-    description: 'Colour of the head and the body. Light ones get dark eyes.',
+    description: 'Colour of the head and the body: one of the 37 colours or the 18 skin colours.',
+  },
+  {
+    name: 'eyeColor',
+    type: BUDDY_EYE_COLORS.map((name) => `'${name}'`).join(' | '),
+    default: "'auto'",
+    description: 'Matt eyes. Auto is black on a light body and white on a dark one.',
   },
   {
     name: 'look',
@@ -121,8 +135,20 @@ export function MushroomBuddyPage() {
           <DemoSwatches
             label="Body"
             colors={BUDDY_COLORS}
-            value={values.bodyColor}
+            value={isSkin(values.bodyColor) ? null : values.bodyColor}
             onChange={(next) => set('bodyColor', next)}
+          />
+          <DemoSwatches
+            label="Skin colours"
+            colors={BUDDY_SKIN_COLORS}
+            value={isSkin(values.bodyColor) ? values.bodyColor : null}
+            onChange={(next) => set('bodyColor', next)}
+          />
+          <DemoControlGroup
+            title="Eyes"
+            options={BUDDY_EYE_COLORS}
+            value={values.eyeColor}
+            onChange={(next) => set('eyeColor', next)}
           />
           <DemoControlGroup
             title="Look"

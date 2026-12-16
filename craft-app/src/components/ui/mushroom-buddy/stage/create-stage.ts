@@ -4,7 +4,14 @@ import * as THREE from 'three'
 import { createBuddy } from '../model/buddy'
 import { createRig } from '../motion/rig'
 import { BLUEPRINT_COLORS, PART_LABELS } from '../mushroom-buddy.constants'
-import type { BuddyColor, BuddyExpression, BuddyTheme, BuddyView } from '../mushroom-buddy.types'
+import type {
+  BuddyBodyColor,
+  BuddyColor,
+  BuddyExpression,
+  BuddyEyeColor,
+  BuddyTheme,
+  BuddyView,
+} from '../mushroom-buddy.types'
 import { createLighting } from './lighting'
 import { createGroundMaterial, createMaterials, createUniforms } from './materials'
 
@@ -228,8 +235,8 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
       if (!alive) rig.settle()
       invalidate()
     },
-    setColors: (hat: BuddyColor, body: BuddyColor) => {
-      materials.setColors(hat, body)
+    setColors: (hat: BuddyColor, body: BuddyBodyColor, eye: BuddyEyeColor) => {
+      materials.setColors(hat, body, eye)
       if (!alive) materials.fade(1)
       invalidate()
     },

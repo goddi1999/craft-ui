@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
-import { BUDDY_COLORS } from '../mushroom-buddy.constants'
-import type { BuddyColor } from '../mushroom-buddy.types'
+import { BUDDY_COLORS, BUDDY_SKIN_COLORS } from '../mushroom-buddy.constants'
+import type { BuddyBodyColor, BuddyColor, BuddyEyeColor } from '../mushroom-buddy.types'
 import { createFuzz, createWool } from './wool'
 
 /** Values shared by every material of one stage. */
@@ -36,8 +36,15 @@ const readHex = (into: THREE.Vector3, hex: string) => {
 }
 
 /** True black swallows every shadow, so as surfaces the darkest colours are lighter. */
-const SURFACES: Partial<Record<BuddyColor, string>> = { ink: '#3b3b3f', charcoal: '#57575f' }
-const surfaceColor = (color: BuddyColor) => new THREE.Color(SURFACES[color] ?? BUDDY_COLORS[color])
+const SURFACES: Record<BuddyBodyColor, string> = {
+  ...BUDDY_COLORS,
+  ...BUDDY_SKIN_COLORS,
+  ink: '#3b3b3f',
+  charcoal: '#57575f',
+}
+const surfaceColor = (color: BuddyBodyColor) => new THREE.Color(SURFACES[color])
+
+const EYES = { white: '#ffffff', black: '#1c1c1f' } as const
 
 const brightness = ({ r, g, b }: THREE.Color) => r * 0.2126 + g * 0.7152 + b * 0.0722
 
@@ -45,14 +52,19 @@ const SURFACE_NAMES = ['body', 'hat', 'bill', 'eye', 'mouth'] as const
 /** The colour of every surface. */
 export type BuddyPalette = Record<(typeof SURFACE_NAMES)[number], THREE.Color>
 
-export function paletteOf(hatColor: BuddyColor, bodyColor: BuddyColor): BuddyPalette {
+export function paletteOf(
+  hatColor: BuddyColor,
+  bodyColor: BuddyBodyColor,
+  eyeColor: BuddyEyeColor = 'auto',
+): BuddyPalette {
   const hat = surfaceColor(hatColor)
   const body = surfaceColor(bodyColor)
+  const contrasting = brightness(body) > 0.33 ? 'black' : 'white'
   return {
     body,
     hat,
     bill: hat.clone(),
-    eye: new THREE.Color(brightness(body) > 0.33 ? '#1c1c1f' : '#ffffff'),
+    eye: new THREE.Color(EYES[eyeColor === 'auto' ? contrasting : eyeColor]),
     mouth: hat.clone().multiplyScalar(hatColor === 'ink' ? 0.1 : 0.22),
   }
 }
@@ -106,7 +118,8 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
     sheenRoughness: 0.45,
   })
   const bill = vinyl(0)
-  const eye = vinyl(0.9, { roughness: 0.3, sheen: 0 })
+  // matt: without a specular layer neither the lights nor the studio show up in the eyes
+  const eye = vinyl(0.9, { roughness: 1, specularIntensity: 0, sheen: 0 })
   const mouth = vinyl(0.9, { roughness: 0.7, sheen: 0 })
   const surfaces = { body, hat, bill, eye, mouth }
   let targets = paletteOf('ink', 'ink')
@@ -131,8 +144,8 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
       fibres.frustumCulled = false
       return fibres
     },
-    setColors: (hatColor: BuddyColor, bodyColor: BuddyColor) => {
-      targets = paletteOf(hatColor, bodyColor)
+    setColors: (hatColor: BuddyColor, bodyColor: BuddyBodyColor, eyeColor: BuddyEyeColor) => {
+      targets = paletteOf(hatColor, bodyColor, eyeColor)
     },
     /** Moves the colours a `share` of the way to the new ones. */
     fade: (share: number) => {

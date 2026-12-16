@@ -39,6 +39,31 @@ export const BUDDY_COLORS = {
   peach: '#f6a06a',
 } as const
 
+/** Skin colours for the head and the body: six cool, six neutral, six warm, each light to deep. */
+export const BUDDY_SKIN_COLORS = {
+  blush: '#fdd4c6',
+  shell: '#f8c5af',
+  rosy: '#dda089',
+  apricot: '#e49768',
+  terracotta: '#c47547',
+  russet: '#b15e2c',
+  porcelain: '#f7dcca',
+  ivory: '#f0c1a3',
+  beige: '#e5b68b',
+  almond: '#d19769',
+  hazel: '#b77a4f',
+  chestnut: '#a15c34',
+  vanilla: '#f7cda9',
+  honey: '#e7ae79',
+  golden: '#de9f65',
+  caramel: '#c77c43',
+  cinnamon: '#a35428',
+  cocoa: '#8b4622',
+} as const
+
+/** `auto` is black on a light body and white on a dark one. */
+export const BUDDY_EYE_COLORS = ['auto', 'white', 'black'] as const
+
 export const BUDDY_EXPRESSIONS = [
   'happy',
   'excited',
