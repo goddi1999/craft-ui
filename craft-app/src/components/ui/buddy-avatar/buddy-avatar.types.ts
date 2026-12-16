@@ -1,0 +1,28 @@
+import type { VariantProps } from 'class-variance-authority'
+import type { ComponentProps } from 'react'
+
+import type { BuddyColor, BuddyExpression } from '@/components/ui/mushroom-buddy'
+
+import type { AVATAR_MOTIONS } from './buddy-avatar.constants'
+import type { buddyAvatarVariants } from './buddy-avatar.variants'
+
+export type AvatarMotion = (typeof AVATAR_MOTIONS)[number]
+
+export type BuddyAvatarProps = Omit<ComponentProps<'span'>, 'children' | 'color'> &
+  Omit<VariantProps<typeof buddyAvatarVariants>, 'background'> & {
+    /** A pale tint of the hat's colour. Turned off, only the head shows. @default true */
+    background?: boolean
+    /** @default 'happy' */
+    expression?: BuddyExpression
+    /** Colour of the hat and the mouth. @default 'amber' */
+    color?: BuddyColor
+    /** Colour of the head. Light ones get dark eyes. @default 'ink' */
+    bodyColor?: BuddyColor
+    /** Who this is, for screen readers. Pass '' when the name is written next to it. */
+    label?: string
+    /**
+     * `still` only moves over to a new look, `follow` turns to the mouse, and `mood` moves by
+     * itself all the time. People who prefer reduced motion always see `still`. @default 'still'
+     */
+    motion?: AvatarMotion
+  }

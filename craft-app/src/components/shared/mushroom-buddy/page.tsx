@@ -46,7 +46,7 @@ const PROPS: DemoPropDoc[] = [
     name: 'color',
     type: 'BuddyColor',
     default: "'amber'",
-    description: 'Colour of the hat and the bill: one of the eleven agent bot colours.',
+    description: 'Colour of the hat and the bill: one of the 37 agent bot colours.',
   },
   {
     name: 'bodyColor',
@@ -95,7 +95,7 @@ export function MushroomBuddyPage() {
     <DemoPage
       eyebrow="ui / mushroom-buddy"
       title="Mushroom Buddy"
-      description="A vinyl toy in three.js with twelve moods, from happy to angry. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
+      description="A vinyl toy in a ribbed wool hat, built in three.js, with twelve moods, from happy to angry. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
       align="stretch"
       bleed
       settings={

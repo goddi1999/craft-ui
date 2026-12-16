@@ -74,8 +74,8 @@ const MOUTH: MouthShape = {
   curve: 0.05,
   skew: 0,
   open: 0,
-  billWidth: 0.82,
-  billHeight: 0.56,
+  billWidth: 0.86,
+  billHeight: 0.62,
 }
 
 const wave = (seconds: number, period: number) => Math.sin((seconds / period) * Math.PI * 2)
@@ -89,7 +89,7 @@ const MOODS: Record<BuddyExpression, Mood> = {
   happy: {
     body: { leftArm: 48, rightArm: 48 },
     eyes: { width: 0.4, height: 0.4, lid: -1, lower: -0.5, smile: 0.2 },
-    mouth: { width: 0.46, curve: 0.13, open: 0.1, billHeight: 0.6 },
+    mouth: { width: 0.46, curve: 0.13, open: 0.1, billHeight: 0.66 },
     motion: (t) => ({
       body: { roll: wave(t, 1.8) * 3, headRoll: wave(t, 1.8) * -5, lift: now(t, 0.9, 1) * 0.05 },
     }),
@@ -175,7 +175,7 @@ const MOODS: Record<BuddyExpression, Mood> = {
   unamused: {
     body: { headPitch: 5, leftArm: 20, rightArm: 20 },
     eyes: { lid: -0.12, lower: -0.75 },
-    mouth: { width: 0.38, curve: -0.07, billHeight: 0.5 },
+    mouth: { width: 0.38, curve: -0.07, billHeight: 0.56 },
     motion: (t) => ({
       look: [now(t, 5, 0.42) * -0.09, 0],
       body: { headYaw: now(t, 5, 0.42) * -14, rightLeg: now(t, 0.7, 0.6) * 9 },
@@ -192,13 +192,13 @@ const MOODS: Record<BuddyExpression, Mood> = {
   sad: {
     body: { headPitch: 20, lean: 7, leftArm: 12, rightArm: 12, squash: 0.03 },
     eyes: { height: 0.48, lidTilt: -0.75, lid: 0.35 },
-    mouth: { width: 0.36, curve: -0.12, billHeight: 0.52 },
+    mouth: { width: 0.36, curve: -0.12, billHeight: 0.58 },
     motion: (t) => ({ body: { headYaw: wave(t, 5) * 6, squash: now(t, 3.6, 0.6) * 0.025 } }),
   },
   angry: {
     body: { headPitch: 8, lean: 6, leftArm: 56, rightArm: 56 },
     eyes: { lid: 0.25, lidTilt: 0.95, lower: -0.8 },
-    mouth: { width: 0.42, curve: -0.12, billHeight: 0.52 },
+    mouth: { width: 0.42, curve: -0.12, billHeight: 0.58 },
     motion: (t) => {
       const fit = now(t, 2.6, 0.45)
       return {

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import { BuddyLabels } from './BuddyLabels'
 import { BLUEPRINT_COLORS } from './mushroom-buddy.constants'
 import type { MushroomBuddyProps } from './mushroom-buddy.types'
-import type { BuddyStage } from './stage/create-stage'
+import type { BuddyStage } from './stage'
 
 /** Seconds. */
 const SWEEP = 0.9
@@ -37,7 +37,7 @@ const PAPER = [100, 20]
   .join(',')
 
 /**
- * A vinyl toy with a mushroom hat, modelled in three.js from a handful of simple shapes. It has
+ * A vinyl toy in a round woollen hat, modelled in three.js from a handful of simple shapes. It has
  * twelve moods, and can turn into the blueprint of those shapes. Drag it, or use the arrow keys,
  * to turn it.
  */
@@ -69,7 +69,7 @@ export function MushroomBuddy({
     let mounted = true
     let created: BuddyStage | undefined
     // three.js loads with the first buddy, so other pages never pay for it
-    import('./stage/create-stage')
+    import('./stage')
       .then(({ createStage }) => {
         if (!mounted || !host.current || !paper.current) return
         created = createStage({
@@ -147,7 +147,7 @@ export function MushroomBuddy({
         <div
           ref={host}
           role="img"
-          aria-label={`A toy with a mushroom hat, looking ${expression}. Use the arrow keys to turn it.`}
+          aria-label={`A toy in a knitted hat, looking ${expression}. Use the arrow keys to turn it.`}
           tabIndex={0}
           onKeyDown={handleKeyDown}
           className={cn(

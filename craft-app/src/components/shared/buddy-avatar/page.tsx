@@ -1,0 +1,195 @@
+import {
+  DemoControlGroup,
+  DemoSettings,
+  DemoSwatches,
+  DemoSwitch,
+  useDemoSettings,
+} from '@/components/shared/demo-controls'
+import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { DemoPage } from '@/components/shared/demo-page'
+import { AVATAR_MOTIONS, BuddyAvatar, type AvatarMotion } from '@/components/ui/buddy-avatar'
+import {
+  BUDDY_COLORS,
+  BUDDY_EXPRESSIONS,
+  type BuddyColor,
+  type BuddyExpression,
+} from '@/components/ui/mushroom-buddy'
+
+const COLORS = Object.keys(BUDDY_COLORS) as BuddyColor[]
+const SIZES = ['sm', 'md', 'lg'] as const
+const SHAPES = ['circle', 'rounded'] as const
+type Shape = (typeof SHAPES)[number]
+
+const DEFAULTS = {
+  expression: 'happy' as BuddyExpression,
+  color: 'amber' as BuddyColor,
+  bodyColor: 'ink' as BuddyColor,
+  motion: 'still' as AvatarMotion,
+  shape: 'circle' as Shape,
+  background: true,
+}
+
+const PROPS: DemoPropDoc[] = [
+  {
+    name: 'expression',
+    type: BUDDY_EXPRESSIONS.map((name) => `'${name}'`).join(' | '),
+    default: "'happy'",
+    description: 'Changes the eyes, the mouth and how the head moves.',
+  },
+  {
+    name: 'color',
+    type: 'BuddyColor',
+    default: "'amber'",
+    description: 'Colour of the hat and the mouth: one of the 37 agent bot colours.',
+  },
+  {
+    name: 'bodyColor',
+    type: 'BuddyColor',
+    default: "'ink'",
+    description: 'Colour of the head. Light ones get dark eyes.',
+  },
+  {
+    name: 'size',
+    type: "'sm' | 'md' | 'lg' | 'xl'",
+    default: "'md'",
+    description: '32, 48, 80 or 160 pixels. A size class in `className` sets any other.',
+  },
+  {
+    name: 'shape',
+    type: "'circle' | 'rounded'",
+    default: "'circle'",
+    description: 'Shape of the background.',
+  },
+  {
+    name: 'background',
+    type: 'boolean',
+    default: 'true',
+    description: "A pale tint of the hat's colour. Turned off it is transparent.",
+  },
+  {
+    name: 'label',
+    type: 'string',
+    default: "'Buddy'",
+    description: "Who it is, for screen readers. Pass '' when the name is written next to it.",
+  },
+  {
+    name: 'motion',
+    type: "'still' | 'follow' | 'mood'",
+    default: "'still'",
+    description:
+      'Stands still, turns to the mouse, or moves with its mood. With reduced motion it is always still.',
+  },
+]
+
+export function BuddyAvatarPage() {
+  const settings = useDemoSettings(DEFAULTS)
+  const { values, set } = settings
+  const { expression, ...look } = values
+
+  return (
+    <DemoPage
+      eyebrow="ui / buddy-avatar"
+      title="Buddy Avatar"
+      description="Only the head of the mushroom buddy, seen from the front, as a profile picture. Twelve expressions and 37 colours each for the hat and the head. It stands still until you let it follow the mouse or move with its mood."
+      align="stretch"
+      settings={
+        <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoControlGroup
+            title="Motion"
+            options={AVATAR_MOTIONS}
+            value={values.motion}
+            onChange={(next) => set('motion', next)}
+          />
+          <DemoControlGroup
+            title="Expression"
+            options={BUDDY_EXPRESSIONS}
+            value={expression}
+            onChange={(next) => set('expression', next)}
+          />
+          <DemoSwatches
+            label="Hat and mouth"
+            colors={BUDDY_COLORS}
+            value={values.color}
+            onChange={(next) => set('color', next)}
+          />
+          <DemoSwatches
+            label="Head"
+            colors={BUDDY_COLORS}
+            value={values.bodyColor}
+            onChange={(next) => set('bodyColor', next)}
+          />
+          <DemoControlGroup
+            title="Shape"
+            options={SHAPES}
+            value={values.shape}
+            onChange={(next) => set('shape', next)}
+          />
+          <DemoSwitch
+            label="Background"
+            checked={values.background}
+            onCheckedChange={(next) => set('background', next)}
+          />
+        </DemoSettings>
+      }
+      docs={{
+        paths: ['src/components/ui/buddy-avatar/', 'src/components/ui/mushroom-buddy/'],
+        usage: toUsageSnippet({
+          component: 'BuddyAvatar',
+          from: '@/components/ui/buddy-avatar',
+          props: values,
+          defaults: DEFAULTS,
+        }),
+        props: PROPS,
+      }}
+    >
+      <div className="flex w-full flex-col gap-10 py-4">
+        <div className="flex flex-wrap items-end justify-center gap-6">
+          <BuddyAvatar {...values} className="size-56" />
+          {SIZES.toReversed().map((size) => (
+            <BuddyAvatar key={size} {...values} size={size} label="" />
+          ))}
+        </div>
+
+        <div
+          role="group"
+          aria-label="Expression"
+          className="grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 lg:grid-cols-6"
+        >
+          {BUDDY_EXPRESSIONS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={name === expression}
+              onClick={() => set('expression', name)}
+              className="flex flex-col items-center gap-2 rounded-xl py-3 text-xs text-muted-foreground outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-muted aria-pressed:text-foreground"
+            >
+              <BuddyAvatar {...look} expression={name} size="lg" label="" />
+              {name}
+            </button>
+          ))}
+        </div>
+
+        <div role="group" aria-label="Hat colour" className="flex flex-wrap justify-center gap-2">
+          {COLORS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              title={name}
+              aria-label={name}
+              aria-pressed={name === values.color}
+              onClick={() => set('color', name)}
+              className="flex rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background"
+            >
+              <BuddyAvatar
+                expression={expression}
+                color={name}
+                bodyColor={values.bodyColor}
+                label=""
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+    </DemoPage>
+  )
+}

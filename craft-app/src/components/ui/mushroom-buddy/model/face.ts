@@ -34,13 +34,14 @@ export type MouthShape = {
 }
 
 const EYE = { x: 0.45, y: 0.13 } as const
-const BILL = { y: -0.39, rise: 0.27 } as const
+const BILL = { y: -0.4, rise: 0.33, hollow: 0.07, crease: 0.07 } as const
 const EYE_RISE = 0.035
 /** Thickness of a shut eye, which stays visible as a line. */
 const EYE_LINE = 0.085
 /** How far the corners between a lid and the side of the eye are rounded. */
 const EYE_CORNER = 0.07
-const MOUTH_LINE = 0.016
+/** Half the height of a shut mouth. */
+const MOUTH_LINE = 0.01
 
 const pill = (x: number) => (1 - Math.abs(x) ** 3.2) ** (1 / 3.2)
 /** Even steps around a curve bunch up at its ends, which keeps them round. */
@@ -74,41 +75,48 @@ export function createEye(side: Side) {
   return { geometry: surface.geometry, shape }
 }
 
-/** Height of the bill over the face, from its middle to its edge: a ring with a soft dimple. */
-const billRise = (reach: number) =>
-  Math.sqrt(Math.max(1 - reach ** 2.6, 0)) * (BILL.rise - 0.07 * Math.exp(-((reach / 0.4) ** 2)))
+/**
+ * The bill is a soft ring, like a doughnut, and the mouth is its hole. Shut, the hole is a crease
+ * that the lips sink into; open, they stand around it. `angle` starts at the top, and `t` runs from
+ * the mouth at 0 to the outer edge at 1.
+ */
+const billAt = (angle: number, t: number, mouth: MouthShape): [number, number, number] => {
+  const [across, up] = [Math.sin(angle), Math.cos(angle)]
+  const middle = mouth.curve * (across ** 2 - 0.5) + mouth.skew * across
+  const gap = MOUTH_LINE + mouth.open * (up > 0 ? 0.35 : 0.65)
+  const x = MathUtils.lerp((across * mouth.width) / 2, (across * mouth.billWidth) / 2, t)
+  const y = MathUtils.lerp(middle + up * gap, (up * mouth.billHeight) / 2, t)
 
-const billAt = (x: number, y: number, { billWidth, billHeight }: MouthShape) => {
-  const reach = Math.min(Math.hypot((x * 2) / billWidth, (y * 2) / billHeight), 1)
-  return headFront(x, BILL.y + y) - 0.02 + billRise(reach)
+  const reach = Math.min(Math.hypot((x * 2) / mouth.billWidth, (y * 2) / mouth.billHeight), 1)
+  const dome = BILL.rise * Math.sqrt(Math.max(1 - reach ** 2.4, 0))
+  const hollow = BILL.hollow * Math.exp(-((t / 0.5) ** 2))
+  // the crease fades out towards the corners of the mouth
+  const lips = (BILL.crease + mouth.open * 0.3) * (0.25 + 0.75 * Math.abs(up))
+  const roll = lips * Math.exp(-((t / 0.17) ** 2))
+  return [x, BILL.y + y, headFront(x, BILL.y + y) - 0.02 + dome - hollow - roll]
 }
 
 export function createBill() {
-  const surface = createSurface({ columns: 48, rows: 20, lines: [16, 5], closed: true })
+  const surface = createSurface({ columns: 64, rows: 28, lines: [16, 5], closed: true })
   const shape = (mouth: MouthShape) =>
-    surface.shape((u, v) => {
-      const angle = u * Math.PI * 2
-      // rows crowd towards the edge, where the surface turns away
-      const reach = Math.sin((v * Math.PI) / 2)
-      const x = Math.sin(angle) * reach * (mouth.billWidth / 2)
-      const y = Math.cos(angle) * reach * (mouth.billHeight / 2)
-      return [x, BILL.y + y, billAt(x, y, mouth)]
-    })
+    // rows crowd at both edges, where the surface turns away
+    surface.shape((u, v) => billAt(u * Math.PI * 2, (1 - Math.cos(v * Math.PI)) / 2, mouth))
   return { geometry: surface.geometry, shape }
 }
 
+/** The dark inside of the mouth, hung between the two lips. */
 export function createMouth() {
   const surface = createSurface({ columns: 32, rows: 8, lines: [1, 1] })
   const shape = (mouth: MouthShape) =>
     surface.shape((u, v) => {
-      const across = spread(u)
-      const round = Math.sqrt(Math.max(1 - across ** 2, 0))
-      const middle = mouth.curve * (across ** 2 - 0.5) + mouth.skew * across
-      const top = middle + round * (MOUTH_LINE + mouth.open * 0.35)
-      const bottom = middle - round * (MOUTH_LINE + mouth.open * 0.65)
-      const x = (across * mouth.width) / 2
-      const y = top + (bottom - top) * v
-      return [x, BILL.y + y, billAt(x, y, mouth) + 0.006]
+      const angle = Math.asin(MathUtils.clamp(spread(u), -1, 1))
+      const top = billAt(angle, 0, mouth)
+      const bottom = billAt(Math.PI - angle, 0, mouth)
+      const depth = mouth.open * 0.4 * Math.cos(angle) * (1 - (v * 2 - 1) ** 2)
+      const y = MathUtils.lerp(top[1], bottom[1], v)
+      const z = MathUtils.lerp(top[2], bottom[2], v) - depth
+      // never so deep that the head shows through
+      return [top[0], y, Math.max(z, headFront(top[0], y) + 0.015)]
     })
   return { geometry: surface.geometry, shape }
 }

@@ -1,0 +1,1 @@
+export { BuddyAvatarPage } from './page'

@@ -66,6 +66,18 @@ export function createSurface({ columns, rows, lines, closed = false }: SurfaceO
 
 const TAU = Math.PI * 2
 
+/** One stitch of the wool texture per rib and row, upright on the outside. */
+function stitchUvs(columns: number, rows: number, ribs: number, stitches: number) {
+  const uv = new Float32Array((columns + 1) * (rows + 1) * 2)
+  for (let i = 0; i < uv.length / 2; i++) {
+    const column = i % (columns + 1)
+    const row = Math.floor(i / (columns + 1))
+    // half a rib aside, because a rib is highest at a whole number
+    uv.set([(column / columns) * ribs + 0.5, (1 - row / rows) * stitches], i * 2)
+  }
+  return new THREE.BufferAttribute(uv, 2)
+}
+
 /** A shape turned around the y axis, stretched to an ellipse. `profile` runs from top to bottom. */
 export function turned(
   profile: readonly (readonly [radius: number, y: number])[],
@@ -73,12 +85,15 @@ export function turned(
     depth = 1,
     lines = [16, 8],
     bend = () => 0,
+    knit,
   }: {
     /** Depth of the ellipse, as a share of its width. */
     depth?: number
     lines?: SurfaceOptions['lines']
     /** Moves a height forward. */
     bend?: (y: number) => number
+    /** Raises ribs around the shape, and lays one column of stitches on each. */
+    knit?: { ribs: number; height: number; stitch: number; coarse?: boolean }
   } = {},
 ) {
   const curve = new THREE.CatmullRomCurve3(
@@ -87,12 +102,27 @@ export function turned(
     'centripetal',
   )
   const point = new THREE.Vector3()
-  const surface = createSurface({ columns: 72, rows: 64, lines, closed: true })
+  const tangent = new THREE.Vector3()
+  const columns = knit ? knit.ribs * (knit.coarse ? 4 : 8) : 72
+  const rows = knit && !knit.coarse ? 112 : 64
+  const surface = createSurface({ columns, rows, lines, closed: true })
   surface.shape((u, v) => {
     curve.getPointAt(v, point)
-    const radius = Math.max(point.x, 0)
+    curve.getTangentAt(v, tangent)
     const angle = u * TAU
-    return [Math.sin(angle) * radius, point.y, Math.cos(angle) * radius * depth + bend(point.y)]
+    // ribs run together at the tip, and flatten where the edge turns in
+    const raised =
+      Math.min(point.x / 0.9, 1) ** 1.5 * (1 - 0.65 * THREE.MathUtils.smoothstep(v, 0.68, 0.8))
+    const rib = knit
+      ? knit.height * raised * (Math.abs(Math.cos(u * knit.ribs * Math.PI)) - 0.6)
+      : 0
+    const radius = Math.max(point.x - tangent.y * rib, 0)
+    const y = point.y + tangent.x * rib
+    return [Math.sin(angle) * radius, y, Math.cos(angle) * radius * depth + bend(y)]
   })
+  if (knit) {
+    const stitches = Math.round(curve.getLength() / knit.stitch)
+    surface.geometry.setAttribute('uv', stitchUvs(columns, rows, knit.ribs, stitches))
+  }
   return surface.geometry
 }

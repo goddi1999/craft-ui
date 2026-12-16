@@ -1,0 +1,277 @@
+import * as THREE from 'three'
+
+import type { BuddyColor, BuddyExpression } from '@/components/ui/mushroom-buddy'
+import {
+  createHead,
+  createLighting,
+  createMaterials,
+  createRig,
+  createUniforms,
+  mixPalette,
+  paletteOf,
+  type BuddyPalette,
+} from '@/components/ui/mushroom-buddy/stage'
+
+import type { AvatarMotion } from '../buddy-avatar.types'
+import { gazeAt, trackPointer } from './gaze'
+
+export type HeadLook = {
+  expression: BuddyExpression
+  color: BuddyColor
+  bodyColor: BuddyColor
+  motion: AvatarMotion
+  /** Takes a new look at once, without easing over to it. */
+  instant: boolean
+}
+
+type Portrait = {
+  canvas: HTMLCanvasElement
+  look: HeadLook
+  rig: ReturnType<typeof createRig>
+  /** The colours on show, on their way to those of the look. */
+  palette: BuddyPalette
+  goal: BuddyPalette
+  visible: boolean
+  /** Needs drawing, although it may stand still. */
+  stale: boolean
+  /** Still on its way to a new look. One that stands still costs nothing once it has arrived. */
+  restless: boolean
+  /** Seconds since its last movement. */
+  waited: number
+}
+
+const FIELD_OF_VIEW = 14
+/** The square that is seen, in units; the hat is 3.3 wide. */
+const FRAME = { middle: 0.4, size: 3.7 } as const
+/** The head turns around the neck, below its middle. */
+const NECK = -0.88
+/** An avatar is seen from the front, so it only takes this share of a mood's movement. */
+const CALM = 0.55
+/** Wool flickers when it is drawn very small, so it is drawn up to twice as large, to this size. */
+const SMOOTH_PIXELS = 256
+/** Side of the sheet that all heads of one frame are drawn on. */
+const SHEET = 1280
+/** Seconds between two pictures of a small head, which moves only a few pixels. */
+const SMALL_STEP = 1 / 32
+const MAX_STEP = 1 / 24
+const COLOR_EASE = 14
+
+/** One head in one scene, which changes its face and colours for each portrait in turn. */
+function createHeadStudio() {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer.toneMapping = THREE.NeutralToneMapping
+  renderer.shadowMap.enabled = true
+  renderer.setScissorTest(true)
+  let sheet = SHEET
+  renderer.setSize(sheet, sheet, false)
+
+  const scene = new THREE.Scene()
+  const lighting = createLighting(renderer, scene, { middle: 0, reach: 2.4, shadowSize: 512 })
+  const materials = createMaterials(createUniforms(), renderer.capabilities.getMaxAnisotropy())
+  const head = createHead(materials, { coarse: true })
+  head.object.position.y = -NECK
+  const neck = new THREE.Group()
+  neck.position.y = NECK
+  neck.rotation.order = 'YXZ'
+  neck.add(head.object)
+  scene.add(neck)
+
+  const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 40)
+  const away = FRAME.size / 2 / Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2))
+  camera.position.set(0, FRAME.middle, away)
+
+  const portraits = new Set<Portrait>()
+  let frame = 0
+  let last = 0
+
+  const sizeOf = ({ canvas }: Portrait) =>
+    Math.max(canvas.width, Math.min(canvas.width * 2, SMOOTH_PIXELS))
+
+  /** Draws one head into a square of the sheet; `y` counts from its bottom. */
+  const render = ({ canvas, look, rig, palette }: Portrait, x: number, y: number, size: number) => {
+    const { body, ...face } = rig.pose(look.motion !== 'still')
+    const turn = (degrees: number) => THREE.MathUtils.degToRad(degrees * CALM)
+    neck.rotation.set(turn(body.headPitch), turn(body.headYaw), turn(-body.headRoll - body.roll))
+    neck.position.y = NECK + body.lift * 0.3
+    head.setFace(face)
+    // loose fibres are one pixel thin, which is too thick on a small picture
+    head.fuzz.visible = canvas.width >= SMOOTH_PIXELS
+    materials.paint(palette)
+    renderer.setViewport(x, y, size, size)
+    renderer.setScissor(x, y, size, size)
+    renderer.render(scene, camera)
+  }
+
+  /**
+   * Draws as many of `queue` as fit on the sheet, in rows, and only then copies them out: reading
+   * from a 3D canvas makes the graphics card finish, which is slow when done once per head.
+   */
+  const draw = (queue: readonly Portrait[]) => {
+    const largest = Math.max(...queue.map(sizeOf))
+    if (largest > sheet) {
+      sheet = largest
+      renderer.setSize(sheet, sheet, false)
+    }
+    const placed: { portrait: Portrait; x: number; y: number; size: number }[] = []
+    const row = { x: 0, y: 0, height: 0 }
+    for (const portrait of queue) {
+      const size = sizeOf(portrait)
+      if (row.x + size > sheet) Object.assign(row, { x: 0, y: row.y + row.height, height: 0 })
+      if (row.y + size > sheet) break
+      render(portrait, row.x, row.y, size)
+      placed.push({ portrait, x: row.x, y: row.y, size })
+      row.x += size
+      row.height = Math.max(row.height, size)
+    }
+    for (const { portrait, x, y, size } of placed) {
+      const { canvas } = portrait
+      const context = canvas.getContext('2d')
+      if (context) {
+        context.imageSmoothingQuality = 'high'
+        context.clearRect(0, 0, canvas.width, canvas.height)
+        const top = sheet - y - size
+        context.drawImage(
+          renderer.domElement,
+          x,
+          top,
+          size,
+          size,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        )
+      }
+      portrait.stale = false
+      // to the back of the queue, so that those left over come first in the next frame
+      if (portraits.delete(portrait)) portraits.add(portrait)
+    }
+  }
+
+  const loop = (time: number) => {
+    frame = 0
+    const delta = (time - last) / 1000
+    last = time
+    for (const portrait of portraits) {
+      const { look, rig, palette, goal, canvas } = portrait
+      if (!portrait.visible || (look.motion === 'still' && !portrait.restless)) continue
+      portrait.waited += delta
+      if (canvas.width < SMOOTH_PIXELS && portrait.waited < SMALL_STEP) continue
+      const step = Math.min(portrait.waited, MAX_STEP)
+      portrait.waited = 0
+      const fading = mixPalette(palette, goal, 1 - Math.exp(-COLOR_EASE * step))
+      const moving = rig.step(step, movementOf(portrait)) || fading
+      // one more picture after the last movement, so that it ends where it should
+      portrait.stale ||= moving || portrait.restless
+      portrait.restless = moving
+    }
+    const queue = [...portraits].filter(
+      ({ canvas, visible, stale }) => visible && stale && canvas.width > 0,
+    )
+    if (queue.length > 0) draw(queue)
+    if (
+      [...portraits].some(
+        ({ visible, stale, restless, look }) =>
+          visible && (stale || restless || look.motion !== 'still'),
+      )
+    )
+      frame = requestAnimationFrame(loop)
+  }
+  const pointer = trackPointer()
+  const movementOf = ({ look, canvas }: Portrait) => {
+    if (look.motion === 'mood') return undefined
+    return look.motion === 'follow' && pointer.at ? gazeAt(canvas, pointer.at) : {}
+  }
+
+  const invalidate = () => {
+    if (frame) return
+    last = performance.now()
+    frame = requestAnimationFrame(loop)
+  }
+
+  return {
+    portraits,
+    draw,
+    invalidate,
+    dispose: () => {
+      cancelAnimationFrame(frame)
+      pointer.dispose()
+      head.dispose()
+      materials.dispose()
+      lighting.dispose()
+      renderer.dispose()
+      renderer.forceContextLoss()
+    },
+  }
+}
+
+let studio: ReturnType<typeof createHeadStudio> | undefined
+
+/**
+ * Draws a head into `canvas` and keeps it up to date. Browsers allow only a few 3D canvases per
+ * page, so every portrait uses the same one and copies its picture out. Throws without WebGL.
+ */
+export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
+  const { portraits, draw, invalidate } = (studio ??= createHeadStudio())
+  const rig = createRig(look.expression)
+  // every other one starts half a step later, so that the work is spread over the frames
+  const waited = portraits.size % 2 ? SMALL_STEP / 2 : 0
+  const portrait: Portrait = {
+    canvas,
+    look,
+    rig,
+    palette: paletteOf(look.color, look.bodyColor),
+    goal: paletteOf(look.color, look.bodyColor),
+    visible: false,
+    stale: true,
+    restless: false,
+    waited,
+  }
+  portraits.add(portrait)
+
+  const refresh = () => {
+    portrait.stale = true
+    invalidate()
+  }
+  const resize = new ResizeObserver(([{ contentRect }]) => {
+    const ratio = Math.min(window.devicePixelRatio, 2)
+    const size = Math.round(contentRect.width * ratio)
+    if (size === canvas.width) return
+    const resized = canvas.dataset.drawn === 'true'
+    canvas.width = canvas.height = size
+    canvas.dataset.drawn = 'true'
+    // a new size empties the canvas, so one that was on show is filled straight away
+    if (resized && portrait.visible) draw([portrait])
+    else refresh()
+  })
+  resize.observe(canvas)
+  const onScreen = new IntersectionObserver(([entry]) => {
+    portrait.visible = entry.isIntersecting
+    if (portrait.visible) invalidate()
+  })
+  onScreen.observe(canvas)
+
+  return {
+    update: (next: HeadLook) => {
+      if (next.expression !== portrait.look.expression) rig.setExpression(next.expression)
+      portrait.look = next
+      portrait.goal = paletteOf(next.color, next.bodyColor)
+      portrait.restless = !next.instant
+      if (next.instant) {
+        rig.settle()
+        portrait.palette = paletteOf(next.color, next.bodyColor)
+      }
+      refresh()
+    },
+    remove: () => {
+      resize.disconnect()
+      onScreen.disconnect()
+      portraits.delete(portrait)
+      if (portraits.size > 0) return
+      studio?.dispose()
+      studio = undefined
+    },
+  }
+}
+
+export type HeadPortrait = ReturnType<typeof addPortrait>

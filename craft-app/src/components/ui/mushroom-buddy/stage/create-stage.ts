@@ -5,12 +5,13 @@ import { createBuddy } from '../model/buddy'
 import { createRig } from '../motion/rig'
 import { BLUEPRINT_COLORS, PART_LABELS } from '../mushroom-buddy.constants'
 import type { BuddyColor, BuddyExpression, BuddyTheme, BuddyView } from '../mushroom-buddy.types'
-import { createGroundMaterial, createMaterials, createStudio, createUniforms } from './materials'
+import { createLighting } from './lighting'
+import { createGroundMaterial, createMaterials, createUniforms } from './materials'
 
 const FIELD_OF_VIEW = 20
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const
 /** Height of the picture in units; the buddy is 4.4 tall, and jumps. */
-const FRAME = { middle: 2.3, height: 5.6, width: 4.4, sheetWidth: 3.6 } as const
+const FRAME = { middle: 2.3, height: 5.6, width: 4.4, sheetWidth: 4.4 } as const
 /** Degrees per dragged pixel, and how much of a throw is left each frame. */
 const DRAG = 0.4
 const GLIDE = 0.93
@@ -52,27 +53,10 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
   host.append(renderer.domElement)
 
   const scene = new THREE.Scene()
-  const studio = createStudio(renderer)
-  scene.environment = studio.texture
-  scene.environmentIntensity = 0.75
-  const sun = new THREE.DirectionalLight('#fff6ea', 1.9)
-  sun.position.set(-3, 8, 5)
-  sun.target.position.set(0, 2, 0)
-  sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
-  sun.shadow.radius = 6
-  sun.shadow.normalBias = 0.05
-  // the hat shades the face without hiding it
-  sun.shadow.intensity = 0.55
-  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 18 })
-  const front = new THREE.DirectionalLight('#ffffff', 0.9)
-  front.position.set(1.5, 2, 8)
-  const lights = new THREE.Group()
-  lights.add(sun, sun.target, front)
-  scene.add(lights)
+  const lighting = createLighting(renderer, scene, { middle: 2, reach: 4 })
 
   const uniforms = createUniforms()
-  const materials = createMaterials(uniforms)
+  const materials = createMaterials(uniforms, renderer.capabilities.getMaxAnisotropy())
   const buddy = createBuddy(materials)
   scene.add(buddy.root)
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.4), createGroundMaterial(uniforms))
@@ -107,8 +91,7 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
     camera.lookAt(0, middle, 0)
     camera.updateProjectionMatrix()
     // the studio turns with the camera, so that the back is lit as well as the front
-    lights.rotation.y = a
-    scene.environmentRotation.y = a
+    lighting.turn(a)
   }
 
   const renderInto = (view: Angle, x: number, y: number, width: number, height: number) => {
@@ -303,8 +286,7 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
       materials.dispose()
       ground.geometry.dispose()
       ground.material.dispose()
-      sun.dispose()
-      studio.dispose()
+      lighting.dispose()
       renderer.dispose()
       renderer.domElement.remove()
     },
