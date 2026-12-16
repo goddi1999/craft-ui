@@ -1,10 +1,23 @@
 export { ControllerBlueprint } from './ControllerBlueprint'
-export { BLUEPRINT_THEMES, SHOTS } from './controller-blueprint.constants'
+export { ControllerDrawing } from './ControllerDrawing'
+export { ControllerModel } from './ControllerModel'
+export {
+  BLUEPRINT_THEMES,
+  MODEL_FINISHES,
+  MODEL_LOOKS,
+  MODEL_VIEWS,
+} from './controller-blueprint.constants'
+export { DRAWING_VIEWS, drawingTitle } from './drawings/views'
 export type {
-  BlueprintState,
   BlueprintTheme,
-  ControllerBlueprintHandle,
   ControllerBlueprintProps,
+  ControllerDrawingProps,
+  ControllerModelHandle,
+  ControllerModelProps,
+  DrawingView,
+  ModelFinish,
+  ModelLook,
+  ModelState,
+  ModelView,
   Pose,
-  Shot,
 } from './controller-blueprint.types'

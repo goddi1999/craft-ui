@@ -1,0 +1,1 @@
+export { XboxControllerPage } from './page'
