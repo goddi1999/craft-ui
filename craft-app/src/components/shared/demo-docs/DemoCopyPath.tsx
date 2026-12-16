@@ -1,10 +1,8 @@
 import { Check, Copy, Folder } from 'lucide-react'
-import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { useCopy } from '@/hooks'
 import { cn } from '@/lib/utils'
-
-const COPIED_MS = 1600
 
 type DemoCopyPathProps = {
   path: string
@@ -13,18 +11,7 @@ type DemoCopyPathProps = {
 
 /** A file path with a copy button, for the Installation section. */
 export function DemoCopyPath({ path, className }: DemoCopyPathProps) {
-  const [copied, setCopied] = useState(false)
-
-  useEffect(() => {
-    if (!copied) return
-    const timer = setTimeout(() => setCopied(false), COPIED_MS)
-    return () => clearTimeout(timer)
-  }, [copied])
-
-  const handleCopy = async () => {
-    await navigator.clipboard.writeText(path)
-    setCopied(true)
-  }
+  const { copied, copy } = useCopy()
 
   return (
     <div
@@ -40,7 +27,7 @@ export function DemoCopyPath({ path, className }: DemoCopyPathProps) {
         variant="ghost"
         size="icon-sm"
         aria-label={copied ? 'Copied' : `Copy path ${path}`}
-        onClick={handleCopy}
+        onClick={() => copy(path)}
         className="shrink-0 active:scale-[0.97] transition-transform duration-150"
       >
         {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}

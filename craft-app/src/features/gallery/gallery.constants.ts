@@ -20,4 +20,8 @@ export const GALLERY_CATEGORIES: Record<GalleryCategory, CategoryMeta> = {
 export const CATEGORY_ORDER = Object.keys(GALLERY_CATEGORIES) as GalleryCategory[]
 
 export const examplePath = (slug: string) => `/examples/${slug}`
+/** The demo page without the app's top bar, for showing it in a frame. */
+export const embedPath = (slug: string) => `${examplePath(slug)}?embed`
+/** Id of a card's side panel button, where focus returns when the drawer closes. */
+export const drawerButtonId = (slug: string) => `open-drawer-${slug}`
 export const previewSrc = (slug: string) => `/previews/${slug}.jpg`

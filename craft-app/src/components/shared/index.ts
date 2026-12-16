@@ -214,7 +214,7 @@ export type {
   DemoToggleProps,
   DemoToggleRowProps,
 } from './demo-controls'
-export { DemoCopyPath, DemoDocs, toUsageSnippet } from './demo-docs'
+export { DemoCopyPath, DemoDocs, DemoDocsReader, toUsageSnippet } from './demo-docs'
 export type {
   DemoDocsProps,
   DemoPropDoc,

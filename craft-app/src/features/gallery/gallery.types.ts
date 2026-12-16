@@ -11,6 +11,12 @@ export type GalleryCategory =
   | 'effects'
   | 'media'
 
+/** What a card's copy menu puts on the clipboard. */
+export type ExampleCode = {
+  path: string
+  snippet: string
+}
+
 export type GalleryExample = {
   /** Route segment under `/examples/` and the preview image name. */
   slug: string

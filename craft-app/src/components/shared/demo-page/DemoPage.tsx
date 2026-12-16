@@ -1,6 +1,9 @@
+import { useContext } from 'react'
+
 import { cn } from '@/lib/utils'
 
 import { DemoDocs } from '../demo-docs/DemoDocs'
+import { DemoDocsReader } from '../demo-docs/demo-docs-reader'
 import { demoPagePreviewVariants } from './demo-page-variants'
 import type { DemoPageProps } from './demo-page.types'
 
@@ -25,6 +28,12 @@ export function DemoPage({
   className,
 }: DemoPageProps) {
   const isFullscreen = layout === 'fullscreen'
+  const readDocs = useContext(DemoDocsReader)
+
+  if (readDocs) {
+    if (docs) readDocs(docs)
+    return null
+  }
 
   return (
     <div

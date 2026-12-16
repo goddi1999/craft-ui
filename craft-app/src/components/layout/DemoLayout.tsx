@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Outlet } from 'react-router-dom'
 
+import { useIsEmbedded } from '@/hooks'
 import { cn } from '@/lib/utils'
 
 import { AppTopBar } from './AppTopBar'
@@ -18,9 +19,11 @@ export function DemoLayout({
   backLabel = 'All examples',
   className,
 }: DemoLayoutProps) {
+  const isEmbedded = useIsEmbedded()
+
   return (
     <div className={cn('relative min-h-svh', className)}>
-      <AppTopBar backTo={backTo} backLabel={backLabel} />
+      {isEmbedded ? null : <AppTopBar backTo={backTo} backLabel={backLabel} />}
       {children ?? <Outlet />}
     </div>
   )

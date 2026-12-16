@@ -3,17 +3,21 @@ import {
   GALLERY_EXAMPLES,
   GalleryCard,
   GalleryCategoryFilter,
+  GalleryExampleDrawer,
   GallerySearch,
+  useExampleDrawer,
   useGalleryFilter,
 } from '@/features/gallery'
 
 export function HomePage() {
   const filter = useGalleryFilter(GALLERY_EXAMPLES)
+  const drawer = useExampleDrawer(filter.results)
   const total = GALLERY_EXAMPLES.length
 
   return (
     <div className="min-h-svh bg-background px-4 py-16">
-      <AppTopBar />
+      {/* Below the drawer; on demo pages the bar has to stay above everything. */}
+      <AppTopBar className="z-40" />
       <div className="mx-auto max-w-6xl">
         <header className="mb-10 text-center">
           <h1 className="text-4xl font-medium tracking-tight text-foreground">
@@ -61,6 +65,7 @@ export function HomePage() {
                   example={example}
                   selectedCategories={filter.categories}
                   onToggleCategory={filter.toggleCategory}
+                  onOpenDrawer={drawer.open}
                 />
               </li>
             ))}
@@ -72,6 +77,7 @@ export function HomePage() {
         )}
       </div>
       <SiteFooter />
+      <GalleryExampleDrawer drawer={drawer} />
     </div>
   )
 }
