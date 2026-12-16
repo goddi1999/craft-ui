@@ -14,7 +14,7 @@ export type GalleryCategory =
 export type GalleryExample = {
   /** Route segment under `/examples/` and the preview image name. */
   slug: string
-  /** Day the example joined the gallery (`YYYY-MM-DD`); newest cards show first. */
+  /** When the example was built (`YYYY-MM-DDTHH:MM`, local time); newest cards show first. */
   addedAt: string
   title: string
   description: string

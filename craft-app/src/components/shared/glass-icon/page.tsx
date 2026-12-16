@@ -1,6 +1,6 @@
 import {
-  DemoControlGroup,
   DemoSettings,
+  DemoSlider,
   DemoSwatches,
   DemoSwitch,
   useDemoSettings,
@@ -19,11 +19,19 @@ const COLORS = {
   pink: '#e152b0',
 } as const
 
-const BLURS = ['1', '2', '3'] as const
+const SLIDERS = [
+  { name: 'x', label: 'Glow x', min: -8, max: 8, step: 0.5 },
+  { name: 'y', label: 'Glow y', min: -8, max: 8, step: 0.5 },
+  { name: 'blur', label: 'Blur', min: 0, max: 6, step: 0.5 },
+  { name: 'glow', label: 'Glow', min: 0, max: 1, step: 0.05 },
+] as const
 
 const DEFAULTS = {
   color: 'apricot' as keyof typeof COLORS,
-  blur: '2' as (typeof BLURS)[number],
+  x: 0,
+  y: 1,
+  blur: 3,
+  glow: 0.6,
   active: false,
 }
 
@@ -40,10 +48,22 @@ const PROPS: DemoPropDoc[] = [
     description: 'Any CSS colour, for the solid shape.',
   },
   {
+    name: 'x, y',
+    type: 'number',
+    default: '0, 1',
+    description: 'Moves the glow right and down, in units of the 48-wide icon.',
+  },
+  {
     name: 'blur',
     type: 'number',
-    default: '2',
-    description: 'How soft the colour shows through the glass.',
+    default: '3',
+    description: 'How frosted the glass is: how far the colour behind it spreads.',
+  },
+  {
+    name: 'glow',
+    type: 'number',
+    default: '0.6',
+    description: 'How strongly the colour lights up the glass and the space around it, 0 to 1.',
   },
   { name: 'active', type: 'boolean', default: 'false', description: 'Holds the hover position.' },
   {
@@ -56,7 +76,7 @@ const PROPS: DemoPropDoc[] = [
 export function GlassIconPage() {
   const settings = useDemoSettings(DEFAULTS)
   const { values, set } = settings
-  const icon = { color: COLORS[values.color], blur: Number(values.blur), active: values.active }
+  const icon = { ...values, color: COLORS[values.color] }
 
   return (
     <DemoPage
@@ -71,12 +91,14 @@ export function GlassIconPage() {
             value={values.color}
             onChange={(next) => set('color', next)}
           />
-          <DemoControlGroup
-            title="Blur"
-            options={BLURS}
-            value={values.blur}
-            onChange={(next) => set('blur', next)}
-          />
+          {SLIDERS.map(({ name, ...slider }) => (
+            <DemoSlider
+              key={name}
+              {...slider}
+              value={values[name]}
+              onValueChange={(next) => set(name, next)}
+            />
+          ))}
           <DemoSwitch
             label="Hold the hover position"
             checked={values.active}
@@ -90,7 +112,7 @@ export function GlassIconPage() {
           component: 'GlassIcon',
           from: '@/components/ui/glass-icon',
           props: { name: 'mail', ...icon },
-          defaults: { color: COLORS.apricot, blur: 2, active: false },
+          defaults: { ...DEFAULTS, color: COLORS.apricot },
         }),
         props: PROPS,
       }}

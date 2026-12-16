@@ -1,14 +1,15 @@
 import { CATEGORY_ORDER, GALLERY_CATEGORIES } from './gallery.constants'
 import type { GalleryCategory, GalleryExample } from './gallery.types'
 
-/**
- * Newest `addedAt` first. Examples added on the same day keep the later
- * registry entry on top, since entries are appended as they are built.
- */
+/** A date without a time counts as the end of its day, so a new entry is never buried. */
+const builtAt = ({ addedAt }: GalleryExample) =>
+  addedAt.includes('T') ? addedAt : `${addedAt}T24:00`
+
+/** Newest `addedAt` first; of two built in the same minute, the later registry entry leads. */
 export function sortNewestFirst(examples: GalleryExample[]) {
   return [...examples]
     .reverse()
-    .sort((a, b) => b.addedAt.localeCompare(a.addedAt))
+    .sort((a, b) => builtAt(b).localeCompare(builtAt(a)))
 }
 
 /** Text a query is matched against: title, description, technique, and category names. */

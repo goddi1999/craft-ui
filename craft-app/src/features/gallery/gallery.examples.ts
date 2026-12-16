@@ -270,6 +270,18 @@ RadarChartPage,
   RulerDialPage,
   TextAnatomyPage,
   WalkLoaderPage,
+  GlideHeaderPage,
+  InviteCardPage,
+  RoomSheetPage,
+  GlassIconPage,
+  NeumorphicPage,
+  MushroomBuddyPage,
+  MoodAvatarPage,
+  SoftFieldGroupPage,
+  SoftInputPage,
+  SoftTextareaPage,
+  ChargeCardPage,
+  WaitlistCardPage,
   BookmarkCollectPage,
   FolderBurstPage,
   ControllerBlueprintPage,
@@ -322,18 +334,6 @@ RadarChartPage,
   CommentThreadPage,
   RollingAvatarGroupPage,
   HeadlineRevealPage,
-  GlideHeaderPage,
-  InviteCardPage,
-  NeumorphicPage,
-  GlassIconPage,
-  MushroomBuddyPage,
-  MoodAvatarPage,
-  SoftFieldGroupPage,
-  SoftInputPage,
-  SoftTextareaPage,
-  RoomSheetPage,
-  ChargeCardPage,
-  WaitlistCardPage,
 } from '@/components/shared'
 import { TreeSearchPage } from '@/pages/TreeSearchPage'
 
@@ -347,7 +347,7 @@ import { sortNewestFirst } from './gallery.utils'
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   {
     slug: 'snippet-card',
-    addedAt: '2026-12-06',
+    addedAt: '2026-12-06T17:20',
     title: 'Snippet Card',
     description:
       'Code that animates itself: steps morph token by token, lines highlight and mute, a title bar frames it and explainer text walks alongside. Themes, backgrounds and an editor-style frame.',
@@ -357,7 +357,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'sphere-gallery',
-    addedAt: '2026-12-08',
+    addedAt: '2026-12-08T21:46',
     title: 'Sphere Gallery',
     description:
       'Photos on a globe you turn by hand: the surface follows your finger, a flick glides out, tiles light up as they face you, and a press turns one to the front and opens it.',
@@ -367,7 +367,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tunnel-gallery',
-    addedAt: '2026-12-08',
+    addedAt: '2026-12-08T21:48',
     title: 'Tunnel Gallery',
     description:
       'A dark corridor lined with glowing screens that you walk down by scrolling or dragging, with words on the floor and screens fading out of the dark ahead.',
@@ -377,7 +377,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'point-cloud-morph',
-    addedAt: '2026-12-08',
+    addedAt: '2026-12-08T21:56',
     title: 'Point Cloud Morph',
     description:
       'A lidar-style point cloud: a building scans in, then its points swirl apart and gather into a tower, a truss hall and a terrain that rains down. Drag to orbit.',
@@ -387,7 +387,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'masonry-gallery',
-    addedAt: '2026-12-06',
+    addedAt: '2026-12-06T16:40',
     title: 'Masonry Gallery',
     description:
       'A Pinterest-style feed: cards drop into the shortest column, hover for Save and quick actions, and the next page loads before you reach the end.',
@@ -397,7 +397,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'drafting-cursor',
-    addedAt: '2026-12-06',
+    addedAt: '2026-12-06T16:58',
     title: 'Drafting Cursor',
     description:
       'Hairline crosshairs that run to edge rulers, a live coordinate readout, and drag-to-measure with a length and angle pill.',
@@ -407,7 +407,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'user-cursor',
-    addedAt: '2026-12-06',
+    addedAt: '2026-12-06T16:58',
     title: 'User Cursor',
     description:
       'A collaborator cursor with a name tag that springs after the pointer, tilts with its direction and squeezes on press.',
@@ -417,7 +417,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'steps-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Steps Card',
     description:
       'A week of steps as tall rounded bars over their own tracks, with a week-range switcher, a count-up total and an outline on the hovered day.',
@@ -427,7 +427,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'stage-bars-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Stage Bars Card',
     description:
       'A funnel as a list: one coloured pill per stage over the track, with its icon, value and share of the top stage. Widths grow in and hover focuses a stage.',
@@ -437,7 +437,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'sleep-score-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Sleep Score Card',
     description:
       'A segmented ring gauge for a night’s sleep score, with duration, bedtime and interruptions rows that focus their segment on hover.',
@@ -447,7 +447,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scatter-chart-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Scatter Chart Card',
     description:
       'One dot per record placed by two measures and sized by a third, grouped into coloured cohorts; hovering a dot swaps the headline and dims the other series.',
@@ -457,7 +457,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'ai-image-generation',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'AI Image Generation',
     description:
       'An image-generation chat: a live generation frame counts down over a rippling canvas, then reveals the image through a feathered radial mask, beside a masonry gallery of past results.',
@@ -467,7 +467,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'heatmap-chart-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Heatmap Chart Card',
     description:
       'A two-axis heatmap in a card: each cell mixes the accent in by value, and hovering one rings it, darkens its row and column labels and swaps the headline.',
@@ -477,7 +477,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'most-active-days-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Most Active Days Card',
     description:
       'A week of activity as rounded bars, the busiest days marked, and a selected day that the Activity Rings Card can follow.',
@@ -487,7 +487,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'radar-chart-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Radar Chart Card',
     description:
       'A radar chart in a card with a count-up headline that follows the hovered axis, a delta chip and four looks: filled, dotted, lines and centre score.',
@@ -497,7 +497,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'radial-chart-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Radial Chart Card',
     description:
       'Rounded radial bars over a track with a count-up headline that follows the hovered ring, in plain, labelled, gridded and gauge looks.',
@@ -507,7 +507,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'sankey-chart-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Sankey Chart Card',
     description:
       'A flow diagram in a card: pill nodes, ribbons tinted by their source, values on the left and shares on the right, and hover that isolates a node or a link.',
@@ -517,7 +517,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'composer-loader',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T18:46',
     title: 'Composer Loader',
     description:
       'A light band that circles a chat composer while the agent works, with a soft bloom bleeding inward. Toggling it fades the whole glow.',
@@ -527,7 +527,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'swatch-color-picker',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T18:46',
     title: 'Swatch Color Picker',
     description:
       'Pick a colour by eye, by hex or from presets: a saturation field, hue and alpha rails, and a round swatch that opens the same editor in a popover.',
@@ -537,7 +537,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'composer-panel',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T18:46',
     title: 'Composer Panel',
     description:
       'A two-row agent composer: prompt on top, then add menu, permission and model pickers, mic and send, with a status tab for branch, folder and context.',
@@ -547,7 +547,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'composer-attachments',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T18:46',
     title: 'Composer Attachments',
     description:
       'The composer panel carrying files: image thumbnails and document tiles that upload one after another, a ring drawing round each tile as its percentage counts up.',
@@ -557,7 +557,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'activity-rings-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Activity Rings Card',
     description:
       'Concentric goal rings for move, exercise and stand, each one focusable on hover, with stat tiles underneath.',
@@ -567,7 +567,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'combo-chart-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Combo Chart Card',
     description:
       'Bars and a line on one canvas with their own axes. Hovering a category darkens its bar, pulses a dot on the line and swaps the headline.',
@@ -577,7 +577,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'funnel-flow-card',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T19:17',
     title: 'Funnel Flow Card',
     description:
       'A horizontal funnel of tapering columns, each sized to its share of the first stage, with a percentage pill and hover focus.',
@@ -587,7 +587,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'research-log',
-    addedAt: '2026-12-05',
+    addedAt: '2026-12-05T18:46',
     title: 'Research Log',
     description:
       'An agent research trail: each step is a search it ran or a page it opened, and steps that found something branch into their sources as stacked site marks.',
@@ -597,7 +597,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'photo-splat',
-    addedAt: '2026-11-28',
+    addedAt: '2026-11-29T00:18',
     title: 'Photo Splat',
     description:
       'Drop in one photo and look around it in 3D. Apple SHARP predicts a Gaussian splat in the browser and Spark renders it.',
@@ -607,7 +607,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'glow-progress',
-    addedAt: '2026-11-28',
+    addedAt: '2026-11-28T02:30',
     title: 'Glow Progress',
     description:
       'A level-up progress bar on the Radix primitive, with a gradient fill and a glowing sparkle riding its leading edge.',
@@ -617,7 +617,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'outline-wipe-button',
-    addedAt: '2026-11-28',
+    addedAt: '2026-11-28T02:31',
     title: 'Outline Wipe Button',
     description:
       'Outlined display text that a sweeping caret wipes into solid, glowing colour on hover or focus.',
@@ -627,7 +627,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'fill-sweep-button',
-    addedAt: '2026-11-28',
+    addedAt: '2026-11-28T02:31',
     title: 'Fill Sweep Button',
     description: 'An outlined pill that floods with colour from the left while its label flips to stay readable.',
     tech: 'React · Tailwind',
@@ -636,7 +636,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'inset-circle-button',
-    addedAt: '2026-11-28',
+    addedAt: '2026-11-28T02:31',
     title: 'Inset Circle Button',
     description: 'A round button whose inner disc shrinks away with a circular clip, inverting the label.',
     tech: 'React · Tailwind',
@@ -645,7 +645,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'edge-glow-button',
-    addedAt: '2026-11-28',
+    addedAt: '2026-11-28T02:31',
     title: 'Edge Glow Button',
     description:
       'A pill with a warm light that springs after the pointer and lights whichever edge it nears.',
@@ -655,7 +655,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scroll-driven-index',
-    addedAt: '2026-05-20',
+    addedAt: '2026-05-20T18:11',
     title: 'Scroll-Driven Index',
     description:
       'Fixed bottom index popover with scroll-driven progress and in-page section anchors.',
@@ -665,7 +665,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'faux-pip-video',
-    addedAt: '2026-05-20',
+    addedAt: '2026-05-20T18:31',
     title: 'Faux PiP Video',
     description:
       'Sticky video morphs into a picture-in-picture control using CSS container scroll-state.',
@@ -675,7 +675,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'the-craft-of-ui-playbook-css-scroll-animation-w-subgrid',
-    addedAt: '2026-05-20',
+    addedAt: '2026-05-20T18:46',
     title: 'Playbook Scroll Animation',
     description:
       'A layered scroll demo that uses subgrid and scroll-linked animation to build a cinematic composition.',
@@ -685,7 +685,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'you-can-select-things-styleable-select',
-    addedAt: '2026-05-21',
+    addedAt: '2026-05-21T09:40',
     title: 'Styleable Select',
     description:
       'A stylable select demo inspired by the base-select interaction pattern.',
@@ -695,7 +695,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'you-can-scroll',
-    addedAt: '2026-05-21',
+    addedAt: '2026-05-21T09:44',
     title: 'You Can Scroll',
     description:
       'A sticky phrase and chroma-scroll list driven by CSS view timelines and scroll-linked animation.',
@@ -705,7 +705,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'line-path-animation',
-    addedAt: '2026-05-21',
+    addedAt: '2026-05-21T09:56',
     title: 'Line Path Animation',
     description:
       'A scroll-driven SVG path fill animation with sticky headline and progressive section reveals.',
@@ -715,7 +715,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'curved-scrollbar',
-    addedAt: '2026-06-10',
+    addedAt: '2026-06-10T19:39',
     title: 'Curved Scrollbar',
     description:
       'A reusable scroll panel with an SVG thumb that bends around rounded content corners.',
@@ -725,7 +725,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'agent-computer-icon',
-    addedAt: '2026-06-20',
+    addedAt: '2026-06-11T22:02',
     title: 'Agent Bot',
     description:
       'Grok Bots–style avatars in 47 shapes (12 fruits, 27 agents), 17 faces and 36 colours, solid and matte, with eyes that morph, blink, follow your cursor and play fourteen studio moves. Any avatar can be hidden or disabled.',
@@ -735,7 +735,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'pulse-icon',
-    addedAt: '2026-09-26',
+    addedAt: '2026-11-28T23:58',
     title: 'Pulse Icon',
     description:
       'A like pill that swells through a bezier overshoot on toggle, its count rolling like an odometer digit.',
@@ -745,7 +745,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'sparkle-button',
-    addedAt: '2026-06-20',
+    addedAt: '2026-06-20T10:42',
     title: 'Sparkle Button',
     description:
       'A hover-activated pill button with conic spark, orbiting particles, and gradient label text.',
@@ -755,7 +755,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'fuse-button',
-    addedAt: '2026-09-26',
+    addedAt: '2026-09-26T17:13',
     title: 'Fuse Button',
     description:
       'A commit button that arms a burning fuse instead of a confirm dialog — tap again, or wait it out, before it locks in.',
@@ -765,7 +765,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'multiplayer-masking-with-grid-mask',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-17T21:30',
     title: 'Multiplayer Masking',
     description:
       'An overlapping presence stack where narrow grid columns and radial-gradient masks let each avatar lift cleanly out of its neighbour.',
@@ -775,7 +775,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'product-spotlight-cards',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T13:02',
     title: 'Product Spotlight Cards',
     description:
       'A depth map relights a flat product photo in real time — normals, contact shadows and a tracked spotlight, all sharing one WebGL context.',
@@ -785,7 +785,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'pure-css-3d-animated-carousel',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T12:52',
     title: 'Pure CSS 3D Carousel',
     description:
       'Cards stacked in one grid cell, rotated around the Y axis and pushed back along Z to form a ring that spins with no JavaScript.',
@@ -795,7 +795,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scroll-driven-progressive-blur-w-contrast',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T12:56',
     title: 'Progressive Blur',
     description:
       'Stacked backdrop-filter layers with staggered masks composited using intersect, sliding in on the scroller’s own timeline.',
@@ -805,7 +805,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'css-number-animation',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T12:58',
     title: 'CSS Number Animation',
     description:
       'A registered integer custom property feeds a CSS counter, making the number itself interpolable without a JavaScript tick.',
@@ -815,7 +815,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'css-responsive-scroll-driven-text-reveals',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T13:00',
     title: 'Scroll-Driven Text Reveals',
     description:
       'Three text-clipped gradients swept by a view timeline, so the fill re-flows at any size without measuring anything.',
@@ -825,7 +825,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'css-scroll-to-type',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T13:00',
     title: 'Scroll to Type',
     description:
       'A stepped view-timeline animation turns scroll distance into a character index, typing a line out with a blinking caret.',
@@ -835,7 +835,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'carousel-slider',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T13:07',
     title: 'Carousel Slider',
     description:
       'A draggable card stack with spring transitions and directional enter/exit variants.',
@@ -845,7 +845,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'option-wheel',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T13:07',
     title: 'Option Wheel',
     description:
       'A curved, draggable picker that bends its options along an arc and blurs them as they fall from the centre.',
@@ -855,7 +855,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'year-in-dots',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T13:07',
     title: 'Year in Dots',
     description:
       'One dot per day of the year, filled in proportion to that year’s share of activity.',
@@ -865,7 +865,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'youtube-embed',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T13:07',
     title: 'YouTube Embed',
     description:
       'A YouTube iframe wrapper that builds its own player URL and can mask the chrome so the video reads as background art.',
@@ -875,7 +875,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'animated-beam',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T14:55',
     title: 'Animated Beam',
     description:
       'An SVG path measured between two element refs with a gradient travelling along it, re-measuring on resize.',
@@ -885,7 +885,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'bounce-sidebar',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T14:55',
     title: 'Bounce Sidebar',
     description:
       'A nav marker that squashes and stretches as it travels between items, easing along an arc rather than a straight line.',
@@ -895,7 +895,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'code-block',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T14:55',
     title: 'Code Block',
     description:
       'Prism highlighting with an entire theme derived from a single accent colour, plus an animated copy button.',
@@ -905,7 +905,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'flickering-grid',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T14:55',
     title: 'Flickering Grid',
     description:
       'A canvas grid of squares randomly changing opacity, throttled to a target frame rate and paused when hidden.',
@@ -915,7 +915,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'hyperspeed',
-    addedAt: '2026-09-26',
+    addedAt: '2026-09-25T19:19',
     title: 'Hyperspeed',
     description:
       'A Three.js road tunnel with distortable geometry, streaking traffic lights, and bloom, steered by a plain options object.',
@@ -925,7 +925,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'github-calendar',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T14:55',
     title: 'GitHub Activity Card',
     description:
       'A contribution heatmap from the public contributions API, with month labels and recently pushed repos.',
@@ -935,7 +935,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'proximity-sidebar',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T14:55',
     title: 'Proximity Sidebar',
     description:
       'A table-of-contents rail whose dashes lengthen based on their distance from the cursor.',
@@ -945,7 +945,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scroll-progress',
-    addedAt: '2026-08-18',
+    addedAt: '2026-08-18T14:55',
     title: 'Scroll Progress',
     description:
       'A floating progress pill reporting the active section, spring animating between label widths.',
@@ -955,7 +955,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'calendar-widget',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:36',
     title: 'Calendar Widget',
     description:
       'A draggable date strip over an agenda pane, with the selection pill travelling between days as a shared layout element.',
@@ -965,7 +965,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'card-swipe',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:37',
     title: 'Card Swipe',
     description:
       'A draggable deck whose cards derive their Y rotation from the track position, swinging away in perspective as the active card squares up.',
@@ -975,7 +975,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'emoji-spree-chips',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:38',
     title: 'Emoji Spree Chips',
     description:
       'Draggable choice chips that throw the picked emoji up over the deck and drop it back down behind them.',
@@ -985,7 +985,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'fund-widget',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:39',
     title: 'Fund Widget',
     description:
       'A vertical balance deck where each card\\u2019s rotation and blur come from the track position, tipping pages as they roll past.',
@@ -995,7 +995,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'macos-sidebar',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:40',
     title: 'macOS Sidebar',
     description:
       'A collapsible rail that springs between widths, with the hover highlight sliding between rows as a shared layout element.',
@@ -1005,7 +1005,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'pin-item',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:40',
     title: 'Pin Item',
     description:
       'Pinning a place moves its card between two lists, travelling to its new section on a shared layout id instead of cutting.',
@@ -1015,7 +1015,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'switch-mode',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:41',
     title: 'Switch Mode',
     description:
       'A day/night toggle whose knob moves as a layout animation, so every size variant lands correctly.',
@@ -1025,7 +1025,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tree-menu',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:42',
     title: 'Tree Menu',
     description:
       'A drill-down menu where the picked row becomes the breadcrumb, and the remaining rows part around your choice.',
@@ -1035,7 +1035,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tree-search',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:58',
     title: 'Tree Search',
     description:
       'A search field that opens into drill-down results with staggered list motion, back crumbs, and arbitrary leaf content.',
@@ -1045,7 +1045,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'voice-note',
-    addedAt: '2026-08-20',
+    addedAt: '2026-08-20T00:42',
     title: 'Voice Note',
     description:
       'A recorder pill that grows out of a mic button, counting the take down on an SVG stroke with a digit-rolling timer.',
@@ -1055,7 +1055,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'voice-message',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T00:21',
     title: 'Voice Message',
     description:
       'A chat voice message with a morphing play button, a scrubbable waveform, a speed toggle and a glow that orbits the pill while it plays.',
@@ -1065,7 +1065,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'step-player',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T00:19',
     title: 'Step Player',
     description:
       'An iOS-style story progress bar whose active dot stretches into a filling bar, with a play / pause / replay morph.',
@@ -1075,7 +1075,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'hook-sidebar',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T00:20',
     title: 'Hook Sidebar',
     description:
       'A table of contents whose active row is marked by a spring rail that hooks into it, with a faint second rail on hover.',
@@ -1085,7 +1085,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'rolling-counter',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T00:26',
     title: 'Rolling Counter',
     description:
       'An odometer-style number: every digit spins the short way to its face on a spring, with separators and new places that slide and fade in.',
@@ -1095,7 +1095,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'signature-pad',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Signature Pad',
     description:
       'Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.',
@@ -1105,7 +1105,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'accordion',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Accordion',
     description:
       'Stacked disclosure rows with a smooth height spring and a rotating chevron.',
@@ -1115,7 +1115,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'expandable-card',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Expandable Card',
     description: 'A card that grows in width and height to reveal its details.',
     tech: 'Motion · Layout',
@@ -1124,7 +1124,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'expandable-text',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Expandable Text',
     description:
       'Clamps long copy to a few lines, then reveals the rest in place.',
@@ -1134,7 +1134,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'progress',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Progress',
     description:
       'A determinate bar with a label, live value readout, and a finish check.',
@@ -1144,7 +1144,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'countdown',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Countdown',
     description:
       'Rolling digits that count down to a moment in a given time zone.',
@@ -1154,7 +1154,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'metric-card',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Metric Card',
     description:
       'A KPI tile with an animated figure, context, and period change.',
@@ -1164,7 +1164,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'line-chart',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Line Chart',
     description:
       'Trends over time with a scrubbing crosshair and a dashed comparison series.',
@@ -1174,7 +1174,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'treemap',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Treemap',
     description:
       'Nested rectangles sized by value and shaded by growth, with click to zoom.',
@@ -1184,7 +1184,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'donut-chart',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Donut Chart',
     description:
       'Ring segments with a live total and a legend that toggles slices.',
@@ -1194,7 +1194,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'streamgraph',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Streamgraph',
     description:
       'Stacked series flowing around a center line to show volume and share.',
@@ -1204,7 +1204,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'brush-chart',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Brush Chart',
     description:
       'A detail chart driven by a draggable range window on an overview strip.',
@@ -1214,7 +1214,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'waffle-chart',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:22',
     title: 'Waffle Chart',
     description:
       'A 10 by 10 grid where every cell is one percent of the whole.',
@@ -1224,7 +1224,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'slope-chart',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Slope Chart',
     description:
       'Before and after values joined by lines to show rises, falls, and rank.',
@@ -1234,7 +1234,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'sparkline',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Sparkline',
     description:
       'A compact trend line with a headline value, change, and scrubbing.',
@@ -1244,7 +1244,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'gauge',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Gauge',
     description: 'A radial meter with named threshold bands that set its tone.',
     tech: 'SVG · Data',
@@ -1253,7 +1253,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'animated-counter',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Animated Counter',
     description:
       'A number that springs to each new value and counts up on view.',
@@ -1263,7 +1263,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'ridgeline',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:21',
     title: 'Ridgeline',
     description:
       'Overlapping density curves that compare distributions on one axis.',
@@ -1273,7 +1273,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'gradual-blur',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Gradual Blur',
     description:
       'Stacked backdrop-filter layers that ramp along an edge so content fades into soft focus.',
@@ -1283,7 +1283,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'laser-flow',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Laser Flow',
     description:
       'A volumetric beam that pours onto a surface, spilling light, fog, and dust.',
@@ -1293,7 +1293,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'strands',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Strands',
     description:
       'Glowing ribbons weaving through a glass lens, with a click pulse.',
@@ -1303,7 +1303,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'line-sidebar',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Line Sidebar',
     description:
       'Nav items lean toward the pointer with proximity falloff and stretching ticks.',
@@ -1313,7 +1313,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'voice-pill',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Voice Pill',
     description:
       'Tap or hold to record; the mic grows into a live waveform pill with slide to cancel.',
@@ -1323,7 +1323,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'refine-frame',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Refine Frame',
     description:
       'Generated media resolves from a coarse mosaic to the final image, with stage chips.',
@@ -1333,7 +1333,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'folder-float',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Folder Float',
     description:
       'Notes float out of a folder on a soft physics sim; drag them, then pick one.',
@@ -1343,7 +1343,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'comet-dial',
-    addedAt: '2026-10-17',
+    addedAt: '2026-10-17T18:36',
     title: 'Comet Dial',
     description:
       'A rotary dial with a comet tail that coasts on momentum and springs into place.',
@@ -1353,7 +1353,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scroll-driven-gooey-island',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:57',
     title: 'Scroll-Driven Gooey Island',
     description:
       'A sticky Dynamic Island avatar that goo-morphs into the status bar as you scroll.',
@@ -1363,7 +1363,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'svg-filter-scroller',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:59',
     title: 'SVG Filter Scroller',
     description:
       'Scroll velocity feeds an SVG displacement filter for chromatic, wavy type.',
@@ -1373,7 +1373,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'css-sprite-scrubbing',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:57',
     title: 'CSS Sprite Scrubbing',
     description:
       'A product frame sequence scrubbed by scroll timeline, with optional autoplay.',
@@ -1383,7 +1383,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'gsap-infinite-loop',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:57',
     title: 'GSAP Infinite Loops Without DOM Shuffle',
     description:
       'Vertical word carousel that loops forever without cloning or shuffling the DOM.',
@@ -1393,7 +1393,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'pixel-transition',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:56',
     title: 'Pixel Transitions with Generated SVG Masks',
     description:
       'Image crossfade driven by generated SVG pixel-mask sprites.',
@@ -1403,7 +1403,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'canvas-snow-banner',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:56',
     title: 'Canvas Snow Banner',
     description:
       'A canvas snow fall banner with wind sway, amount, and framerate controls.',
@@ -1413,7 +1413,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'canvas-pointer-lines',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:56',
     title: 'Configurable Canvas Pointer Lines',
     description:
       'A grid of strokes that lean toward the pointer, with optional spotlight masking.',
@@ -1423,7 +1423,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'cuisine-selector',
-    addedAt: '2026-11-09',
+    addedAt: '2026-10-20T21:56',
     title: 'Cuisine Selector with :has()',
     description:
       'Multi-select cuisine chips styled with CSS :has() for checked and focus states.',
@@ -1433,7 +1433,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'cooking-letters',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:15',
     title: 'Cooking Letters',
     description:
       'Every letter is a tiny CSS cube that rolls over in a sine-staggered wave.',
@@ -1443,7 +1443,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'input-dissolution',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:19',
     title: 'Input Dissolution',
     description:
       'Submitted text dissolves into grain via a clip-path sweep and an SVG turbulence filter.',
@@ -1453,7 +1453,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'intelligent-text-reveals',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:16',
     title: 'Intelligent Text Reveals',
     description:
       'Copy washes in behind a sweeping radial mask, then a signature draws itself in.',
@@ -1463,7 +1463,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'lil-loader',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:15',
     title: 'Lil Loader',
     description:
       'A tiny framed loader of glowing rings that rise, swell, and drift from pink to amber.',
@@ -1473,7 +1473,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'task-editing-heatmap',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:14',
     title: 'Task Editing Heatmap',
     description:
       'A day-by-hour grid of edits on one assignment, so late-night cramming stands out.',
@@ -1483,7 +1483,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'task-activity-timeline',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:15',
     title: 'Task Activity Timeline',
     description:
       'Group work on one task as a day-by-hour heatmap or per-group 24-hour tracks.',
@@ -1493,7 +1493,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'task-submission-scatter',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:16',
     title: 'Task Submission Scatter',
     description:
       'When each group handed in against a due-date line: early, on time, late, or missing.',
@@ -1503,7 +1503,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'wq-dashboard',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:19',
     title: 'Role Dashboards',
     description:
       'Admin, teacher, and student LMS dashboards behind a segmented role tab list.',
@@ -1513,7 +1513,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'animated-hover-disclosures',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:15',
     title: 'Animated Hover Disclosures',
     description:
       'Cards where the hovered or focused column grows via grid-template-columns to reveal copy.',
@@ -1523,7 +1523,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'morphing-disclosure',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:15',
     title: 'Exclusive Morphing Disclosure',
     description:
       'An exclusive <details> group whose open row detaches into a card as it springs open.',
@@ -1533,7 +1533,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'shimmer-accordion',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:20',
     title: 'Shimmer Accordion',
     description:
       'FAQ accordion that reveals each answer with a coloured gradient band sweeping the text.',
@@ -1543,7 +1543,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'quantity-picker',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:24',
     title: 'Quantity Picker',
     description:
       'Number stepper with rolling digits, an input on focus, and a shake when out of range.',
@@ -1553,7 +1553,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: '3d-theme-switch',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:19',
     title: 'Switchin\' Themes in 3D',
     description:
       'A theme switch whose surface turns like a cube face via a chained View Transition.',
@@ -1563,7 +1563,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'floating-squares-3d',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:16',
     title: 'Floating Squares 3D',
     description:
       'Colourful squares drift across a tilted 3D plane with feathered edges.',
@@ -1573,7 +1573,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'gooey-popover',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:18',
     title: 'Gooey Popover',
     description:
       'A native [popover] that oozes out of its round trigger through an SVG goo filter.',
@@ -1583,7 +1583,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'barrel-time-input',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:22',
     title: 'iOS Alarm Barrel Time Input',
     description:
       'iOS-style 3D barrel time picker you can drag, scroll, tap, or drive from the keyboard.',
@@ -1593,7 +1593,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'css-carousels',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:16',
     title: 'c(ss)arousel',
     description:
       'Radio-driven carousels where CSS handles fade, slide, thumbnail, and scale transitions.',
@@ -1603,7 +1603,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'liquid-slider',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:17',
     title: 'Liquid Glass Slider',
     description:
       'A native range input whose thumb swells into a gooey glass lens on press.',
@@ -1613,7 +1613,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'destination-slider',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:19',
     title: 'Destination Slider',
     description:
       'An SVG-skinned range input: the track bumps under the marker and a balloon pops up.',
@@ -1623,7 +1623,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'infinite-cover-flow',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:22',
     title: 'Infinite Cover Flow',
     description:
       'An endless 3D cover carousel you can scroll, drag, click, or drive with arrow keys — with a crisp or blurred floor mirror.',
@@ -1633,7 +1633,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scroll-driven-lens',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:15',
     title: 'Scroll-Driven Lens',
     description:
       'Swipeable lens gallery where the centred frame scales up, brightens, and flashes its caption.',
@@ -1643,7 +1643,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scroll-driven-video-masking',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:15',
     title: 'Scroll-Driven Video Masking',
     description:
       'A sticky video shows through scribbles and text that scrolling draws over it.',
@@ -1653,7 +1653,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'sticky-progressive-blur',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:17',
     title: 'Sticky Progressive Blur',
     description:
       'Stacked backdrop-filter layers pinned to the bottom blur images more as they scroll past.',
@@ -1663,7 +1663,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'scroll-image-comparison',
-    addedAt: '2026-11-09',
+    addedAt: '2026-11-09T13:17',
     title: 'Scroll Image Comparison',
     description:
       'Before/after slider driven by a view timeline on the range thumb, with a 3D layer view.',
@@ -1673,7 +1673,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'grid-reveal',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:35',
     title: 'Grid Reveal',
     description:
       'A loading grid for generated images that keeps splitting while it waits, then resolves into the picture.',
@@ -1683,7 +1683,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'apple-hello-effect',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:37',
     title: 'Apple Hello Effect',
     description:
       'A handwritten greeting that draws itself stroke by stroke, in English, Hindi, Spanish and Vietnamese.',
@@ -1693,7 +1693,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'pull-quote',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:37',
     title: 'Pull Quote',
     description:
       'A testimonial with hanging quote marks and a hairline to the author, linking to its source.',
@@ -1703,7 +1703,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'rail-toc',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:35',
     title: 'Rail TOC',
     description:
       "A table of contents with a paper plane that flies along a dashed rail to the section you're reading.",
@@ -1713,7 +1713,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'elastic-slider',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:37',
     title: 'Elastic Slider',
     description:
       'A slider that stretches like rubber past its ends, snaps magnetically to ticks and dodges its own label.',
@@ -1723,7 +1723,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'line-nav',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:38',
     title: 'Line Nav',
     description:
       'A table-of-contents rail of short lines where the active and hovered line stretch on a spring.',
@@ -1733,7 +1733,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'web-search',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:36',
     title: 'Web Search',
     description:
       'An AI search pill whose ring fills as sources stream in, with source cards, a typed-out answer and hover citations.',
@@ -1743,7 +1743,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'apple-carousel',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:37',
     title: 'Apple Carousel',
     description:
       'A looping scroll-snap gallery with springy tab and play controls, where the active dot doubles as the autoplay timer.',
@@ -1753,7 +1753,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'autoplay-tabs',
-    addedAt: '2026-11-22',
+    addedAt: '2026-11-22T23:04',
     title: 'Autoplay Tabs',
     description:
       'Standalone tab dots and a morphing play button, where the active dot stretches into the autoplay timer.',
@@ -1763,7 +1763,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'theme-selector',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:39',
     title: 'Theme Selector',
     description:
       'A row of miniature app previews, one per theme, with a ring that marks the one you pick.',
@@ -1773,7 +1773,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'task-list',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:41',
     title: 'Task List',
     description:
       'A checklist whose rows tick, strike through and flick, then spring down to the bottom once done.',
@@ -1783,7 +1783,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'emoji-reaction',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:41',
     title: 'Emoji Reaction',
     description:
       'A tapback button whose emoji bar sends copies of your pick floating up, and keeps them coming while held.',
@@ -1793,7 +1793,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'delete-button',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:43',
     title: 'Delete Button',
     description:
       'A bin that lifts its lid and slides out a confirm panel, asking for confirmation in place instead of a dialog.',
@@ -1803,7 +1803,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'lightbox',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:41',
     title: 'Lightbox',
     description:
       'A full-screen photo viewer that grows out of its thumbnail, with swipe, pinch-to-zoom, pan and pull-to-dismiss.',
@@ -1813,7 +1813,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'toast',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:44',
     title: 'Toast',
     description:
       'Squircle toasts on Sonner whose status icons pop and draw in, with promise toasts that morph from spinner to result.',
@@ -1823,7 +1823,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'fluid-orb',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:48',
     title: 'Fluid Orb',
     description:
       'An ambient WebGL orb whose colour patches drift and re-form, in the style of a voice-mode indicator.',
@@ -1833,7 +1833,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'avatar-rings',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:54',
     title: 'Avatar Rings',
     description:
       'A row of memoji avatars in thick coloured rings that pop in, nudge their neighbours on hover, and double as a keyboard-friendly picker.',
@@ -1843,7 +1843,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'avatar-bubbles',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:54',
     title: 'Avatar Bubbles',
     description:
       'A card clipping a loose cluster of pastel avatar circles that spring in, float, and lift on hover as they bleed off the edge.',
@@ -1853,7 +1853,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'avatar-orbit',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:54',
     title: 'Avatar Orbit',
     description:
       'Avatars spring out around a glowing centre, drift and lift on hover, with speech bubbles popping in beside them.',
@@ -1863,7 +1863,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'avatar-constellation',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:55',
     title: 'Avatar Constellation',
     description:
       'A large avatar disc ringed by app tiles that spring out from behind it, drift, follow the pointer by depth and pulse on click.',
@@ -1873,7 +1873,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'cloud-orbit',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T01:59',
     title: 'Cloud Orbit',
     description:
       'A cloud turns into an avatar with app chips orbiting in depth, swaps person, and folds back into the cloud.',
@@ -1883,7 +1883,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'usage-summary',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:06',
     title: 'Usage Summary',
     description:
       'Daily cost as stacked bars per model with tooltips, a previous-period delta and a budget meter that warns and flips to over.',
@@ -1893,7 +1893,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'context-window-meter',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:06',
     title: 'Context Window Meter',
     description:
       'A cell grid showing how full a model context window is, split by source, with a warning zone and a Compact action.',
@@ -1903,7 +1903,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'eval-race',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:09',
     title: 'Eval Race',
     description:
       'Models scoring the same eval set drawn as a race around a stadium track, with live standings, gaps and fastest lap.',
@@ -1913,7 +1913,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'eval-results',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:12',
     title: 'Eval Results',
     description:
       'A case grid for an eval run with outcome filters, a detail panel and a compare view of metrics and regressions.',
@@ -1923,7 +1923,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'run-trace',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:14',
     title: 'Run Trace',
     description:
       'An agent run as a zoomable flame graph of spans, or a breakdown of time, tokens and cost by name.',
@@ -1933,7 +1933,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'radar-chart',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:09',
     title: 'Radar Chart',
     description:
       'A filled polygon over a few axes with a dashed baseline and every member as a dot on each spoke, readable by hover or arrow keys.',
@@ -1943,7 +1943,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'match-field',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:12',
     title: 'Match Field',
     description:
       'A polar fit field where sectors are categories and distance from the centre is how well each person or bot matches, with a tinted strong-fit zone.',
@@ -1953,7 +1953,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'radial-dots',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:14',
     title: 'Radial Dots',
     description:
       'A daily or weekly cycle drawn as rings of dots, stacked outward per series, so you see when things happen and not just how many.',
@@ -1963,7 +1963,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tuff-accordion',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:09',
     title: 'Accordion & Collapsible',
     description:
       'Spring-height disclosure sections: a single or multiple accordion with icons and meta, and a standalone collapsible for reasoning.',
@@ -1973,7 +1973,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'rolling-number',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:05',
     title: 'Rolling Number',
     description:
       'An odometer-style number where each digit rolls on its own wheel, rightmost first, with plain, grouped, currency, percent and compact formats.',
@@ -1983,7 +1983,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'choice-controls',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:12',
     title: 'Choice Controls',
     description:
       'A recessed switch with I / O glyphs, a checkbox with a mixed state and a radio group with roving arrow-key focus.',
@@ -1993,7 +1993,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'prompt-suggestions',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:09',
     title: 'Prompt Suggestions',
     description:
       'Starter prompt cards for an empty chat and one-line follow-up chips with a refresh button.',
@@ -2003,7 +2003,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'conversation-list',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:12',
     title: 'Conversation List',
     description:
       'A chat sidebar with date groups, search, inline rename, pin, and undoable archive or delete.',
@@ -2013,7 +2013,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'response-feedback',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:14',
     title: 'Response Feedback',
     description:
       'Thumbs, copy and regenerate under an answer, with a reasons form or a 1-5 rating card and an undoable send.',
@@ -2023,7 +2023,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'slot-picker',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:09',
     title: 'Slot Picker',
     description:
       'Meeting-time picker an agent proposes: week or day view, suggested and busy slots, a time-zone switch and a confirm step.',
@@ -2033,7 +2033,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'agent-composer',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:10',
     title: 'Agent Composer',
     description:
       'Chat input for AI agents with an Ask / Plan / Act switch, model chip, token-counted context tray, @ file and / command menus, and a message queue while the agent streams.',
@@ -2043,7 +2043,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'deploy-timeline',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:10',
     title: 'Deploy Timeline',
     description:
       'Prompt and model versions on a rail over the eval score they shipped with, with regressions, rollbacks and a live canary line.',
@@ -2053,7 +2053,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tool-approval-queue',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:13',
     title: 'Tool Approval Queue',
     description:
       'Agent permission requests resolved one by one or in bulk, with payload previews, grant scopes, grouping by risk and an undo log.',
@@ -2063,7 +2063,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'blast-radius',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:15',
     title: 'Blast Radius',
     description:
       'Rings of hops around a leaked key or an agent, with the affected set traced back to the centre in red.',
@@ -2073,7 +2073,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tool-call-graph',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:13',
     title: 'Tool Call Graph',
     description:
       'One agent fanned out to its tools, with edges weighted by call volume, latency or error rate and a flowing hot path.',
@@ -2083,7 +2083,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'lap-timer',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T02:16',
     title: 'Lap Timer',
     description:
       'A pipeline run as a stopwatch: a sweeping hand, sector arcs coloured by split against best, and a live delta.',
@@ -2093,7 +2093,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'notification-bell',
-    addedAt: '2026-11-11',
+    addedAt: '2026-11-11T12:50',
     title: 'Notification Bell',
     description:
       'An iOS-style bell whose badge digits roll to the new count while the bell and its clapper swing.',
@@ -2103,7 +2103,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'thinking-text',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T08:56',
     title: 'Thinking Text',
     description:
       'An assistant status line: each step rises in letter by letter from a blur, a brightness wave runs through it, then it blurs away.',
@@ -2113,7 +2113,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'typewriter',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T08:56',
     title: 'Typewriter',
     description:
       'Types phrases with a human rhythm and the odd fixed typo, erases key by key or select-and-cut; the caret blinks once idle.',
@@ -2123,7 +2123,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'dynamic-text',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T08:58',
     title: 'Dynamic Text',
     description:
       'Physical letters: shared ones glide on an arc, old ones tip and fall, new ones drop in with a squash, digits roll like a counter.',
@@ -2133,7 +2133,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'voice-input',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T08:57',
     title: 'Voice Input',
     description:
       'A voice recorder whose waveform scrolls in as you talk, then settles right to left into a take you can play, send or discard.',
@@ -2143,7 +2143,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'unlock-face-id',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T08:59',
     title: 'Unlock Face ID',
     description:
       'A Face ID mark that draws in corner by corner; a scan band sweeps it, then it springs to a check or shakes red on a miss.',
@@ -2153,7 +2153,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'marker-text',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:01',
     title: 'Marker Text',
     description:
       'Phrases get marked by hand: a highlighter behind the text, then pen underlines, circles, boxes and strikes, one stroke at a time.',
@@ -2163,7 +2163,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'hold-button',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T08:59',
     title: 'Hold to Publish',
     description:
       'A pill you hold to confirm: the fill sweeps in with the label inverting under it, then it morphs into a circle and draws a check.',
@@ -2173,7 +2173,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'password-meter',
-    addedAt: '2026-12-11',
+    addedAt: '2026-12-11T00:08',
     title: 'Password Meter',
     description:
       'Shows how a password is coming along under any field: strength bars, or a length bar with a checklist that ticks itself.',
@@ -2183,7 +2183,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'password-strength',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:01',
     title: 'Password Strength',
     description:
       'Four bars fill one after another and walk from red to green, the strength word rises in, and the eye draws its own slash.',
@@ -2193,7 +2193,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'read-along',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:02',
     title: 'Read Along',
     description:
       'A pill slides word to word behind a sentence, its two edges on separate springs so it stretches as it travels.',
@@ -2203,7 +2203,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'morph-island',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T08:58',
     title: 'Morph Island',
     description:
       'A grey pill that springs between timer, upload and call, width first then height, while the content cross-fades with blur.',
@@ -2213,7 +2213,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'prompt-box',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:02',
     title: 'Prompt Box',
     description:
       'An AI prompt field that grows on a spring, spins Send into Stop and opens a shimmering status line while it answers.',
@@ -2223,7 +2223,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'command-button',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:04',
     title: 'Command Button',
     description:
       'A search pill that carries its shortcut; press the keys or click and it stretches open into a field, keycaps lighting up.',
@@ -2233,7 +2233,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'ghost-suggestion',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:04',
     title: 'Ghost Suggestion',
     description:
       'A note finishes its sentence in a dim colour with a Tab key; accept and each letter brightens with a small hop.',
@@ -2243,7 +2243,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'word-roll',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:06',
     title: 'Word Roll',
     description:
       'The last word rolls out letter by letter as the next rolls in from below, and its slot stretches on a spring.',
@@ -2253,7 +2253,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'streaming-reply',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:06',
     title: 'Streaming Reply',
     description:
       'A reply opens as a shimmering "Thinking" pill, then streams word by word, each rising out of a blur as the bubble grows.',
@@ -2263,7 +2263,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'jelly-slider',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:00',
     title: 'Jelly Slider',
     description:
       'Thumb stretches with speed; a value drop rises out of it through a goo filter, leans as you drag and melts back on release.',
@@ -2273,7 +2273,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'bottom-bar',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:03',
     title: 'Bottom Bar',
     description:
       'Mobile tab bar: the picked tab springs open to show its name, the pill stretches after it and the icon squashes and pops.',
@@ -2283,7 +2283,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'parallax-ticket',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:06',
     title: 'Parallax Ticket',
     description:
       'Layered ticket that tilts toward the cursor with parallax depth and a glare, then flips on a spring to show its code.',
@@ -2293,7 +2293,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'swipe-deck',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:05',
     title: 'Swipe Deck',
     description:
       'A card stack you throw left or right; the top card tilts where you grab it and the cards behind rise as you drag.',
@@ -2303,7 +2303,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tag-input',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:07',
     title: 'Tag Input',
     description:
       'Words turn into chips that grow to their width and pop in; removing one shrinks it away as the others slide over.',
@@ -2313,7 +2313,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'expand-card',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:07',
     title: 'Expand Card',
     description:
       'A row rides to the top and grows into a card, photo widening into a cover and details fading in as the others fall away.',
@@ -2323,7 +2323,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'file-drop',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:08',
     title: 'File Drop',
     description:
       'A drop zone that lifts when a file nears, gulps it, fills a ring around a rolling percentage and floods green with a drawn check.',
@@ -2333,7 +2333,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'like-burst',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:06',
     title: 'Like Burst',
     description:
       'The heart squashes, bounces back filled red and throws a ring of coloured dots while the like count rolls up by one.',
@@ -2343,7 +2343,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'sidebar-collapse',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:07',
     title: 'Sidebar Collapse',
     description:
       'A sidebar folds to an icon rail on a soft spring; the arrow turns over onto the logo and labels cascade back in on open.',
@@ -2353,7 +2353,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'goo-menu',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:04',
     title: 'Goo Menu',
     description:
       'A + that pours out liquid bubbles through an SVG goo filter; pick one and the + morphs into a toast.',
@@ -2363,7 +2363,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'number-stepper',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:08',
     title: 'Number Stepper',
     description:
       'A − / + row whose number rolls in the direction it moved, with a small kick when you press past the limit.',
@@ -2373,7 +2373,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'dynamic-menu',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:10',
     title: 'Dynamic Menu',
     description:
       'A pill with a two-line toggle that springs into a panel, lines turning to a cross as the links rise in.',
@@ -2383,7 +2383,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'rubber-dock',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:10',
     title: 'Rubber Dock',
     description:
       'A tab bar whose pill stretches like rubber between tabs and can be dragged; click the active tab and the dock morphs into its card.',
@@ -2393,7 +2393,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'toggle-switch',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:07',
     title: 'Toggle Switch',
     description:
       'An iOS-style switch whose knob stretches toward where it\'s going, then lands with a small bounce as the track fills.',
@@ -2403,7 +2403,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'loading-success',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T09:08',
     title: 'Loading to Success',
     description:
       'A submit pill that closes into a spinner, then opens into a green pill as a check draws itself, and settles back.',
@@ -2413,7 +2413,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'color-picker',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T20:22',
     title: 'Color Picker',
     description:
       'A swatch that springs open into a full picker, with a text field that morphs between hex, RGB, HSL and OKLCH, a live contrast grade and draggable saved swatches.',
@@ -2423,7 +2423,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'onboarding-checklist',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T20:19',
     title: 'Onboarding Checklist',
     description:
       'A setup checklist whose ring and rolling count follow every check; finished steps strike through and fold into a completed row, and the next step opens and takes focus.',
@@ -2433,7 +2433,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'profile-card',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:08',
     title: 'Profile Card',
     description:
       'A dark social profile card with gradient-painted cover art, a verified name, follower stats and a follow button that springs on press.',
@@ -2443,7 +2443,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'stacked-cards',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:09',
     title: 'Stacked Cards',
     description:
       'A column of cards that pin and stack as the page scrolls, each one shrinking as the next slides over it.',
@@ -2453,7 +2453,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'payment-status',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:10',
     title: 'Payment Status',
     description:
       'A payment card that moves through processing, verifying, success, failure and refund, drawing its checkmark and unfolding an itemised receipt.',
@@ -2463,7 +2463,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'wallet-card',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:11',
     title: 'Wallet Card',
     description:
       'A dark wallet card with a painted blue surface that catches a soft cyan shine following the pointer.',
@@ -2473,7 +2473,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'gooey-menu',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:10',
     title: 'Gooey Menu',
     description:
       'A dark pill dropdown that pours its options out as a liquid drop, melted together by an SVG goo filter.',
@@ -2483,7 +2483,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'orbital-loading-ring',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:11',
     title: 'Orbital Loading Ring',
     description:
       'A loading indicator with two counter-rotating orbits around a pulsing core.',
@@ -2493,7 +2493,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'intro-loader',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:09',
     title: 'Intro Loader',
     description:
       'An Apple-style welcome splash that blurs through greetings in many languages, tracks progress on a hairline and skips on Escape.',
@@ -2503,7 +2503,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'rocket-party-popper',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:12',
     title: 'Rocket Party Popper',
     description:
       'A launchpad rocket that lifts off on a flame and bursts into canvas confetti to reveal a milestone.',
@@ -2513,7 +2513,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'interactive-area-chart',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:12',
     title: 'Interactive Area Chart',
     description:
       'An SVG area chart that morphs point for point between date ranges and follows your pointer or the arrow keys with a spring-tracked crosshair and tooltip.',
@@ -2523,7 +2523,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'torque-dial',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:14',
     title: 'Torque Dial',
     description:
       'A rotary knob you drag, scroll or step with the keys, which keeps spinning after a flick until friction slows it to a stop.',
@@ -2533,7 +2533,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'shortcut-recorder',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Shortcut Recorder',
     description:
       'A shortcut field that records key combinations as animated key caps, warns before taking one that is already in use, and comes with a searchable cheatsheet.',
@@ -2543,7 +2543,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'theme-switch',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Theme Switch',
     description:
       'A light and dark toggle that swaps a sun and moon in one turn and hands the change back, so the page can reveal the new theme with a circle, eclipse, split or rise.',
@@ -2553,7 +2553,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'usage-meter',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Usage Meter',
     description:
       'A segmented storage meter that grows into view, rolls every number, and hatches the overflow once usage passes the plan limit.',
@@ -2563,7 +2563,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'dialog-card',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Dialog Card',
     description:
       'A card that grows into a quick look dialog, carrying its photo and copy on one spring and morphing back into place on close.',
@@ -2573,7 +2573,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'image-compare',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Image Compare',
     description:
       'A before and after slider whose divider follows the pointer, rubber-bands past the edges and swings a quarter turn when the orientation changes.',
@@ -2583,7 +2583,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'activity-timeline',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Activity Timeline',
     description:
       'An activity feed grouped by day, with pinned day labels, a line that draws in as rows appear and new updates that slide in at the top.',
@@ -2593,7 +2593,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'comment-thread',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Comment Thread',
     description:
       'A threaded discussion that nests and folds replies, rolls reaction counts, edits in place, autocompletes @mentions and morphs into a single resolved chip.',
@@ -2603,7 +2603,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'rolling-avatar-group',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Rolling Avatar Group',
     description:
       'An overlapping avatar stack that slides people in and out as they join or leave and rolls its +N overflow count the way it moved.',
@@ -2613,7 +2613,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'headline-reveal',
-    addedAt: '2026-11-12',
+    addedAt: '2026-11-12T21:31',
     title: 'Headline Reveal',
     description:
       'A headline that reveals itself word by word, each word rising out of a feathered clip as it sharpens from a blur.',
@@ -2623,7 +2623,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'chapter-player',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:23',
     title: 'Chapter Player',
     description:
       'A brand-film player with its chapters as buttons or a progress stepper that follow playback, over a tick ruler you can drag to scrub.',
@@ -2633,7 +2633,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'vanish-input',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:29',
     title: 'Vanish Input',
     description:
       'A command field whose text breaks into grain from right to left when you press Enter, with the caret already back at the start.',
@@ -2643,7 +2643,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'collapsible-toc',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:34',
     title: 'Collapsible TOC',
     description:
       'A docs layout whose “On this page” list slides out behind its own edge while the article re-centres and the toggle label morphs letter by letter.',
@@ -2653,7 +2653,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'control-slider',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:38',
     title: 'Control Slider',
     description:
       'Control Center tiles you drag from anywhere; past either end the tile stretches and narrows like rubber, then springs back.',
@@ -2663,7 +2663,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'quote-wall',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:42',
     title: 'Quote Wall',
     description:
       'Testimonials set as one running paragraph; point at a quote and the rest blur back while the author’s name slips in beside it.',
@@ -2673,7 +2673,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'stroke-transition',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:45',
     title: 'Stroke Transition',
     description:
       'A page transition painted with one fat SVG brush stroke that spirals over the page, swaps it underneath, then chases its own tail off screen.',
@@ -2683,7 +2683,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'emphasis-text',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:50',
     title: 'Emphasis Text',
     description:
       'Set emphasis word by word: a pill slides to the tapped word while the rest dims, and tapping again eases it through bold and light.',
@@ -2693,7 +2693,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'history-overview',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T05:52',
     title: 'History Overview',
     description:
       'Visited pages as one zoomable strip: the page shrinks back into a row of the others, you drag through them, and the one you pick zooms up to fill the screen.',
@@ -2703,7 +2703,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'funnel-chart',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T13:28',
     title: 'Funnel Chart',
     description:
       'A conversion funnel with curved drop-off bridges and loss chips between stages, readable by hover, press or the arrow keys.',
@@ -2713,7 +2713,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'package-box',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T13:34',
     title: 'Package Box',
     description:
       'A CSS 3D cardboard package: click and the tape splits, the flaps fold open, and a packing slip rises out and turns to face you.',
@@ -2723,7 +2723,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'accordion-page-transition',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T13:43',
     title: 'Accordion Page Transition',
     description:
       'The outgoing page clips into a centre slit while equal-height white slats shrink into Accordion’s concave logo, then the slit opens on the new page.',
@@ -2733,7 +2733,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'curtain-page-transition',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T13:44',
     title: 'Curtain Page Transition',
     description:
       'The current page scales to 81.66% against a dark stage, both pages slide up one viewport, then the incoming page scales back to 1.',
@@ -2743,7 +2743,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'day-rings',
-    addedAt: '2026-12-03',
+    addedAt: '2026-12-03T16:03',
     title: 'Day Rings',
     description:
       'Daily progress toward a goal as a row of rings, today last: each ring draws its share on load, a closed ring means the goal was met, and chevrons page back through earlier weeks.',
@@ -2753,7 +2753,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'streak-widget',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T13:55',
     title: 'Streak Widget',
     description:
       'A daily-goal streak: a compact flame tile with the day count, or the full widget with a glowing progress bar and a check for each day of the week.',
@@ -2763,7 +2763,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'blank-text',
-    addedAt: '2026-11-13',
+    addedAt: '2026-11-13T14:50',
     title: 'Blank Text',
     description:
       'Tap any word to turn it into a fill-in-the-blank: the word dissolves into a grey box that grows as you type, then turns blue with an elastic jump when right or red with a shake when not.',
@@ -2783,17 +2783,17 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'controller-blueprint',
-    addedAt: '2026-12-13',
+    addedAt: '2026-12-13T01:20',
     title: 'Controller Blueprint',
     description:
       'A controller as a technical sheet in dark, light and Qatar themes, with a trailer-style reveal: camera cuts, lines that draw themselves and labels that type in.',
-    tech: 'React · Motion',
+    tech: 'React · three.js · GLSL · SVG',
     categories: ['animation', 'effects'],
     page: ControllerBlueprintPage,
   },
   {
     slug: 'folder-burst',
-    addedAt: '2026-12-13',
+    addedAt: '2026-12-13T01:01',
     title: 'Folder Burst',
     description:
       'A folder that squashes when pressed, pops open and shoots a fan of colour with its contents riding up, then pulls everything back in.',
@@ -2803,7 +2803,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'bookmark-collect',
-    addedAt: '2026-12-13',
+    addedAt: '2026-12-13T01:03',
     title: 'Bookmark Collect',
     description:
       'A splash screen: the bookmark swells to black, cards stack up in a receding zigzag, and a small bookmark pulls them all in on its way to the centre.',
@@ -2813,7 +2813,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'terminal',
-    addedAt: '2026-12-12',
+    addedAt: '2026-12-12T02:26',
     title: 'Terminal',
     description:
       'Terminal UI in characters only: box-drawn tables and alerts, block bar charts, text spinners, expandable tool calls and badges, each in a window with a variant picker.',
@@ -2823,7 +2823,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'for-loop',
-    addedAt: '2026-12-12',
+    addedAt: '2026-12-12T02:03',
     title: 'For Loop',
     description:
       'A Java for loop you can run: retype the start and end in their badges, and a terminal prints every value of i, then says where the loop stopped and why.',
@@ -2833,7 +2833,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'card-stack',
-    addedAt: '2026-12-14',
+    addedAt: '2026-12-14T01:27',
     title: 'Card Stack',
     description:
       'A fanned stack of photo cards: drag the top one and it tilts in 3D, let go far enough or click it and it slides to the back.',
@@ -2843,7 +2843,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'chip-carousel',
-    addedAt: '2026-12-14',
+    addedAt: '2026-12-14T01:33',
     title: 'Chip Carousel',
     description:
       'Feature chips that roll up a coloured panel on autoplay while a stack of photo cards turns beside them, the active one captioned.',
@@ -2853,7 +2853,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'rolling-card-stack',
-    addedAt: '2026-12-14',
+    addedAt: '2026-12-14T01:32',
     title: 'Rolling Card Stack',
     description:
       'Feature cards stacked in narrowing tiers; drag the top one sideways, click one behind, or use the dots to roll the stack.',
@@ -2863,7 +2863,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'wheel-carousel',
-    addedAt: '2026-12-14',
+    addedAt: '2026-12-14T01:33',
     title: 'Wheel Carousel',
     description:
       'Labels on a turning arc beside a photo: scroll, drag or use the arrow keys to spin it with momentum, and the photo blurs into the picked one.',
@@ -2873,7 +2873,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'firefly-loader',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:35',
     title: 'Firefly Loader',
     description:
       'A glowing dot that sweeps over a row of resting ones; they swell as it passes and goo together as it leaves.',
@@ -2883,7 +2883,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'photo-fan',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:35',
     title: 'Photo Fan',
     description:
       'A closed photo stack that grows as you come near, turns side-on and deals out in 3D, and lifts the photo under the pointer with its label.',
@@ -2893,7 +2893,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'ruler-dial',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:35',
     title: 'Ruler Dial',
     description:
       'A number picker shaped like a ruler under a fixed needle: drag, flick or click a tick, and the digits roll and blur.',
@@ -2903,7 +2903,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'text-anatomy',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:35',
     title: 'Text Anatomy',
     description:
       'One email address that is also a name, a website and a handle: hover an icon and its part lights up with a dashed bracket.',
@@ -2913,7 +2913,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'walk-loader',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:35',
     title: 'Walk Loader',
     description:
       'A hunched little figure trudging on the spot while you wait, with a real walk cycle in pure CSS.',
@@ -2923,7 +2923,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'glide-header',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:59',
     title: 'Glide Header',
     description:
       'A header for three pages: tap an icon at the edge and it glides to the centre to become the title while the pill slides away.',
@@ -2933,7 +2933,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'invite-card',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:59',
     title: 'Invite Card',
     description:
       'A notification that reads as one sentence, with the two pictures set into the text like words and lines that rise in one by one.',
@@ -2943,7 +2943,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'neumorphic',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T23:43',
     title: 'Neumorphic',
     description:
       'A kit pressed out of one soft surface: card, title, subtitle, text, button, form input and collapse. Buttons sink in when you hold them.',
@@ -2953,7 +2953,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'glass-icon',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T23:43',
     title: 'Glass Icon',
     description:
       'Fourteen two-tone icons: a solid shape behind frosted glass. On hover the shape slides behind the pane, with its soft glow.',
@@ -2963,7 +2963,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'mushroom-buddy',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T23:33',
     title: 'Mushroom Buddy',
     description:
       'A 3D vinyl toy with twelve moods and eleven colours that sweeps into a blueprint of the simple shapes it is built from.',
@@ -2973,7 +2973,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'mood-avatar',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T22:10',
     title: 'Mood Avatar',
     description:
       'A flat coloured avatar with twelve cartoon expressions, where only the eyes move: they blink, glance, roll or nod off.',
@@ -2983,7 +2983,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'soft-field-group',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T22:06',
     title: 'Soft Field Group',
     description:
       'Fields stacked in one soft grey card: two inputs, or an input over a textarea, with icons or plain.',
@@ -2993,7 +2993,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'soft-input',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T22:06',
     title: 'Soft Input',
     description:
       'A soft grey one-line field whose plus turns into a cross, to clear it, once there is text.',
@@ -3003,7 +3003,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'soft-textarea',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T22:06',
     title: 'Soft Textarea',
     description:
       'The many-line soft field: a fixed height, with longer text scrolling inside its own scroll area.',
@@ -3013,7 +3013,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'room-sheet',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:59',
     title: 'Room Sheet',
     description:
       'A phone sheet for setting up a meeting room: name it, add people, pick a time, flip the switches and start.',
@@ -3023,7 +3023,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'charge-card',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:59',
     title: 'Charge Card',
     description:
       'A battery widget where the charge is a block of light that spills over the dark card and breathes while it fills.',
@@ -3033,7 +3033,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'waitlist-card',
-    addedAt: '2026-12-15',
+    addedAt: '2026-12-15T21:59',
     title: 'Waitlist Card',
     description:
       'A sign-up card with a collage tucked behind it that springs out, drifts with the pointer and bursts when someone joins.',
@@ -3043,7 +3043,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'dnd-math',
-    addedAt: '2026-11-14',
+    addedAt: '2026-11-14T18:15',
     title: 'Drag & Drop Math',
     description:
       'Work a word problem out step by step: drag in equation blocks, type steps with units, carry results into the next step or a Σ sum, then score every step with partial credit.',
@@ -3053,7 +3053,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'glyph-write',
-    addedAt: '2026-11-14',
+    addedAt: '2026-11-14T12:35',
     title: 'Glyph Write',
     description:
       'A filled logo glyph written stroke by stroke in the style of Apple\'s Hello screen, revealed through a mask so the final mark matches the traced shape.',
@@ -3063,7 +3063,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'magic-transform',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T14:22',
     title: 'Magic Transform',
     description:
       'Documents slide into a glowing portal, shred into pixels at the beam, and burst out the other side as tidy chips.',
@@ -3073,7 +3073,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'deck-card',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T14:22',
     title: 'Deck Card',
     description:
       'A flashcard deck tile whose … menu springs open, drops its rows in one by one and slides a stretchy highlight between them.',
@@ -3083,7 +3083,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'conjugation-table',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T14:22',
     title: 'Conjugation Table',
     description:
       'A scroll-snapping verb wheel above a card of six present-tense forms, each with a speaker that reads it aloud.',
@@ -3093,7 +3093,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'image-pin',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T14:22',
     title: 'Image Pin',
     description:
       'Draw rectangle and circle targets on an image with Konva, then drop a pin to test whether it lands inside one.',
@@ -3103,7 +3103,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'conjugation-quiz',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T14:22',
     title: 'Conjugation Quiz',
     description:
       'Multiple choice for verb forms: the prompt blur-slides between questions, choices drop in, the right answer pops and a wrong pick shakes.',
@@ -3113,7 +3113,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'image-pin-empty',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T16:15',
     title: 'Image Pin Empty',
     description:
       'Centre empty-picture SVG: guides, L-bracket mark, and label. Outer corner brackets live in CornerFrame.',
@@ -3123,7 +3123,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'blur-load',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T17:49',
     title: 'Blur Load',
     description:
       'Progressive LQIP: tiny background preview, pulsing overlay, then a 200ms fade of the high-res image — next to a blank-box scanline load.',
@@ -3133,7 +3133,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'corner-frame',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T17:49',
     title: 'Corner Frame',
     description:
       'Four thick rounded L-brackets on a box — corners only. Tune arm length, stroke width, and bend radius.',
@@ -3143,7 +3143,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'pin-shatter',
-    addedAt: '2026-11-17',
+    addedAt: '2026-11-17T20:41',
     title: 'Pin Shatter',
     description:
       'Drag the pin onto an image and click it: it pops into small matte rubber balls that bounce off the edges and each other, then fade away.',
@@ -3153,7 +3153,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'dynamic-island',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:33',
     title: 'Dynamic Island',
     description:
       'An iPhone-style island that springs between size presets, with content that blurs in for each state.',
@@ -3163,7 +3163,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'morph-popover',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:36',
     title: 'Morph Popover',
     description:
       'A button that springs open into a note form, its label sliding into place as the placeholder.',
@@ -3173,7 +3173,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'expandable-screen',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:36',
     title: 'Expandable Screen',
     description: 'A pill-shaped card that morphs into a full-screen view and back.',
     tech: 'React · Motion',
@@ -3182,7 +3182,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'cult-dock',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:35',
     title: 'Cult Dock',
     description: 'A macOS-style dock whose cards magnify near the pointer and bounce while open.',
     tech: 'React · Motion',
@@ -3191,7 +3191,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'cutout-card',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:37',
     title: 'Cutout Card',
     description: 'A media card with badges set into concave cutouts and an action that fades up on hover or focus.',
     tech: 'React · Motion',
@@ -3200,7 +3200,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'organic-card',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:37',
     title: 'Organic Card',
     description: 'A content card with a curved footer notch that widens on hover.',
     tech: 'React · Tailwind',
@@ -3209,7 +3209,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'expandable',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:37',
     title: 'Expandable',
     description:
       'Cards that spring from a collapsed size to an expanded one and reveal content with fade, slide and blur presets.',
@@ -3219,7 +3219,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'feature-carousel',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:38',
     title: 'Feature Carousel',
     description:
       'A four-step feature showcase that auto-advances, springing screenshots in and out under a cursor-following glow.',
@@ -3229,7 +3229,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'gateway-endpoint-illustration',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:39',
     title: 'Gateway Endpoint Illustration',
     description: 'A decorative SVG of one endpoint fanning out through a hub to four model providers.',
     tech: 'React · SVG',
@@ -3238,7 +3238,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'illustration-cursor',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:40',
     title: 'Illustration Cursor',
     description: 'Named collaborator cursors that blur in and drift gently in place.',
     tech: 'React',
@@ -3247,7 +3247,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'mock-browser-window',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:40',
     title: 'Mock Browser Window',
     description:
       'A Chrome or Safari window frame with an optional address bar and sidebar, for framing screenshots and demos.',
@@ -3257,7 +3257,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'deploy-globe',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:39',
     title: 'Deploy Globe',
     description:
       'A wireframe half-globe where glowing paths race from the pole to each region node and ripple on arrival.',
@@ -3267,7 +3267,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'mac-keyboard',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:41',
     title: 'Mac Keyboard',
     description: 'A laptop keyboard illustration with a function row and arrow cluster whose keys press on click.',
     tech: 'React · Tailwind',
@@ -3276,7 +3276,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'phone-frame',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:41',
     title: 'Phone Frame',
     description:
       'A phone mockup with a metal frame, live status bar and a tappable island that springs between four size presets.',
@@ -3286,7 +3286,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'loading-carousel',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:41',
     title: 'Loading Carousel',
     description:
       'A rotating carousel of loading tips with per-tip progress bars that pauses on hover or focus.',
@@ -3296,7 +3296,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'speech-bubble',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:42',
     title: 'Speech Bubble',
     description: 'A pill-shaped chat bubble with a curved tail and an optional blinking caret, recoloured through two CSS variables.',
     tech: 'React · Tailwind',
@@ -3305,7 +3305,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'morphing-speech-bubble',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T15:46',
     title: 'Morphing Speech Bubble',
     description: 'An avatar whose speech bubble springs to the size of each new message while the text blurs from old to new.',
     tech: 'React · Motion',
@@ -3314,7 +3314,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'star-border',
-    addedAt: '2026-11-21',
+    addedAt: '2026-11-21T16:05',
     title: 'Star Border',
     description: 'A button with a star of light running around its border, a quick lap on hover and a pulse from wherever you press.',
     tech: 'React · Canvas',
@@ -3323,7 +3323,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'blur-stack-title',
-    addedAt: '2026-12-01',
+    addedAt: '2026-12-01T23:35',
     title: 'Blur Stack Title',
     description: 'Stacked title words sharpen out of a heavy blur one after another, each stepped right, then blur away top first.',
     tech: 'React · Motion',
@@ -3332,7 +3332,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'typing-bubble',
-    addedAt: '2026-12-01',
+    addedAt: '2026-12-01T23:36',
     title: 'Typing Bubble',
     description: 'A media card with a glowing blue message bubble that types its caption out and grows a line at a time.',
     tech: 'React · Motion',
@@ -3341,7 +3341,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'photos-viewer',
-    addedAt: '2026-12-01',
+    addedAt: '2026-12-01T23:51',
     title: 'Photos Viewer',
     description: 'The iOS Photos photo screen with glass buttons, a filmstrip that widens the current photo, and a press-and-hold menu.',
     tech: 'React · Motion',
@@ -3350,7 +3350,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'instagram-post',
-    addedAt: '2026-12-01',
+    addedAt: '2026-12-01T23:52',
     title: 'Instagram Post',
     description: 'An Instagram feed post with story ring, verified badge, counts and save; double-tap the photo for the heart burst.',
     tech: 'React · Motion',
@@ -3359,7 +3359,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'petal-color-picker',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T22:58',
     title: 'Petal Color Picker',
     description: 'A toolbar button that blooms a glass flower of overlapping colour petals; petals grow on hover and the flower folds back into the button when you pick one.',
     tech: 'React · Motion',
@@ -3368,7 +3368,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'smear-card-stack',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T22:59',
     title: 'Smear Card Stack',
     description: 'A looping card stack: swipe or tap the top card off on a spring while the next flips over, or pull it to stretch a rainbow smear that springs back.',
     tech: 'React · Motion',
@@ -3377,7 +3377,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'activity-bars',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T22:59',
     title: 'Activity Bars',
     description:
       'A dense chart of thin bars where an orange scrub line shows each day, then springs through a capsule into a dot with the live time when the pointer leaves the bars.',
@@ -3387,7 +3387,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'swatch-ramp',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:01',
     title: 'Swatch Ramp',
     description: 'A ramp of overlapping grey swatches where the one under the pointer rises into a tilted card with its value and its neighbours step up with a falloff.',
     tech: 'React · CSS transitions',
@@ -3396,7 +3396,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'product-picks',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:00',
     title: 'Product Picks',
     description: 'A row of product cards in a chat reply: picks turn green with a check, Buy slides in, and a checkout sheet springs up and ends in a completed line.',
     tech: 'React · Motion',
@@ -3405,7 +3405,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'tree-sidebar',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:00',
     title: 'Tree Sidebar',
     description: 'A file-tree sidebar with curved indent guides where the hovered row cross-fades in a rounded highlight with its actions and chevrons fold groups with a quick height tween.',
     tech: 'React · Motion',
@@ -3414,7 +3414,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'reveal-line-chart',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:03',
     title: 'Reveal Line Chart',
     description:
       'A dark line chart that draws itself in, then trails your pointer so the yellow line, its glowing area and a grey comparison line end where you point.',
@@ -3424,7 +3424,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'location-globe',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:02',
     title: 'Location Globe',
     description:
       'A dark three.js globe with glowing pins; choosing one turns and flies the globe in while a place card slides in from the right, and closing it zooms back out.',
@@ -3434,7 +3434,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'undo-delete-button',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:00',
     title: 'Undo Delete Button',
     description:
       'A red delete pill that turns into a pale Cancel pill when pressed, its trash disc flying up into a countdown badge whose digits roll down to zero before the delete commits.',
@@ -3444,7 +3444,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'silent-switch',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:01',
     title: 'Silent Switch',
     description:
       'The iPhone ring / silent pill as a switch: going silent widens it with a springy overshoot and grows a red knob around the crossed-out bell, going back swings the bell.',
@@ -3454,7 +3454,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'clip-path-tabs',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:02',
     title: 'Clip-path Tabs',
     description:
       'Tabs with a blue pill that slides to the clicked tab, a clipped copy of the row so the labels turn white exactly where the pill covers them.',
@@ -3464,7 +3464,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'spec-callouts',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:03',
     title: 'Spec Callouts',
     description:
       'A button that annotates itself on hover: elbow lines draw out of it and chips with its font, shape, padding and colour fade in one after another, then retract on leave.',
@@ -3474,7 +3474,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'audio-scrubber',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:04',
     title: 'Audio Scrubber',
     description:
       'A dark audio pill whose track, when pressed and dragged, grows to full width and thickens while the pill expands to show elapsed and remaining time, collapsing on release.',
@@ -3484,7 +3484,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'collapsing-app-header',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:04',
     title: 'Collapsing App Header',
     description: 'An iPhone app profile whose header fades and blurs under a frosted top bar as you scroll, tinting it with the icon’s colour, while a compact title and Follow pop into the bar.',
     tech: 'React · Motion',
@@ -3493,7 +3493,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'leak-alert',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:05',
     title: 'Leak Alert',
     description: 'An alert panel with a line-art pipe whose joint slides open on a loop while yellow particles pack the gap and spurt out of it.',
     tech: 'React · Canvas',
@@ -3502,7 +3502,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'spatial-notes',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:04',
     title: 'Spatial Notes',
     description: 'A draggable board of notes where a document card grows into a full page and shrinks home, with an archive toast and a photo tidy.',
     tech: 'React · Motion',
@@ -3511,7 +3511,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'knowledge-graph',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:06',
     title: 'Knowledge Graph',
     description:
       'An Obsidian-style force graph of linked notes: hover lights a note’s neighbours in purple, click glides it to the centre and swaps the detail panel, drag pulls the web around.',
@@ -3521,7 +3521,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'post-deck',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:05',
     title: 'Post Deck',
     description: 'Blog post cards stacked in perspective that slide forward one by one as you scroll or drag the timeline, with a list view whose hover preview trails the cursor.',
     tech: 'React · Motion',
@@ -3530,7 +3530,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'chat-minimap',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:09',
     title: 'Chat Minimap',
     description: 'A chat transcript whose questions fly into a compact index above the composer while the rest blurs; pick one and the chat scrolls to it and highlights it.',
     tech: 'React · Motion',
@@ -3539,7 +3539,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'drum-slider',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:09',
     title: 'Drum Slider',
     description:
       'A range slider whose value reads out on 3D drums, each digit spinning on its own ten-sided wheel to the next as you drag.',
@@ -3549,7 +3549,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'reaction-bubble',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:09',
     title: 'Reaction Bubble',
     description: 'A black reaction bar under a purple bubble whose icon melts into the picked reaction through a goo filter, landing with a small overshoot.',
     tech: 'React · Motion · SVG filter',
@@ -3558,7 +3558,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'card-zoom-transition',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:07',
     title: 'Card Zoom Transition',
     description: 'Writing cards that open into an article which grows out of the clicked card, its preview landing as the hero while the page fades, and shrinks back into the card on Back.',
     tech: 'React · Motion · WAAPI',
@@ -3567,7 +3567,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'siri-glow',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:13',
     title: 'Siri Glow',
     description:
       'The assistant edge glow on an iPhone: a multicolour wash floods in from the side, settles into a band round the screen edges that flows and breathes, then fades.',
@@ -3577,7 +3577,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'build-preview-card',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:12',
     title: 'Build Preview Card',
     description: 'An editor card types pastel code-skeleton bars and scrolls, then slides to a wireframe whose boxes draw in dashed blue and settle grey, on a loop.',
     tech: 'React · Motion',
@@ -3586,7 +3586,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'image-strip',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:12',
     title: 'Image Strip',
     description: 'A sideways strip of tall image panels you drag, flick or scroll; each panel swells near the focus and shrinks toward the edges as the row coasts past.',
     tech: 'React · Motion',
@@ -3595,7 +3595,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'card-customizer',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:12',
     title: 'Card Customizer',
     description: 'A wallet card whose Customize button opens a swatch grid underneath; the card slides up to make room and recolours as you pick.',
     tech: 'React · Motion',
@@ -3604,7 +3604,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'easing-rings',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:12',
     title: 'Easing Rings',
     description:
       'An easing visualiser where arrows drop on the chosen curve, the floor tilts into an ellipse and a speed-shaped card sweeps round, leaving a cyan-to-violet field of arrows.',
@@ -3614,7 +3614,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'blob-card-rail',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:15',
     title: 'Blob Card Rail',
     description: 'A sideways card rail where a yellow disc swells and trails the cursor behind the bio text on a spring, and a big word morphs into the next letter by letter.',
     tech: 'React · Motion',
@@ -3623,7 +3623,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'proximity-glow-window',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:16',
     title: 'Proximity Glow Window',
     description:
       'A dark window ringed by draggable app icons; each lights the nearest stretch of the window border in its own colour, brighter as it nears, and springs home when let go.',
@@ -3633,7 +3633,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'split-match-cut',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:11',
     title: 'Split Match Cut',
     description: 'Two shots split by a hard vertical seam: the next shot slides in from the right, both halves hold, then the seam wipes across and hands the frame over, in a loop.',
     tech: 'React · Motion',
@@ -3642,7 +3642,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'video-card',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:13',
     title: 'Video Card',
     description: 'A video watch card with a match cut playing in it, where Subscribe morphs into Subscribed, liking fills the thumb and rolls the count, and “…more” opens the description.',
     tech: 'React · Motion',
@@ -3651,7 +3651,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'pin-card',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:14',
     title: 'Pin Card',
     description: 'A tall pin with frosted back and visual-search buttons and a red Save that blurs into Saved, with a stacked title that sharpens in over its top edge.',
     tech: 'React · Motion',
@@ -3660,7 +3660,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   },
   {
     slug: 'shared-album-player',
-    addedAt: '2026-12-02',
+    addedAt: '2026-12-02T23:15',
     title: 'Shared Album Player',
     description: 'The iOS shared-album viewer around a clip, with play, mute, a draggable scrubber that advances while playing, a filmstrip that slides the current clip to the centre, and a comment bar.',
     tech: 'React · Motion',
