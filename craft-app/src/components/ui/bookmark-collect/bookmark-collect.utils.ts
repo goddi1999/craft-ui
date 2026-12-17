@@ -1,25 +1,33 @@
-import { CARD, DEPTH, SPOTS, VANISH } from './bookmark-collect.constants'
+import { cubicBezier } from 'motion/react'
 
-/** Card `index` seen from `depth` cards behind the newest: pulled toward the vanishing point. */
-export function cardTransform(index: number, depth: number) {
-  const scale = 1 / (1 + DEPTH * depth)
-  const [x, y] = SPOTS[index]
-  const cx = VANISH[0] + (x - VANISH[0]) * scale
-  const cy = VANISH[1] + (y - VANISH[1]) * scale
-  return `translate(${(cx - CARD / 2).toFixed(1)}px, ${(cy - CARD / 2).toFixed(1)}px) scale(${scale.toFixed(3)})`
+export const easeOut = cubicBezier(0.23, 1, 0.32, 1)
+export const easeInOut = cubicBezier(0.77, 0, 0.175, 1)
+/** Goes a little past its target and comes back. */
+export const easeOutBack = cubicBezier(0.34, 1.5, 0.64, 1)
+/** Pulls back a little, then accelerates into the target without slowing down. */
+export const easeInBack = (t: number) => t * t * (2.1 * t - 1.1)
+
+export const mix = (from: number, to: number, progress: number) => from + (to - from) * progress
+
+/** How far `time` is through a step, from 0 to 1. */
+export const progressOf = (time: number, start: number, duration: number) =>
+  Math.min(1, Math.max(0, (time - start) / duration))
+
+/** Start times for `count` items whose gaps shrink evenly from the first to the last. */
+export function accelerate(
+  start: number,
+  count: number,
+  [first, last]: readonly [number, number],
+): number[] {
+  const times = [start]
+  for (let i = 1; i < count; i++) {
+    times.push(times[i - 1] + mix(first, last, (i - 1) / Math.max(1, count - 2)))
+  }
+  return times
 }
 
-/** A card shrunk onto a point, as it disappears into the bookmark. */
-export const intoPoint = (x: number, y: number) =>
-  `translate(${x - CARD / 2}px, ${y - CARD / 2}px) scale(0.1)`
+type Pose = { x: number; y: number; scaleX: number; scaleY: number; rotate?: number }
 
-export const iconAt = ([x, y]: readonly [number, number], scale = 1) =>
-  `translate(${x}px, ${y}px) scale(${scale})`
-
-/** Smoothstep, close enough to the icon's ease-in-out to aim the streaks at it. */
-export const smooth = (t: number) => t * t * (3 - 2 * t)
-
-export const cardBackground = ([from, to]: readonly [string, string]) =>
-  `radial-gradient(circle at 70% 28%, rgb(255 255 255 / 0.55) 0 14%, transparent 15%), linear-gradient(150deg, ${from}, ${to})`
-
-export const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms))
+/** An element centred on x/y. */
+export const toTransform = ({ x, y, scaleX, scaleY, rotate = 0 }: Pose) =>
+  `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) translate(-50%, -50%) rotate(${rotate.toFixed(2)}deg) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`

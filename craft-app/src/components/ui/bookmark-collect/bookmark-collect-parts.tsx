@@ -1,9 +1,10 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { CARD, CARD_ART, ICON_START, SPOTS, STREAKS } from './bookmark-collect.constants'
-import { cardBackground, iconAt } from './bookmark-collect.utils'
+import { CARD, MARK, SPOTS, STREAKS } from './bookmark-collect.constants'
+import type { BookmarkCollectPart, BookmarkCollectSlotSize } from './bookmark-collect.types'
+import { BookmarkCollectSlotContext } from './use-bookmark-collect-slot'
 
 /** The clean grey button that starts the animation. */
 export function TriggerButton({ className, ...props }: ComponentProps<'button'>) {
@@ -24,7 +25,7 @@ export function TriggerButton({ className, ...props }: ComponentProps<'button'>)
 }
 
 /** A bookmark: rounded top, notch at the bottom. */
-export function BookmarkGlyph({ className }: { className?: string }) {
+function BookmarkGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 80 100" aria-hidden className={className} fill="currentColor">
       <path d="M0 14Q0 0 14 0H58Q80 0 80 22V100L40 72L0 100Z" />
@@ -43,43 +44,70 @@ export function Splash() {
   )
 }
 
-export function Cards() {
+type SlotProps = BookmarkCollectSlotSize & {
+  part: BookmarkCollectPart
+  className?: string
+  style?: CSSProperties
+  children: ReactNode
+}
+
+/** A card-shaped hole that the timeline moves. What is inside never affects how it moves. */
+function Slot({ part, width, height, className, style, children }: SlotProps) {
   return (
-    <>
-      {SPOTS.map((_, i) => (
-        <span
-          key={i}
-          data-part="card"
-          className="absolute top-0 left-0 origin-center rounded-[20px] opacity-0 shadow-[0_6px_16px_rgb(0_0_0/0.45)]"
-          style={{ width: CARD, height: CARD, background: cardBackground(CARD_ART[i]) }}
-        />
-      ))}
-    </>
+    <div
+      data-part={part}
+      className={cn('absolute top-0 left-0 opacity-0', className)}
+      style={{ ...style, width, height }}
+    >
+      <div className="size-full overflow-hidden rounded-[inherit] *:size-full [&>img]:max-w-none [&>img]:object-cover">
+        <BookmarkCollectSlotContext value={{ width, height }}>{children}</BookmarkCollectSlotContext>
+      </div>
+    </div>
   )
 }
 
-/** The small white bookmark, with the streak cards that warp into it. */
-export function Icon() {
+type CardsProps = { cards: ReactNode[] }
+
+/** The stack that builds up, card by card. */
+export function StackCards({ cards }: CardsProps) {
+  return SPOTS.map((_, i) => (
+    <Slot
+      key={i}
+      part="card"
+      width={CARD}
+      height={CARD}
+      className="rounded-[20px] shadow-[0_6px_16px_rgb(0_0_0/0.45)]"
+    >
+      {cards[i % cards.length]}
+    </Slot>
+  ))
+}
+
+/** The cards that rush past during the pull. The larger one is, the nearer, the softer. */
+export function StreakCards({ cards }: CardsProps) {
+  return STREAKS.map(([, , size, card], i) => (
+    <Slot
+      key={i}
+      part="streak"
+      width={size}
+      height={size}
+      className="z-10 rounded-[18px]"
+      style={{ filter: `blur(${(size / 30).toFixed(1)}px)` }}
+    >
+      {cards[card % cards.length]}
+    </Slot>
+  ))
+}
+
+/** The small white bookmark that swallows everything. */
+export function Mark() {
   return (
     <div
-      data-part="icon"
-      className="absolute top-0 left-0 z-20 opacity-0"
-      style={{ transform: iconAt(ICON_START, 0.5) }}
+      data-part="mark"
+      className="absolute top-0 left-0 z-20 text-white opacity-0"
+      style={{ width: MARK.width }}
     >
-      {STREAKS.map(([, , size, art], i) => (
-        <span
-          key={i}
-          data-part="streak"
-          className="absolute top-0 left-0 rounded-[18px] opacity-0 blur-[3px]"
-          style={{
-            width: size,
-            height: size,
-            margin: -size / 2,
-            background: cardBackground(CARD_ART[art]),
-          }}
-        />
-      ))}
-      <BookmarkGlyph className="relative -mt-[21px] -ml-[17px] w-[34px] text-white" />
+      <BookmarkGlyph className="block w-full" />
     </div>
   )
 }

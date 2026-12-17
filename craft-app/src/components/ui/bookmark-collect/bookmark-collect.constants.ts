@@ -1,6 +1,3 @@
-export const EASE_OUT = [0.23, 1, 0.32, 1] as const
-export const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const
-
 /** The phone screen, in px. Every position below is in this space. */
 export const SCREEN = { width: 232, height: 472 } as const
 export const CARD = 116
@@ -24,29 +21,10 @@ export const SPOTS = [
 export const VANISH = [90, 24] as const
 export const DEPTH = 0.16
 
-/** The small bookmark: where it pops in and where it ends, centre x/y. */
-export const ICON_START = [116, 410] as const
-export const ICON_END = [116, 236] as const
+/** The small bookmark: size, and its centre where it pops in and where it ends. */
+export const MARK = { width: 34, x: 116, low: 434, high: 236 } as const
 
-/** Card art from the app palette: two-stop gradients. */
-export const CARD_ART = [
-  ['#f08a24', '#e152b0'],
-  ['#3b93f0', '#8b5cf6'],
-  ['#3ecf8e', '#2fbfa0'],
-  ['#f0b429', '#e8483f'],
-  ['#c27aff', '#3b93f0'],
-  ['#00d1b2', '#8ee000'],
-  ['#e8483f', '#f08a24'],
-  ['#8b5cf6', '#e152b0'],
-  ['#2fbfa0', '#3b93f0'],
-  ['#e152b0', '#f0b429'],
-  ['#8ee000', '#3ecf8e'],
-  ['#3b93f0', '#00d1b2'],
-  ['#f08a24', '#f0b429'],
-  ['#c27aff', '#e8483f'],
-] as const
-
-/** Streak cards that warp in during the pull: start centre, size, art index. */
+/** Cards that rush past the viewer during the pull: start centre, size, card index. */
 export const STREAKS = [
   [40, -40, 130, 3],
   [190, -30, 150, 7],
@@ -70,4 +48,65 @@ export const STREAKS = [
   [90, 80, 108, 0],
   [230, 60, 140, 9],
   [50, -60, 124, 6],
+] as const
+
+/** The run, in ms from the click. */
+export const TIME = {
+  /** The splash bookmark winds up, then swells until the screen is black. */
+  windUp: 110,
+  swell: 300,
+  /** The first card stands alone, then the others cascade in on top of it. */
+  firstCard: 310,
+  cascade: 1250,
+  land: 260,
+  recede: 300,
+  mark: 2650,
+  markPop: 340,
+  /** Everything before this is the stack, everything after it the pull. */
+  pull: 3450,
+  leave: 380,
+  streaks: 3640,
+  streak: 700,
+  rise: 4200,
+  riseFor: 1500,
+  end: 6100,
+} as const
+
+/** Gap before the next one, first and last, in ms: both cascades speed up as they go. */
+export const CASCADE_GAP = [170, 70] as const
+export const LEAVE_GAP = [110, 45] as const
+export const STREAK_GAP = [90, 45] as const
+
+/** How far things go beyond the plain path from A to B. */
+export const PUSH = {
+  /** Depth the resting stack keeps drifting back, so the hold is never frozen. */
+  drift: 0.45,
+  /** Sideways bow of a flying card, in px. */
+  cardBow: 22,
+  streakBow: 30,
+  /** Stretch and blur (px) of a stack card at full speed. */
+  stretch: 0.7,
+  blur: 3,
+  /** The bookmark: sink before it rises (px), bulge per gulp, and how much it has grown. */
+  sink: 12,
+  gulp: 0.2,
+  grown: 0.14,
+} as const
+
+/** Default card art from the app palette: two-stop gradients. */
+export const CARD_ART = [
+  ['#f08a24', '#e152b0'],
+  ['#3b93f0', '#8b5cf6'],
+  ['#3ecf8e', '#2fbfa0'],
+  ['#f0b429', '#e8483f'],
+  ['#c27aff', '#3b93f0'],
+  ['#00d1b2', '#8ee000'],
+  ['#e8483f', '#f08a24'],
+  ['#8b5cf6', '#e152b0'],
+  ['#2fbfa0', '#3b93f0'],
+  ['#e152b0', '#f0b429'],
+  ['#8ee000', '#3ecf8e'],
+  ['#3b93f0', '#00d1b2'],
+  ['#f08a24', '#f0b429'],
+  ['#c27aff', '#e8483f'],
 ] as const
