@@ -5,6 +5,8 @@ import type { BuddyExpression } from '../mushroom-buddy.types'
 export type BodyPose = {
   /** Height over the ground. */
   lift: number
+  /** Tips the whole body back, legs and all; -90 lies flat on the back. */
+  pitch: number
   /** Share of its height it is pressed down by. */
   squash: number
   /** The same for everything above the hips; the legs keep their length. */
@@ -39,23 +41,32 @@ export type BuddyPose = {
   body: BodyPose
   eyes: readonly [left: EyeShape, right: EyeShape]
   mouth: MouthShape
+  effects: Effects
 }
 
 /** What a mood adds over time: to the body, and to where both eyes look. */
 export type Motion = (seconds: number) => {
   body?: Partial<BodyPose>
+  mouth?: Partial<MouthShape>
   look?: readonly [x: number, y: number]
 }
+
+/** What leaves the face, 0 to 1: the Zs of sleep, tears thrown by laughter, tears welling up. */
+export type Effects = { zs: number; tears: number; pools: number }
 
 type Mood = {
   body?: Partial<BodyPose>
   eyes?: Partial<EyeShape> | readonly [Partial<EyeShape>, Partial<EyeShape>]
   mouth?: Partial<MouthShape>
+  effects?: Partial<Effects>
   motion: Motion
 }
 
+export const NO_EFFECTS: Effects = { zs: 0, tears: 0, pools: 0 }
+
 export const BODY: BodyPose = {
   lift: 0,
+  pitch: 0,
   squash: 0,
   press: 0,
   lean: 0,
@@ -228,9 +239,94 @@ const MOODS: Record<BuddyExpression, Mood> = {
       }
     },
   },
+  // a long yawn with the head back, then it droops, and a Z or two get away
+  yawn: {
+    body: { headPitch: -10, leftArm: 16, rightArm: 16, lean: -2 },
+    eyes: [
+      { lid: -0.55, lower: -0.8, lidTilt: -0.15 },
+      { lid: -0.3, lower: -0.8, lidTilt: -0.15 },
+    ],
+    mouth: { width: 0.4, curve: -0.08, open: 0.2, billWidth: 0.9, billHeight: 0.8 },
+    effects: { zs: 0.85 },
+    motion: (t) => {
+      const wide = now(t, 5.2, 0.55)
+      return {
+        // the whole bill stretches with the mouth, so that the lips stay inside it
+        mouth: {
+          open: 0.2 + wide * 0.55,
+          width: 0.4 + wide * 0.1,
+          billWidth: 0.9 + wide * 0.15,
+          billHeight: 0.8 + wide * 0.5,
+        },
+        body: {
+          headPitch: wide * -12,
+          lean: wide * -5,
+          leftArm: wide * 30,
+          rightArm: wide * 30,
+          squash: (1 - wide) * 0.015,
+        },
+      }
+    },
+  },
+  // doubled up, the head thrown back and shaking, tears flying from both eyes
+  laugh: {
+    body: {
+      headPitch: -8,
+      lean: -4,
+      leftArm: 60,
+      rightArm: 60,
+      leftArmFront: 20,
+      rightArmFront: 20,
+    },
+    eyes: { lid: -1, lower: -1, smile: 0.26, width: 0.36 },
+    mouth: { width: 0.52, curve: 0.2, open: 0.5, billWidth: 0.92, billHeight: 0.76 },
+    effects: { tears: 1 },
+    motion: (t) => {
+      const fit = 0.6 + 0.4 * now(t, 3.2, 0.7)
+      return {
+        body: {
+          headPitch: wave(t, 0.26) * 5 * fit,
+          squash: Math.abs(wave(t, 0.26)) * 0.035 * fit,
+          roll: wave(t, 1.3) * 4,
+          leftArm: wave(t, 0.52) * 10,
+          rightArm: wave(t, 0.52) * -10,
+        },
+      }
+    },
+  },
+  // moved: big wet eyes, a small brave smile and a tremble of the chin
+  teary: {
+    body: { headPitch: 3, leftArm: 24, rightArm: 24, leftArmFront: 10, rightArmFront: 10 },
+    eyes: { width: 0.38, height: 0.6, lidTilt: -0.45, lid: 0.9, lower: -1 },
+    mouth: { width: 0.3, curve: 0.09, open: 0.04, billWidth: 0.74, billHeight: 0.56 },
+    effects: { pools: 1 },
+    motion: (t) => {
+      const tremble = now(t, 4.2, 0.35)
+      return {
+        look: [0, 0.02],
+        mouth: { curve: 0.09 + wave(t, 0.14) * 0.03 * tremble },
+        body: { headRoll: wave(t, 0.14) * 1.2 * tremble, headPitch: wave(t, 4.2) * 2 },
+      }
+    },
+  },
+  // fast asleep: shut eyes, a small round mouth, slow deep breaths and Zs
+  sleep: {
+    body: { headPitch: 15, headRoll: 5, lean: 4, leftArm: 8, rightArm: 8 },
+    eyes: { lid: -0.3, lower: -0.3, smile: -0.09 },
+    mouth: { width: 0.14, curve: 0, open: 0.26, billWidth: 0.6, billHeight: 0.5 },
+    effects: { zs: 1 },
+    motion: (t) => ({
+      body: {
+        squash: wave(t, 3.6) * 0.022,
+        headPitch: wave(t, 3.6) * 2.5,
+        leftArm: wave(t, 3.6) * 2,
+        rightArm: wave(t, 3.6) * 2,
+      },
+    }),
+  },
 }
 
-const toPose = ({ body, eyes = {}, mouth }: Mood): BuddyPose => {
+const toPose = ({ body, eyes = {}, mouth, effects }: Mood): BuddyPose => {
   const [left, right] = 'length' in eyes ? eyes : [eyes, eyes]
   return {
     body: { ...BODY, ...body },
@@ -239,6 +335,7 @@ const toPose = ({ body, eyes = {}, mouth }: Mood): BuddyPose => {
       { ...EYE, ...right },
     ],
     mouth: { ...MOUTH, ...mouth },
+    effects: { ...NO_EFFECTS, ...effects },
   }
 }
 

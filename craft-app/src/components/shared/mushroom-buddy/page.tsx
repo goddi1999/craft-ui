@@ -50,20 +50,21 @@ const PROPS: DemoPropDoc[] = [
     name: 'expression',
     type: BUDDY_EXPRESSIONS.map((name) => `'${name}'`).join(' | '),
     default: "'happy'",
-    description: 'Changes the eyes, the bill and how the whole body stands and moves.',
+    description:
+      'Changes the eyes, the bill and how the whole body stands and moves. Laughing throws tears, sleep and a yawn let Zs go, and a teary one wells up.',
   },
   {
     name: 'walk',
     type: BUDDY_WALKS.map((name) => `'${name}'`).join(' | '),
     default: "'none'",
     description:
-      'Walks or runs on the spot: strut and stroll are walks, run, cheer and chase are runs. The face stays that of the expression.',
+      'Walks or runs on the spot, or rests: strut and stroll are walks, run, cheer and chase are runs, sit and lie are ways of resting. The face stays that of the expression.',
   },
   {
     name: 'pace',
     type: 'number',
     default: '1',
-    description: 'How fast it walks: 1 as drawn, 2 twice as fast.',
+    description: 'How fast it walks or stirs: 1 as drawn, 2 twice as fast.',
   },
   {
     name: 'color',
@@ -124,7 +125,7 @@ export function MushroomBuddyPage() {
     <DemoPage
       eyebrow="ui / mushroom-buddy"
       title="Mushroom Buddy"
-      description="A vinyl toy in a ribbed wool hat, built in three.js, with twelve moods, from happy to angry, and five walks on the spot. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
+      description="A vinyl toy in a ribbed wool hat, built in three.js, with sixteen moods, from happy to asleep, five walks on the spot, and a way to sit and to lie down. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
       align="stretch"
       bleed
       settings={
@@ -136,7 +137,7 @@ export function MushroomBuddyPage() {
             onChange={(next) => set('expression', next)}
           />
           <DemoControlGroup
-            title="Walk"
+            title="Walk or rest"
             options={BUDDY_WALKS}
             value={values.walk}
             onChange={(next) => set('walk', next)}

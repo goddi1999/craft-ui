@@ -8,6 +8,8 @@ import type { Side } from './face'
 import { createHead, createPart, disposeShapes, SIDES } from './head'
 
 const NECK = 1.86
+/** Height of the middle of the body; lying down, it turns around this, not around the feet. */
+const MIDDLE = 1.5
 const rad = THREE.MathUtils.degToRad
 
 /** Where each shape goes when the buddy is taken apart. */
@@ -31,7 +33,8 @@ export function createBuddy(materials: BuddyMaterials) {
   }
 
   const root = new THREE.Group()
-  const waist = joint(root, 0, HIP.y, 0)
+  const tilt = joint(root, 0, 0, 0)
+  const waist = joint(tilt, 0, HIP.y, 0)
   const trunk = joint(waist, 0, -HIP.y, 0)
   const neck = joint(trunk, 0, NECK, 0)
 
@@ -46,7 +49,7 @@ export function createBuddy(materials: BuddyMaterials) {
   const legShape = legGeometry()
   const limbs = SIDES.map((side) => {
     const shoulder = joint(trunk, side * SHOULDER.x, SHOULDER.y, 0)
-    const hip = joint(root, side * HIP.x, HIP.y, 0)
+    const hip = joint(tilt, side * HIP.x, HIP.y, 0)
     const arm = createPart(armShape, materials.body)
     const leg = createPart(legShape, materials.body)
     shoulder.add(arm)
@@ -92,6 +95,8 @@ export function createBuddy(materials: BuddyMaterials) {
     const { body } = pose
     root.position.y = body.lift
     root.rotation.y = rad(body.yaw)
+    tilt.rotation.x = rad(body.pitch)
+    tilt.position.z = -MIDDLE * Math.sin(rad(body.pitch))
     root.scale.set(1 + body.squash / 2, 1 - body.squash, 1 + body.squash / 2)
     waist.rotation.set(rad(body.bend), rad(body.twist), 0)
     waist.scale.set(1 + body.press / 2, 1 - body.press, 1 + body.press / 2)

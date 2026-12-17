@@ -2,7 +2,7 @@ import * as THREE from 'three'
 
 import type { EyeShape } from '../model/face'
 import type { BuddyExpression, BuddyWalk } from '../mushroom-buddy.types'
-import { moodOf, type BodyPose, type BuddyPose, type Motion } from './expressions'
+import { moodOf, type BodyPose, type BuddyPose, type Effects, type Motion } from './expressions'
 import { walkOf } from './walks'
 
 /** The body is a soft toy: it overshoots a little. The face only eases. */
@@ -65,6 +65,7 @@ export function createRig(first: BuddyExpression) {
     body: BodyPose
     eyes: [EyeShape, EyeShape]
     mouth: BuddyPose['mouth']
+    effects: Effects
   }
   const speed = Object.fromEntries(keysOf(current.body).map((key) => [key, 0])) as BodyPose
   // what is drawn: the mood's body, the walk, or something in between
@@ -128,13 +129,17 @@ export function createRig(first: BuddyExpression) {
       walk = next
       pace = speed
     },
-    /** Takes the mood's pose at once, without its movement. */
+    /** Takes the mood's pose at once, without its movement; a way of resting stays, still. */
     settle: () => {
       Object.assign(current, structuredClone(mood.pose))
       for (const key of keysOf(speed)) speed[key] = 0
       shares.clear()
       walking = 0
-      shown = { ...current.body }
+      if (walk === 'sit' || walk === 'lie') {
+        shares.set(walk, 1)
+        phase = 0
+        shown = advanceWalk(0)
+      } else shown = { ...current.body }
       Object.assign(hat, { pitch: 0, roll: 0, pitchSpeed: 0, rollSpeed: 0 })
     },
     /**
@@ -144,7 +149,7 @@ export function createRig(first: BuddyExpression) {
     step: (delta: number, movement?: ReturnType<Motion>) => {
       seconds += delta
       blinkClock += delta
-      const { body: extra = {}, look = [0, 0] } = movement ?? mood.motion(seconds)
+      const { body: extra = {}, mouth: lips = {}, look = [0, 0] } = movement ?? mood.motion(seconds)
       let gap = 0
 
       for (const key of keysOf(current.body)) {
@@ -158,7 +163,8 @@ export function createRig(first: BuddyExpression) {
         const to = { ...target, x: target.x + look[0], y: target.y + look[1] }
         gap = Math.max(gap, ease(eye, to, delta))
       })
-      gap = Math.max(gap, ease(current.mouth, mood.pose.mouth, delta))
+      gap = Math.max(gap, ease(current.mouth, { ...mood.pose.mouth, ...lips }, delta))
+      gap = Math.max(gap, ease(current.effects, mood.pose.effects, delta))
 
       const before = shown
       shown = advanceWalk(delta)
@@ -178,7 +184,8 @@ export function createRig(first: BuddyExpression) {
 
       const speeds = [...Object.values(speed), hat.pitchSpeed, hat.rollSpeed]
       const moving = speeds.some((value) => Math.abs(value) > REST.speed)
-      return walking > 0 || moving || gap > REST.gap || blinkAt(blinkClock) > 0
+      const stirring = current.effects.zs + current.effects.tears + current.effects.pools > 0
+      return walking > 0 || moving || stirring || gap > REST.gap || blinkAt(blinkClock) > 0
     },
     /** The pose to draw now; `alive` adds the breathing and the blinking. */
     pose: (alive: boolean) => {
@@ -191,6 +198,7 @@ export function createRig(first: BuddyExpression) {
         eyes: current.eyes.map((eye) => shut(eye, blink)) as [EyeShape, EyeShape],
         mouth: current.mouth,
         hat,
+        extras: { ...current.effects, seconds },
       }
     },
   }

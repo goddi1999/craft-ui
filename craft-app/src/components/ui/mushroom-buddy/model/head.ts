@@ -3,9 +3,11 @@ import * as THREE from 'three'
 import type { RigPose } from '../motion/rig'
 import type { BuddyMaterials } from '../stage/materials'
 import { HAT, headGeometry, hatGeometry } from './body'
+import { createExtras } from './extras'
 import { createBill, createEye, createMouth, type Side } from './face'
 
 const rad = THREE.MathUtils.degToRad
+const turned = new THREE.Quaternion()
 export const SIDES = [-1, 1] as const satisfies readonly Side[]
 
 export function createPart(geometry: THREE.BufferGeometry, material: THREE.Material) {
@@ -48,6 +50,8 @@ export function createHead(materials: BuddyMaterials, hatDetail?: { coarse: bool
   mouth.castShadow = false
   bill.add(mouth)
   object.add(bill)
+  const extras = createExtras(materials)
+  object.add(extras.object)
 
   return {
     object,
@@ -55,12 +59,18 @@ export function createHead(materials: BuddyMaterials, hatDetail?: { coarse: bool
     fuzz,
     bill,
     eyes,
-    setFace: (pose: Pick<RigPose, 'eyes' | 'mouth' | 'hat'>) => {
+    setFace: (pose: Pick<RigPose, 'eyes' | 'mouth' | 'hat' | 'extras'>) => {
       brim.rotation.set(rad(HAT.tilt + pose.hat.pitch), 0, rad(-pose.hat.roll))
       eyes.forEach(({ shape }, i) => shape(pose.eyes[i]))
       billShape.shape(pose.mouth)
       mouthShape.shape(pose.mouth)
+      // what hangs in the air around the head keeps the world's up
+      object.updateWorldMatrix(true, false)
+      extras.set(pose.extras, object.getWorldQuaternion(turned).invert())
     },
-    dispose: () => disposeShapes(object),
+    dispose: () => {
+      disposeShapes(object)
+      extras.dispose()
+    },
   }
 }

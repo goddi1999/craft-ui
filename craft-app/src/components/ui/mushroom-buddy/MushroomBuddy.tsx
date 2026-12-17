@@ -38,7 +38,8 @@ const PAPER = [100, 20]
 
 /**
  * A vinyl toy in a round woollen hat, modelled in three.js from a handful of simple shapes. It has
- * twelve moods, walks on the spot in five ways, and can turn into the blueprint of those shapes.
+ * sixteen moods, walks on the spot in five ways, sits or lies down, and can turn into the
+ * blueprint of those shapes.
  * Drag it, or use the arrow keys, to turn it.
  */
 export function MushroomBuddy({
@@ -151,7 +152,7 @@ export function MushroomBuddy({
         <div
           ref={host}
           role="img"
-          aria-label={`A toy in a knitted hat, looking ${expression}${alive && walk !== 'none' ? ' and walking on the spot' : ''}. Use the arrow keys to turn it.`}
+          aria-label={`A toy in a knitted hat, looking ${expression}${walk === 'sit' ? ' and sitting' : walk === 'lie' ? ' and lying on its back' : alive && walk !== 'none' ? ' and walking on the spot' : ''}. Use the arrow keys to turn it.`}
           tabIndex={0}
           onKeyDown={handleKeyDown}
           className={cn(

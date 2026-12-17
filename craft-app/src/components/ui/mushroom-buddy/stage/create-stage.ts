@@ -81,15 +81,20 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
   let sheet = view === 'sheet'
   let sweep = 0
   let apart = 0
+  /** How far the buddy lies down, 0 to 1: the picture comes down and widens with it. */
+  let lying = 0
   let alive = false
 
   const aim = ({ turn, lift }: Angle, aspect: number) => {
     const width = sheet ? FRAME.sheetWidth : FRAME.width
-    const frame = { height: FRAME.height + apart * 2.2, width: width + apart * 1.4 }
+    const frame = {
+      height: FRAME.height + apart * 2.2 - lying * 1.0,
+      width: width + apart * 1.4 + lying * 2.2,
+    }
     const tall = Math.max(frame.height, frame.width / aspect)
     const away = tall / 2 / Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2))
     const [a, e] = [turn, lift].map(THREE.MathUtils.degToRad)
-    const middle = FRAME.middle + apart * 0.35
+    const middle = FRAME.middle + apart * 0.35 - lying * 0.9
     camera.aspect = aspect
     camera.position.set(
       Math.sin(a) * Math.cos(e) * away,
@@ -115,8 +120,11 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
     if (!width || !height) return
     const pose = rig.pose(alive)
     buddy.setPose(pose)
+    lying = Math.abs(Math.sin(THREE.MathUtils.degToRad(pose.body.pitch)))
     const { uStrength } = (ground.material as THREE.ShaderMaterial).uniforms
-    uStrength.value = (1 - apart) / (1 + Math.max(pose.body.lift, 0) * 2.5)
+    // lying, the hat is on the floor however high the hips are
+    const above = Math.max(pose.body.lift, 0) * Math.cos(THREE.MathUtils.degToRad(pose.body.pitch))
+    uStrength.value = (1 - apart) / (1 + above * 2.5)
     // in the same frame as the canvas, so that the two edges of the sweep stay together
     paper.style.clipPath = `inset(0 ${(1 - sweep) * 100}% 0 0)`
 
@@ -238,6 +246,7 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
     },
     setWalk: (walk: BuddyWalk, pace: number) => {
       rig.setWalk(walk, pace)
+      if (!alive) rig.settle()
       invalidate()
     },
     setColors: (hat: BuddyColor, skin: BuddySkin, eye: BuddyEyeColor) => {

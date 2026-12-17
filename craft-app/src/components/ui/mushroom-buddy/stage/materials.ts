@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { BUDDY_SKINS } from '../mushroom-buddy.constants'
+import { BUDDY_ACCENT, BUDDY_SKINS } from '../mushroom-buddy.constants'
 import type { BuddyColor, BuddyEyeColor, BuddySkin } from '../mushroom-buddy.types'
 import { createFuzz, createWool } from './wool'
 
@@ -121,6 +121,8 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
   const eye = vinyl(0.9, { roughness: 1, specularIntensity: 0, sheen: 0 })
   const mouth = vinyl(0.9, { roughness: 0.7, sheen: 0 })
   const surfaces = { body, hat, bill, eye, mouth }
+  // glossy, like the tears and Zs of a 3D emoji; always blue
+  const accent = vinyl(0.9, { color: BUDDY_ACCENT, roughness: 0.3, sheen: 0 })
   let targets = paletteOf('ink', 'ink')
 
   const shown = paletteOf('ink', 'ink')
@@ -135,6 +137,7 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
 
   return {
     ...surfaces,
+    accent,
     /** Loose fibres in the colour of the hat, as a child for the shape they grow on. */
     fuzzOn: (surface: THREE.BufferGeometry) => {
       const { geometry, material } = createFuzz(surface, uniforms)
@@ -158,6 +161,7 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
     },
     dispose: () => {
       SURFACE_NAMES.forEach((name) => surfaces[name].dispose())
+      accent.dispose()
       wool.dispose()
       fuzz?.dispose()
     },

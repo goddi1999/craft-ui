@@ -34,7 +34,8 @@ export type MouthShape = {
 }
 
 const EYE = { x: 0.45, y: 0.13 } as const
-const BILL = { y: -0.4, rise: 0.33, hollow: 0.07, crease: 0.07 } as const
+/** `rim` is the least of the bill left around an open mouth. */
+const BILL = { y: -0.4, rise: 0.33, hollow: 0.07, crease: 0.07, rim: 0.09 } as const
 const EYE_RISE = 0.035
 /** Thickness of a shut eye, which stays visible as a line. */
 const EYE_LINE = 0.085
@@ -83,7 +84,9 @@ export function createEye(side: Side) {
 const billAt = (angle: number, t: number, mouth: MouthShape): [number, number, number] => {
   const [across, up] = [Math.sin(angle), Math.cos(angle)]
   const middle = mouth.curve * (across ** 2 - 0.5) + mouth.skew * across
-  const gap = MOUTH_LINE + mouth.open * (up > 0 ? 0.35 : 0.65)
+  // the lips open no further than the room inside the bill, or they would pass its rim
+  const room = mouth.billHeight / 2 - BILL.rim
+  const gap = Math.min(MOUTH_LINE + mouth.open * (up > 0 ? 0.35 : 0.65), room)
   const x = MathUtils.lerp((across * mouth.width) / 2, (across * mouth.billWidth) / 2, t)
   const y = MathUtils.lerp(middle + up * gap, (up * mouth.billHeight) / 2, t)
 
@@ -91,7 +94,7 @@ const billAt = (angle: number, t: number, mouth: MouthShape): [number, number, n
   const dome = BILL.rise * Math.sqrt(Math.max(1 - reach ** 2.4, 0))
   const hollow = BILL.hollow * Math.exp(-((t / 0.5) ** 2))
   // the crease fades out towards the corners of the mouth
-  const lips = (BILL.crease + mouth.open * 0.3) * (0.25 + 0.75 * Math.abs(up))
+  const lips = (BILL.crease + Math.min(mouth.open, 0.5) * 0.3) * (0.25 + 0.75 * Math.abs(up))
   const roll = lips * Math.exp(-((t / 0.17) ** 2))
   return [x, BILL.y + y, headFront(x, BILL.y + y) - 0.02 + dome - hollow - roll]
 }

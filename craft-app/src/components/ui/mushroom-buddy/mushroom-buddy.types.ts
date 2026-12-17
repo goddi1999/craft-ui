@@ -22,9 +22,9 @@ export type BuddyLook = 'solid' | 'blueprint'
 export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color'> & {
   /** Changes the eyes, the bill and how the whole body stands and moves. @default 'happy' */
   expression?: BuddyExpression
-  /** Walks or runs on the spot, and keeps the face of its mood. @default 'none' */
+  /** Walks or runs on the spot, sits down or lies on its back, and keeps the face of its mood. @default 'none' */
   walk?: BuddyWalk
-  /** How fast it walks: 1 as drawn, 2 twice as fast. @default 1 */
+  /** How fast it walks or stirs: 1 as drawn, 2 twice as fast. @default 1 */
   pace?: number
   /** Colour of the hat and the bill. @default 'amber' */
   color?: BuddyColor

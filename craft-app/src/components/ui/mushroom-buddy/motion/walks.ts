@@ -10,7 +10,8 @@ import { BODY, type BodyPose } from './expressions'
  * it is. Every walk is a function of its phase, 0 to 1, so any moment can be drawn on its own.
  */
 
-type Gait = Exclude<BuddyWalk, 'none'>
+type Gait = Exclude<BuddyWalk, 'none' | 'sit' | 'lie'>
+type Rest = Extract<BuddyWalk, 'sit' | 'lie'>
 
 type Walk = {
   /** Seconds for one loop. */
@@ -231,7 +232,52 @@ const poseAt = (walk: Walk, phase: number): BodyPose => {
   }
 }
 
-export const walkOf = (gait: Gait) => ({
-  period: WALKS[gait].period,
-  pose: (phase: number) => poseAt(WALKS[gait], phase),
-})
+/** Ways of resting: the pose over one loop, stirring a little, with the legs placed by hand. */
+const RESTS: Record<Rest, { period: number; pose: (phase: number) => BodyPose }> = {
+  // on the floor, legs out in front, rocking a little and kicking a foot now and then
+  sit: {
+    period: 4,
+    pose: (phase) => ({
+      ...BODY,
+      lift: -0.5,
+      lean: -7,
+      roll: sway(phase) * 3,
+      headYaw: sway(phase, 0.25) * 9,
+      leftArm: 36,
+      rightArm: 36,
+      leftArmFront: 22,
+      rightArmFront: 22,
+      leftLeg: 78 + Math.max(0, sway(phase * 2, 0.05)) * 10,
+      rightLeg: 78 + Math.max(0, -sway(phase * 2, 0.3)) * 10,
+      leftReach: -0.06,
+      rightReach: -0.06,
+    }),
+  },
+  // on its back with the hat for a pillow, looking up, feet in the air
+  lie: {
+    period: 5,
+    pose: (phase) => ({
+      ...BODY,
+      pitch: -62,
+      yaw: 55,
+      lift: 0.3,
+      headPitch: -10 + sway(phase) * 3,
+      headYaw: sway(phase, 0.3) * 8,
+      leftArm: 82,
+      rightArm: 82,
+      leftArmFront: -10,
+      rightArmFront: -10,
+      leftLeg: 24 + sway(phase * 2) * 7,
+      rightLeg: 24 - sway(phase * 2, 0.1) * 7,
+      leftReach: -0.08,
+      rightReach: -0.08,
+    }),
+  },
+}
+
+const isRest = (walk: Gait | Rest): walk is Rest => walk in RESTS
+
+export const walkOf = (walk: Gait | Rest) =>
+  isRest(walk)
+    ? RESTS[walk]
+    : { period: WALKS[walk].period, pose: (phase: number) => poseAt(WALKS[walk], phase) }

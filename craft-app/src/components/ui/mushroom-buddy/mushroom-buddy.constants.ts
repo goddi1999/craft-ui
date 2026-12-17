@@ -80,10 +80,26 @@ export const BUDDY_EXPRESSIONS = [
   'sleepy',
   'sad',
   'angry',
+  'yawn',
+  'laugh',
+  'teary',
+  'sleep',
 ] as const
 
-/** Walks on the spot; the last three are runs. */
-export const BUDDY_WALKS = ['none', 'strut', 'stroll', 'run', 'cheer', 'chase'] as const
+/** Walks on the spot, three of them runs, and two ways of resting. */
+export const BUDDY_WALKS = [
+  'none',
+  'strut',
+  'stroll',
+  'run',
+  'cheer',
+  'chase',
+  'sit',
+  'lie',
+] as const
+
+/** Tears and the Zs of sleep. */
+export const BUDDY_ACCENT = '#3b93f0'
 
 export const BUDDY_VIEWS = ['angle', 'front', 'side', 'back', 'sheet'] as const
 
