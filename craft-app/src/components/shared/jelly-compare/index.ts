@@ -1,0 +1,1 @@
+export { JellyComparePage } from './page'

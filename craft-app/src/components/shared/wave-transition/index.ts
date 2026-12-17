@@ -1,0 +1,1 @@
+export { WaveTransitionPage } from './page'

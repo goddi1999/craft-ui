@@ -1,0 +1,13 @@
+/* The slot is a variable, so a drag can write `transform` itself and win until it lets go. */
+[data-slot='card-swap-card'] {
+  transform: var(--card-slot);
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='card-swap-card'] {
+    transition: none;
+  }
+}

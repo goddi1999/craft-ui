@@ -281,6 +281,13 @@ RadarChartPage,
   SoftInputPage,
   SoftTextareaPage,
   ChargeCardPage,
+  CardSwapPage,
+  JellyComparePage,
+  HuddlePage,
+  AgentMapPage,
+  ConversionPage,
+  WaveTransitionPage,
+  PlaceCardPage,
   WaitlistCardPage,
   BookmarkCollectPage,
   FolderBurstPage,
@@ -350,6 +357,76 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'place-card',
+    addedAt: '2026-12-17T13:41',
+    title: 'Place Card',
+    description:
+      'A place in short: photo, name, kind and rating, as a card to press or as a list with descriptions.',
+    tech: 'React · Tailwind',
+    categories: ['data', 'layout'],
+    page: PlaceCardPage,
+  },
+  {
+    slug: 'wave-transition',
+    addedAt: '2026-12-17T13:14',
+    title: 'Wave Transition',
+    description:
+      'A page or a theme turns behind a wave of colour that bends, blurs and dissolves the old page along its front.',
+    tech: 'View Transitions · WebGL',
+    categories: ['animation', 'effects', 'navigation'],
+    page: WaveTransitionPage,
+  },
+  {
+    slug: 'conversion',
+    addedAt: '2026-12-17T13:11',
+    title: 'Conversion',
+    description:
+      'A translation, a price or a measure in one card: the pill grows into a search field and the two halves trade places.',
+    tech: 'React · Motion · SVG',
+    categories: ['inputs', 'data', 'animation'],
+    page: ConversionPage,
+  },
+  {
+    slug: 'agent-map',
+    addedAt: '2026-12-17T13:03',
+    title: 'Agent Map',
+    description:
+      'Places and routes an agent found, on a real map: pick a way to travel and the camera moves while the line draws itself.',
+    tech: 'React · MapLibre · Motion',
+    categories: ['data', 'navigation', 'animation'],
+    page: AgentMapPage,
+  },
+  {
+    slug: 'huddle',
+    addedAt: '2026-12-17T12:42',
+    title: 'Huddle',
+    description:
+      'A voice room: join and you pop in beside the others, who move over, while a sound wave plays on whoever is talking.',
+    tech: 'React · Motion',
+    categories: ['animation', 'media'],
+    page: HuddlePage,
+  },
+  {
+    slug: 'jelly-compare',
+    addedAt: '2026-12-17T12:42',
+    title: 'Jelly Compare',
+    description:
+      'A before and after slider whose line is jelly: it bows when you swing it, cuts the picture along the same curve, and glides to the edge when flicked.',
+    tech: 'React · Motion · SVG',
+    categories: ['media', 'inputs', 'effects'],
+    page: JellyComparePage,
+  },
+  {
+    slug: 'card-swap',
+    addedAt: '2026-12-17T12:38',
+    title: 'Card Swap',
+    description:
+      'A slanted stack of photo cards in depth: press, drag or fling the front one and it travels to the back behind the others.',
+    tech: 'React · CSS',
+    categories: ['media', 'animation'],
+    page: CardSwapPage,
+  },
   {
     slug: 'snippet-card',
     addedAt: '2026-12-06T17:20',

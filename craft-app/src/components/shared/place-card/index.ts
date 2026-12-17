@@ -1,0 +1,1 @@
+export { PlaceCardPage } from './page'
