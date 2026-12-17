@@ -290,6 +290,7 @@ RadarChartPage,
   PlaceCardPage,
   WaitlistCardPage,
   BookmarkCollectPage,
+  MagicBookPage,
   FolderBurstPage,
   ControllerBlueprintPage,
   XboxControllerPage,
@@ -357,6 +358,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'magic-book',
+    addedAt: '2026-12-17T14:45',
+    title: 'Magic Book',
+    description:
+      'A glowing book in 2D: it opens on a reveal, turns its pages with a whipping edge, snaps shut with a bounce and spins once.',
+    tech: 'React · Canvas 2D',
+    categories: ['animation', 'effects'],
+    page: MagicBookPage,
+  },
   {
     slug: 'place-card',
     addedAt: '2026-12-17T13:41',

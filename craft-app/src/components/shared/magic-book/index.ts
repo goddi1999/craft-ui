@@ -1,0 +1,1 @@
+export { MagicBookPage } from './page'
