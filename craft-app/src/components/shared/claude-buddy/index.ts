@@ -1,0 +1,1 @@
+export { ClaudeBuddyPage } from './page'
