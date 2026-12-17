@@ -22,6 +22,7 @@ export function BuddyAvatar({
   background = true,
   label = 'Buddy',
   motion = 'still',
+  lookAt,
   className,
   style,
   ...props
@@ -37,6 +38,7 @@ export function BuddyAvatar({
     skin,
     eyeColor,
     motion: movement,
+    lookAt,
     instant: reduced,
   }))
 
@@ -66,9 +68,10 @@ export function BuddyAvatar({
         skin,
         eyeColor,
         motion: movement,
+        lookAt,
         instant: reduced,
       }),
-    [portrait, expression, color, skin, eyeColor, movement, reduced],
+    [portrait, expression, color, skin, eyeColor, movement, lookAt, reduced],
   )
 
   return (

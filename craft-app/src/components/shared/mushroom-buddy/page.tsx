@@ -1,3 +1,4 @@
+import { BuddyPresetPicker } from '@/components/shared/buddy-avatar'
 import {
   DemoControlGroup,
   DemoSettings,
@@ -121,6 +122,17 @@ export function MushroomBuddyPage() {
   const settings = useDemoSettings(DEFAULTS)
   const { values, set } = settings
 
+  const handlePick = ({
+    color,
+    skin,
+    expression,
+  }: Pick<typeof DEFAULTS, 'color' | 'skin' | 'expression'>) => {
+    set('color', color)
+    set('skin', skin)
+    set('expression', expression)
+    set('eyeColor', 'auto')
+  }
+
   return (
     <DemoPage
       eyebrow="ui / mushroom-buddy"
@@ -222,7 +234,12 @@ export function MushroomBuddyPage() {
         props: PROPS,
       }}
     >
-      <MushroomBuddy {...values} className="max-sm:aspect-[4/5]" />
+      <div className="w-full">
+        <MushroomBuddy {...values} className="max-sm:aspect-[4/5]" />
+        <div className="p-4">
+          <BuddyPresetPicker look={values} onPick={handlePick} />
+        </div>
+      </div>
     </DemoPage>
   )
 }

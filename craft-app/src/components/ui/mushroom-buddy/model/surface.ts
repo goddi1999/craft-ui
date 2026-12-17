@@ -12,9 +12,13 @@ export type SurfaceOptions = {
   closed?: boolean
 }
 
+/** How many shapes a surface remembers: enough for a page full of buddies that stand still. */
+const REMEMBERED = 48
+
 /**
  * A grid of points laid over a shape described by a function. `shape` lays it again, which is how
- * the eyes and the bill change without new geometry.
+ * the eyes and the bill change without new geometry. With a `key` the result is remembered, because
+ * many buddies share one head, and it would be worked out again for each of them in every picture.
  */
 export function createSurface({ columns, rows, lines, closed = false }: SurfaceOptions) {
   const across = columns + 1
@@ -50,7 +54,33 @@ export function createSurface({ columns, rows, lines, closed = false }: SurfaceO
     }
   }
 
-  const shape = (at: SurfaceAt) => {
+  const remembered = new Map<string, { position: Float32Array; normal: Float32Array }>()
+
+  /** Puts a shape to the end of the line, and drops the first one when there are too many. */
+  const remember = (key: string) => {
+    const [oldest] = remembered.size < REMEMBERED ? [] : remembered.keys()
+    const room = oldest === undefined ? undefined : remembered.get(oldest)
+    if (oldest !== undefined) remembered.delete(oldest)
+    const copy = room ?? {
+      position: new Float32Array(count * 3),
+      normal: new Float32Array(count * 3),
+    }
+    copy.position.set(position.array)
+    copy.normal.set(geometry.getAttribute('normal').array)
+    remembered.set(key, copy)
+  }
+
+  const shape = (at: SurfaceAt, key?: string) => {
+    const known = key === undefined ? undefined : remembered.get(key)
+    if (key !== undefined && known) {
+      const normal = geometry.getAttribute('normal')
+      position.array.set(known.position)
+      normal.array.set(known.normal)
+      position.needsUpdate = normal.needsUpdate = true
+      remembered.delete(key)
+      remembered.set(key, known)
+      return
+    }
     for (let row = 0; row <= rows; row++) {
       for (let column = 0; column <= columns; column++) {
         position.setXYZ(row * across + column, ...at(column / columns, row / rows))
@@ -59,6 +89,7 @@ export function createSurface({ columns, rows, lines, closed = false }: SurfaceO
     position.needsUpdate = true
     geometry.computeVertexNormals()
     if (closed) joinSeam()
+    if (key !== undefined) remember(key)
   }
 
   return { geometry, shape }

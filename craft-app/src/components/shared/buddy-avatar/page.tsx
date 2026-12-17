@@ -19,6 +19,8 @@ import {
   type BuddySkin,
 } from '@/components/ui/mushroom-buddy'
 
+import { BuddyPresetPicker } from './BuddyPresetPicker'
+
 const COLORS = Object.keys(BUDDY_COLORS) as BuddyColor[]
 const SIZES = ['sm', 'md', 'lg'] as const
 const SHAPES = ['circle', 'rounded'] as const
@@ -90,12 +92,29 @@ const PROPS: DemoPropDoc[] = [
     description:
       'Stands still, turns to the mouse, or moves with its mood. With reduced motion it is always still.',
   },
+  {
+    name: 'lookAt',
+    type: '{ x: number; y: number }',
+    description:
+      "With motion 'follow': a place in the window to look at instead of the mouse, e.g. the field someone types in.",
+  },
 ]
 
 export function BuddyAvatarPage() {
   const settings = useDemoSettings(DEFAULTS)
   const { values, set } = settings
   const { expression, ...look } = values
+
+  const handlePick = ({
+    color,
+    skin,
+    expression: mood,
+  }: Pick<typeof DEFAULTS, 'color' | 'skin' | 'expression'>) => {
+    set('color', color)
+    set('skin', skin)
+    set('expression', mood)
+    set('eyeColor', 'auto')
+  }
 
   return (
     <DemoPage
@@ -167,6 +186,8 @@ export function BuddyAvatarPage() {
             <BuddyAvatar key={size} {...values} size={size} label="" />
           ))}
         </div>
+
+        <BuddyPresetPicker look={values} onPick={handlePick} />
 
         <div
           role="group"

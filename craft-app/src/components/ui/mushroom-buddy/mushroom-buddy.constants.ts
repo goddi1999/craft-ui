@@ -86,6 +86,42 @@ export const BUDDY_EXPRESSIONS = [
   'sleep',
 ] as const
 
+/** Ready-made characters: a hat, a skin and a face that suit each other. Spread one as props. */
+export const BUDDY_PRESETS = {
+  classic: { color: 'amber', skin: 'ink', expression: 'surprised' },
+  bubblegum: { color: 'pink', skin: 'almond', expression: 'happy' },
+  mochi: { color: 'green', skin: 'cream', expression: 'excited' },
+  terra: { color: 'coral', skin: 'russet', expression: 'skeptical' },
+  bluebell: { color: 'blue', skin: 'blush', expression: 'wink' },
+  ember: { color: 'red', skin: 'ink', expression: 'smug' },
+  lilac: { color: 'lavender', skin: 'golden', expression: 'surprised' },
+  olive: { color: 'avocado', skin: 'cinnamon', expression: 'sleepy' },
+  lagoon: { color: 'turquoise', skin: 'apricot', expression: 'confused' },
+  biscuit: { color: 'mustard', skin: 'cocoa', expression: 'excited' },
+  iris: { color: 'indigo', skin: 'vanilla', expression: 'happy' },
+  orchid: { color: 'orchid', skin: 'ink', expression: 'pleading' },
+  peachy: { color: 'peach', skin: 'hazel', expression: 'wink' },
+  splash: { color: 'cyan', skin: 'rosy', expression: 'surprised' },
+  limelight: { color: 'lime', skin: 'charcoal', expression: 'happy' },
+  snowcap: { color: 'sky', skin: 'cream', expression: 'surprised' },
+  rosso: { color: 'cherry', skin: 'chestnut', expression: 'smug' },
+  bumblebee: { color: 'lemon', skin: 'ink', expression: 'excited' },
+  violet: { color: 'purple', skin: 'honey', expression: 'confused' },
+  clover: { color: 'leaf', skin: 'shell', expression: 'happy' },
+  maple: { color: 'orange', skin: 'cocoa', expression: 'skeptical' },
+  captain: { color: 'royal', skin: 'porcelain', expression: 'sleep' },
+  raspberry: { color: 'rose', skin: 'ink', expression: 'wink' },
+  minty: { color: 'mint', skin: 'caramel', expression: 'unamused' },
+  clementine: { color: 'tangerine', skin: 'ivory', expression: 'pleading' },
+} as const satisfies Record<
+  string,
+  {
+    color: keyof typeof BUDDY_COLORS
+    skin: keyof typeof BUDDY_SKINS
+    expression: (typeof BUDDY_EXPRESSIONS)[number]
+  }
+>
+
 /** Walks on the spot, three of them runs, and two ways of resting. */
 export const BUDDY_WALKS = [
   'none',

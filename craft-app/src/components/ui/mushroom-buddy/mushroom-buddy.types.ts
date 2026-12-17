@@ -5,6 +5,7 @@ import type {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
   BUDDY_EYE_COLORS,
+  BUDDY_PRESETS,
   BUDDY_SKINS,
   BUDDY_VIEWS,
   BUDDY_WALKS,
@@ -14,6 +15,7 @@ export type BuddyColor = keyof typeof BUDDY_COLORS
 export type BuddySkin = keyof typeof BUDDY_SKINS
 export type BuddyEyeColor = (typeof BUDDY_EYE_COLORS)[number]
 export type BuddyExpression = (typeof BUDDY_EXPRESSIONS)[number]
+export type BuddyPreset = keyof typeof BUDDY_PRESETS
 export type BuddyTheme = keyof typeof BLUEPRINT_COLORS
 export type BuddyView = (typeof BUDDY_VIEWS)[number]
 export type BuddyWalk = (typeof BUDDY_WALKS)[number]

@@ -17,7 +17,7 @@ import {
   type BuddyPalette,
 } from '@/components/ui/mushroom-buddy/stage'
 
-import type { AvatarMotion } from '../buddy-avatar.types'
+import type { AvatarMotion, GazePoint } from '../buddy-avatar.types'
 import { gazeAt, trackPointer } from './gaze'
 
 export type HeadLook = {
@@ -26,6 +26,8 @@ export type HeadLook = {
   skin: BuddySkin
   eyeColor: BuddyEyeColor
   motion: AvatarMotion
+  /** Where `follow` looks instead of at the mouse. */
+  lookAt?: GazePoint
   /** Takes a new look at once, without easing over to it. */
   instant: boolean
 }
@@ -186,7 +188,8 @@ function createHeadStudio() {
   const pointer = trackPointer()
   const movementOf = ({ look, canvas }: Portrait) => {
     if (look.motion === 'mood') return undefined
-    return look.motion === 'follow' && pointer.at ? gazeAt(canvas, pointer.at) : {}
+    const place = look.lookAt ?? pointer.at
+    return look.motion === 'follow' && place ? gazeAt(canvas, place) : {}
   }
 
   const invalidate = () => {

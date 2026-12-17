@@ -13,6 +13,9 @@ import type { buddyAvatarVariants } from './buddy-avatar.variants'
 
 export type AvatarMotion = (typeof AVATAR_MOTIONS)[number]
 
+/** A place in the window, in px, as in `clientX` and `clientY`. */
+export type GazePoint = { x: number; y: number }
+
 export type BuddyAvatarProps = Omit<ComponentProps<'span'>, 'children' | 'color'> &
   Omit<VariantProps<typeof buddyAvatarVariants>, 'background'> & {
     /** A pale tint of the hat's colour. Turned off, only the head shows. @default true */
@@ -32,4 +35,6 @@ export type BuddyAvatarProps = Omit<ComponentProps<'span'>, 'children' | 'color'
      * itself all the time. People who prefer reduced motion always see `still`. @default 'still'
      */
     motion?: AvatarMotion
+    /** With `follow`: look here instead of at the mouse, e.g. at the field someone types in. */
+    lookAt?: GazePoint
   }

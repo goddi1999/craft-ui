@@ -99,11 +99,20 @@ const billAt = (angle: number, t: number, mouth: MouthShape): [number, number, n
   return [x, BILL.y + y, headFront(x, BILL.y + y) - 0.02 + dome - hollow - roll]
 }
 
+/** Mouths this close to each other look the same, so they share one shape. */
+const mouthKey = (mouth: MouthShape) =>
+  [mouth.width, mouth.curve, mouth.skew, mouth.open, mouth.billWidth, mouth.billHeight]
+    .map((value) => Math.round(value * 1000))
+    .join()
+
 export function createBill() {
   const surface = createSurface({ columns: 64, rows: 28, lines: [16, 5], closed: true })
   const shape = (mouth: MouthShape) =>
     // rows crowd at both edges, where the surface turns away
-    surface.shape((u, v) => billAt(u * Math.PI * 2, (1 - Math.cos(v * Math.PI)) / 2, mouth))
+    surface.shape(
+      (u, v) => billAt(u * Math.PI * 2, (1 - Math.cos(v * Math.PI)) / 2, mouth),
+      mouthKey(mouth),
+    )
   return { geometry: surface.geometry, shape }
 }
 
@@ -120,6 +129,6 @@ export function createMouth() {
       const z = MathUtils.lerp(top[2], bottom[2], v) - depth
       // never so deep that the head shows through
       return [top[0], y, Math.max(z, headFront(top[0], y) + 0.015)]
-    })
+    }, mouthKey(mouth))
   return { geometry: surface.geometry, shape }
 }
