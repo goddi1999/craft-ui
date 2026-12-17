@@ -22,6 +22,11 @@ export const SOFT = 110
 export const PULL_RADIUS = 200
 /** A wave from the top is part of a large circle: its middle, in screen widths above the edge. */
 export const TOP_DISTANCE = 1.1
+/**
+ * How far above the edge that wave starts, as a share of the shorter side: its colour reaches this
+ * far ahead. Nothing of it shows while the page turns, so it is moving when it is first seen.
+ */
+export const TOP_LEAD = 0.38
 /** How long the wave waits for the images of the new page, in ms. */
 export const IMAGE_WAIT_MS = 250
 /** The most pixels that a picture of the page is taken at. */
@@ -83,7 +88,7 @@ export const DEFAULTS: Record<WaveOrigin, WaveSettings> = {
   trigger: MOTIONS.glass,
   top: {
     ease: [0.45, 0.8, 0.8, 1],
-    duration: 1150,
+    duration: 1400,
     pull: 0,
     bend: 0,
     bounce: 0,

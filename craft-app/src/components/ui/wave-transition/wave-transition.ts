@@ -13,7 +13,7 @@ const INPUTS = ['pointerdown', 'wheel', 'keydown'] as const
 
 /** When the new page is made ready for the next wave. */
 const WARM_DELAY_MS = 400
-/** How many frames the pictures get to come up. */
+/** How many frames the pictures get to come up. Not for a wave that starts out of sight. */
 const HOLD_FRAMES = 3
 
 let finish: (() => void) | undefined
@@ -157,7 +157,7 @@ export function waveTransition(options: WaveOptions) {
     place(front.start)
     transition = document.startViewTransition(turn)
     // rejected when the tab is hidden or another transition takes over: the page has turned anyway
-    transition.ready.then(() => hold(HOLD_FRAMES), end)
+    transition.ready.then(() => hold(from === 'top' ? 0 : HOLD_FRAMES), end)
     transition.finished.catch(() => undefined)
   }
 

@@ -9,6 +9,7 @@ import {
   MOTIONS,
   SOFT,
   TOP_DISTANCE,
+  TOP_LEAD,
 } from './wave-transition.constants'
 import type {
   WaveFront,
@@ -42,7 +43,8 @@ export function toFront(trigger: Element, from: WaveOrigin): WaveFront {
   const x = box.left + box.width / 2
   const y = from === 'top' ? -width * TOP_DISTANCE : box.top + box.height / 2
   const corner = Math.hypot(Math.max(x, width - x), Math.max(y, height - y))
-  return { x, y, start: from === 'top' ? -y : 0, end: corner + SOFT }
+  const start = from === 'top' ? -y - TOP_LEAD * Math.min(width, height) : 0
+  return { x, y, start, end: corner + SOFT }
 }
 
 const toShare = (time: number, duration: number) => Math.min(1, Math.max(0, time / duration))
