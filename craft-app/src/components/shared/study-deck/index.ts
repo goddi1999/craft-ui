@@ -1,0 +1,1 @@
+export { StudyDeckPage } from './page'
