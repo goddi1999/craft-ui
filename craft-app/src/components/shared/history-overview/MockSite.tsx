@@ -13,7 +13,12 @@ export type MockSiteProps = {
 /** A made-up landing page, just detailed enough to read as a real site when it is small. */
 export function MockSite({ brand, headline, body, wash, accent, dark = false }: MockSiteProps) {
   return (
-    <div className={cn('relative size-full overflow-hidden', dark ? 'bg-[#0b0b0f] text-white' : 'bg-white text-[#14141a]')}>
+    <div
+      className={cn(
+        'relative size-full overflow-hidden',
+        dark ? 'bg-[#0b0b0f] text-white' : 'bg-white text-[#14141a]',
+      )}
+    >
       <div aria-hidden className="absolute inset-0 opacity-90" style={{ background: wash }} />
       <header className="relative flex items-center gap-6 px-[5%] py-4 text-xs">
         <span className="text-sm font-semibold tracking-tight">{brand}</span>
@@ -35,7 +40,12 @@ export function MockSite({ brand, headline, body, wash, accent, dark = false }: 
           <h3 className="text-[clamp(1.4rem,4.4vw,3rem)] leading-[1.02] font-semibold tracking-tight">
             {headline}
           </h3>
-          <p className={cn('mt-3 max-w-sm text-xs leading-relaxed', dark ? 'text-white/70' : 'text-black/60')}>
+          <p
+            className={cn(
+              'mt-3 max-w-sm text-xs leading-relaxed',
+              dark ? 'text-white/70' : 'text-black/60',
+            )}
+          >
             {body}
           </p>
           <div className="mt-4 flex gap-2 text-[11px] font-medium">
@@ -56,7 +66,9 @@ export function MockSite({ brand, headline, body, wash, accent, dark = false }: 
           <div className="h-2 w-1/2 rounded-full" style={{ background: accent }} />
           <div className={cn('h-2 w-4/5 rounded-full', dark ? 'bg-white/15' : 'bg-black/10')} />
           <div className={cn('h-2 w-3/5 rounded-full', dark ? 'bg-white/15' : 'bg-black/10')} />
-          <div className={cn('mt-auto h-1/2 rounded-lg', dark ? 'bg-white/[0.04]' : 'bg-black/[0.03]')} />
+          <div
+            className={cn('mt-auto h-1/2 rounded-lg', dark ? 'bg-white/[0.04]' : 'bg-black/[0.03]')}
+          />
         </div>
       </div>
     </div>

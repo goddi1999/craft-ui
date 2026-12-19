@@ -9,6 +9,23 @@ export type HistoryPage = {
   content: ReactNode
 }
 
+export type HistorySurface = 'auto' | 'light' | 'gray' | 'charcoal' | 'dark'
+export type HistoryTint =
+  | 'none'
+  | 'ink'
+  | 'brown'
+  | 'red'
+  | 'orange'
+  | 'amber'
+  | 'green'
+  | 'turquoise'
+  | 'blue'
+  | 'purple'
+  | 'pink'
+  | 'grey'
+/** How the zooms, snaps and page turns move. */
+export type HistoryFeel = 'smooth' | 'snappy' | 'bouncy'
+
 export type HistoryOverviewProps = Omit<ComponentProps<'div'>, 'children'> & {
   pages: HistoryPage[]
   /** Controlled id of the page on screen. */
@@ -18,4 +35,10 @@ export type HistoryOverviewProps = Omit<ComponentProps<'div'>, 'children'> & {
   onCurrentChange?: (id: string) => void
   /** How small pages get in the strip. @default 0.42 */
   overviewScale?: number
+  /** The ground behind the pages. `auto` follows the theme. @default 'auto' */
+  surface?: HistorySurface
+  /** A colour mixed into the ground. @default 'none' */
+  tint?: HistoryTint
+  /** How the zooms, snaps and page turns move. @default 'smooth' */
+  feel?: HistoryFeel
 }

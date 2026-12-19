@@ -1,5 +1,5 @@
-import { ChevronLeft, GalleryHorizontalEnd, X } from 'lucide-react'
-import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import { GalleryHorizontalEnd, X } from 'lucide-react'
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
 import {
   useEffect,
   useLayoutEffect,
@@ -15,23 +15,30 @@ import { cn } from '@/lib/utils'
 
 import {
   CARD_GAP,
+  CONTROL,
   DRAG_SLOP,
+  EDGE_RESIST,
+  FEELS,
   FLING,
-  SNAP,
+  GROUND,
+  ICON_SWAP,
+  PAGE_GAP,
+  PAGE_SWIPE,
+  SURFACES,
+  TINTS,
   WHEEL,
+  WHEEL_COOLDOWN_MS,
   WHEEL_SETTLE_MS,
-  ZOOM,
+  WHEEL_STEP,
 } from './history-overview.constants'
 import type { HistoryOverviewProps } from './history-overview.types'
-import { HistoryCard } from './history-overview-parts'
-
-const CONTROL =
-  'grid size-11 place-items-center rounded-xl bg-black/70 text-white shadow-lg backdrop-blur-md outline-none transition-[opacity,scale] duration-150 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-white active:scale-[0.94] sm:size-10'
+import { EdgeTurn, HistoryCard } from './history-overview-parts'
 
 /**
  * Pages you have visited, as one zoomable strip. On a page, the button at the bottom zooms out
  * to every page side by side; drag, scroll or arrow through them, then pick one and it zooms
- * back up to fill the screen. The edge arrow steps back one page without leaving it.
+ * back up to fill the screen. On a page, swipe, scroll sideways or use the edge arrows to turn
+ * to the page before or after without leaving it.
  */
 export function HistoryOverview({
   pages,
@@ -39,6 +46,10 @@ export function HistoryOverview({
   defaultCurrent,
   onCurrentChange,
   overviewScale = 0.42,
+  surface = 'auto',
+  tint = 'none',
+  feel = 'smooth',
+  style,
   className,
   ...props
 }: HistoryOverviewProps) {
@@ -53,10 +64,12 @@ export function HistoryOverview({
   const current = controlled >= 0 ? controlled : Math.min(inner, pages.length - 1)
 
   const [overview, setOverview] = useState(false)
+  const [dragging, setDragging] = useState(false)
   const zoom = useMotionValue(0)
   const focus = useMotionValue(current)
   const drag = useRef({ id: -1, x: 0, from: 0, moved: false, last: 0, time: 0, velocity: 0 })
   const wheelTimer = useRef(0)
+  const wheelPage = useRef({ sum: 0, until: 0 })
 
   useLayoutEffect(() => {
     const node = stage.current
@@ -72,24 +85,33 @@ export function HistoryOverview({
   // a controlled change from outside slides to that page
   useLayoutEffect(() => {
     if (!overview && Math.round(focus.get()) !== current) {
-      animate(focus, current, reduced ? { duration: 0 } : SNAP)
+      animate(focus, current, reduced ? { duration: 0 } : FEELS[feel].turn)
     }
-  }, [current, overview, focus, reduced])
+  }, [current, overview, focus, reduced, feel])
+
+  const focusCard = (index: number) => {
+    const cards = stage.current?.querySelectorAll<HTMLButtonElement>(
+      '[data-slot="history-card-open"]',
+    )
+    cards?.[index]?.focus({ preventScroll: true })
+  }
 
   // keep keyboard focus with the view: the centred card in the strip, the strip button on a page
   const toggle = useRef<HTMLButtonElement>(null)
   const wasOverview = useRef(false)
   useEffect(() => {
     if (overview) {
-      stage.current?.querySelectorAll<HTMLButtonElement>('button')[current]?.focus({ preventScroll: true })
+      focusCard(current)
     } else if (wasOverview.current) {
       toggle.current?.focus({ preventScroll: true })
     }
     wasOverview.current = overview
   }, [overview, current])
 
-  const motionFor = (spring: typeof ZOOM | typeof SNAP) => (reduced ? { duration: 0 } : spring)
-  const spacing = size.width * overviewScale + CARD_GAP
+  const springs = FEELS[feel]
+  const motionFor = (spring: (typeof springs)['snap']) => (reduced ? { duration: 0 } : spring)
+  // distance between neighbours in the strip, or between full pages
+  const spacing = overview ? size.width * overviewScale + CARD_GAP : size.width + PAGE_GAP
   const clampIndex = (value: number) => Math.min(pages.length - 1, Math.max(0, value))
 
   const choose = (index: number) => {
@@ -100,27 +122,36 @@ export function HistoryOverview({
   const showOverview = () => {
     setOverview(true)
     focus.set(current)
-    animate(zoom, 1, motionFor(ZOOM))
+    animate(zoom, 1, motionFor(springs.zoomOut))
   }
 
   const open = (index: number) => {
     setOverview(false)
     choose(index)
-    animate(focus, index, motionFor(ZOOM))
-    animate(zoom, 0, motionFor(ZOOM))
+    animate(focus, index, motionFor(springs.open))
+    animate(zoom, 0, motionFor(springs.open))
   }
 
   const step = (by: number) => {
     const next = clampIndex(current + by)
     if (next === current) return
     choose(next)
-    animate(focus, next, motionFor(SNAP))
+    animate(focus, next, motionFor(springs.turn))
   }
 
-  const settle = (target: number) => animate(focus, clampIndex(Math.round(target)), motionFor(SNAP))
+  const settle = (target: number) =>
+    animate(focus, clampIndex(Math.round(target)), motionFor(springs.snap))
+
+  // the first and last page give a little past the edge instead of stopping dead
+  const resist = (value: number) => {
+    const max = pages.length - 1
+    if (value < 0) return value * EDGE_RESIST
+    if (value > max) return max + (value - max) * EDGE_RESIST
+    return value
+  }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (!overview || event.button !== 0) return
+    if (event.button !== 0 || pages.length < 2) return
     focus.stop()
     drag.current = {
       id: event.pointerId,
@@ -139,6 +170,7 @@ export function HistoryOverview({
     const dx = event.clientX - state.x
     if (!state.moved && Math.abs(dx) > DRAG_SLOP) {
       state.moved = true
+      setDragging(true)
       event.currentTarget.setPointerCapture(event.pointerId)
     }
     if (!state.moved) return
@@ -146,7 +178,8 @@ export function HistoryOverview({
     state.velocity = (event.clientX - state.last) / dt
     state.last = event.clientX
     state.time = event.timeStamp
-    focus.set(state.from - dx / spacing)
+    const raw = state.from - dx / spacing
+    focus.set(overview ? raw : resist(raw))
   }
 
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
@@ -154,8 +187,18 @@ export function HistoryOverview({
     if (event.pointerId !== state.id) return
     state.id = -1
     if (!state.moved) return
+    setDragging(false)
     // a fling carries on in the direction it was thrown
-    settle(focus.get() - (state.velocity * 1000 * FLING) / spacing)
+    const thrown = focus.get() - (state.velocity * 1000 * FLING) / spacing
+    if (overview) {
+      settle(thrown)
+      return
+    }
+    // a page turns one at a time: far enough, or flicked, and it commits; otherwise it springs back
+    const away = thrown - state.from
+    const next = clampIndex(state.from + (Math.abs(away) > PAGE_SWIPE ? Math.sign(away) : 0))
+    if (next !== current) choose(next)
+    animate(focus, next, motionFor(springs.turn))
   }
 
   const onClickCapture = (event: MouseEvent) => {
@@ -167,7 +210,21 @@ export function HistoryOverview({
   }
 
   const onWheel = (event: WheelEvent<HTMLDivElement>) => {
-    if (!overview || spacing <= 0) return
+    if (spacing <= 0 || pages.length < 2) return
+    if (!overview) {
+      // sideways only, so the page around it still scrolls; one turn per gesture
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return
+      const state = wheelPage.current
+      window.clearTimeout(wheelTimer.current)
+      wheelTimer.current = window.setTimeout(() => (state.sum = 0), WHEEL_SETTLE_MS)
+      if (event.timeStamp < state.until) return
+      state.sum += event.deltaX
+      if (Math.abs(state.sum) < WHEEL_STEP) return
+      step(Math.sign(state.sum))
+      state.sum = 0
+      state.until = event.timeStamp + WHEEL_COOLDOWN_MS
+      return
+    }
     const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY
     focus.stop()
     focus.set(Math.min(pages.length - 0.6, Math.max(-0.4, focus.get() + (delta / spacing) * WHEEL)))
@@ -176,13 +233,22 @@ export function HistoryOverview({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (!overview) return
+    if (!overview) {
+      // arrows turn the page, unless the key was meant for something inside it
+      if (event.target instanceof HTMLElement && event.target.closest('[data-slot="history-page"]'))
+        return
+      if (event.key === 'ArrowRight') step(1)
+      else if (event.key === 'ArrowLeft') step(-1)
+      else return
+      event.preventDefault()
+      return
+    }
     const at = clampIndex(Math.round(focus.get()))
     const move = (to: number) => {
       const target = clampIndex(to)
       settle(target)
       // focus follows the centred card, so Enter opens what you see
-      stage.current?.querySelectorAll<HTMLButtonElement>('button')[target]?.focus({ preventScroll: true })
+      focusCard(target)
     }
     if (event.key === 'ArrowRight') move(at + 1)
     else if (event.key === 'ArrowLeft') move(at - 1)
@@ -193,14 +259,23 @@ export function HistoryOverview({
     event.preventDefault()
   }
 
-  const fade = 'pointer-events-none absolute inset-y-0 z-10 w-16 from-[#0e0e10] to-transparent sm:w-28'
+  const fade =
+    'pointer-events-none absolute inset-y-0 z-10 w-16 from-(--hv-surface) to-transparent sm:w-28'
   const geometry = { width: size.width, height: size.height, scale: overviewScale }
 
   return (
     <div
       data-slot="history-overview"
       data-overview={overview || undefined}
-      className={cn('group/history relative isolate overflow-hidden rounded-[18px] bg-[#0e0e10]', className)}
+      data-surface={surface}
+      data-feel={feel}
+      className={cn(
+        'group/history relative isolate overflow-hidden rounded-[18px]',
+        SURFACES[surface],
+        GROUND,
+        className,
+      )}
+      style={tint === 'none' ? style : { ...style, ['--hv-tint' as string]: TINTS[tint] }}
       onKeyDown={onKeyDown}
       {...props}
     >
@@ -208,7 +283,11 @@ export function HistoryOverview({
         ref={stage}
         role="region"
         aria-label={overview ? 'All pages' : pages[current]?.title}
-        className={cn('absolute inset-0', overview && 'cursor-grab touch-pan-y active:cursor-grabbing')}
+        className={cn(
+          'absolute inset-0 touch-pan-y',
+          overview && 'cursor-grab active:cursor-grabbing',
+          dragging && 'cursor-grabbing select-none [&_*]:pointer-events-none',
+        )}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -230,51 +309,53 @@ export function HistoryOverview({
               onOpen={() => open(index)}
             />
           ))}
+        {!overview && current > 0 && (
+          <EdgeTurn side="left" label="Previous page" onTurn={() => step(-1)} />
+        )}
+        {!overview && current < pages.length - 1 && (
+          <EdgeTurn side="right" label="Next page" onTurn={() => step(1)} />
+        )}
       </div>
 
-      <motion.div aria-hidden className={cn(fade, 'left-0 bg-linear-to-r')} style={{ opacity: zoom }} />
-      <motion.div aria-hidden className={cn(fade, 'right-0 bg-linear-to-l')} style={{ opacity: zoom }} />
+      <motion.div
+        aria-hidden
+        className={cn(fade, 'left-0 bg-linear-to-r')}
+        style={{ opacity: zoom }}
+      />
+      <motion.div
+        aria-hidden
+        className={cn(fade, 'right-0 bg-linear-to-l')}
+        style={{ opacity: zoom }}
+      />
 
-      {overview && (
-        // a visible way out without picking a page; Escape does the same
-        <button
-          type="button"
-          onClick={() => open(current)}
-          aria-label={`Back to ${pages[current]?.title ?? 'page'}`}
-          className={cn(CONTROL, 'absolute bottom-4 left-1/2 z-20 -translate-x-1/2')}
-        >
-          <X className="size-[18px]" strokeWidth={2.4} aria-hidden />
-        </button>
-      )}
-
-      {!overview && (
-        <>
-          <button
-            type="button"
-            onClick={() => step(-1)}
-            disabled={current === 0}
-            aria-label="Previous page"
-            className={cn(
-              CONTROL,
-              'absolute top-1/2 left-3 z-20 -translate-y-1/2 disabled:pointer-events-none disabled:opacity-0',
-              // revealed by hovering the edge on desktop; always there on touch
-              'pointer-fine:opacity-0 pointer-fine:group-hover/history:opacity-100 pointer-fine:focus-visible:opacity-100',
+      {/* one button, two jobs: show every page, or go back to the one you were on (Escape too) */}
+      <button
+        ref={toggle}
+        type="button"
+        onClick={overview ? () => open(current) : showOverview}
+        aria-label={overview ? `Back to ${pages[current]?.title ?? 'page'}` : 'Show all pages'}
+        aria-expanded={overview}
+        className={cn(CONTROL, 'absolute bottom-4 left-1/2 z-20 -translate-x-1/2')}
+      >
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={overview ? 'close' : 'pages'}
+            className="grid place-items-center"
+            initial={
+              reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6, rotate: overview ? -45 : 0 }
+            }
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+            transition={ICON_SWAP}
+          >
+            {overview ? (
+              <X className="size-[18px]" strokeWidth={2.4} aria-hidden />
+            ) : (
+              <GalleryHorizontalEnd className="size-[18px]" strokeWidth={2.2} aria-hidden />
             )}
-          >
-            <ChevronLeft className="size-5" strokeWidth={2.4} aria-hidden />
-          </button>
-          <button
-            ref={toggle}
-            type="button"
-            onClick={showOverview}
-            aria-label="Show all pages"
-            aria-expanded={false}
-            className={cn(CONTROL, 'absolute bottom-4 left-1/2 z-20 -translate-x-1/2')}
-          >
-            <GalleryHorizontalEnd className="size-[18px]" strokeWidth={2.2} aria-hidden />
-          </button>
-        </>
-      )}
+          </motion.span>
+        </AnimatePresence>
+      </button>
     </div>
   )
 }

@@ -1,2 +1,9 @@
 export { HistoryOverview } from './HistoryOverview'
-export type { HistoryOverviewProps, HistoryPage } from './history-overview.types'
+export { TINTS as HISTORY_TINTS } from './history-overview.constants'
+export type {
+  HistoryFeel,
+  HistoryOverviewProps,
+  HistoryPage,
+  HistorySurface,
+  HistoryTint,
+} from './history-overview.types'

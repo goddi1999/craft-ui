@@ -2,7 +2,9 @@ import type { HistoryPage } from '@/components/ui/history-overview'
 
 import { MockSite } from './MockSite'
 
-const dot = (color: string) => <span className="size-3 rounded-[4px]" style={{ background: color }} />
+const dot = (color: string) => (
+  <span className="size-3 rounded-[4px]" style={{ background: color }} />
+)
 
 // invented sites, oldest first; the last one is where the visitor is now
 export const DEMO_PAGES: HistoryPage[] = [
