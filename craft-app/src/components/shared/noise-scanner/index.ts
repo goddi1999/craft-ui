@@ -1,0 +1,1 @@
+export { NoiseScannerPage } from './page'

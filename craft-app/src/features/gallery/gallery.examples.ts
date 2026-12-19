@@ -291,6 +291,11 @@ RadarChartPage,
   WaitlistCardPage,
   BookmarkCollectPage,
   MagicBookPage,
+  LetterDropPage,
+  HopBallPage,
+  IrisShutterPage,
+  NoiseScannerPage,
+  TintedGlassPage,
   FolderBurstPage,
   ControllerBlueprintPage,
   XboxControllerPage,
@@ -360,6 +365,56 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'letter-drop',
+    addedAt: '2026-12-17T22:30',
+    title: 'Letter Drop',
+    description:
+      'Letters are thrown at a glass word, bounce off and tumble down, until the last two fall into a sentence.',
+    tech: 'React · three.js',
+    categories: ['animation', 'effects'],
+    page: LetterDropPage,
+  },
+  {
+    slug: 'hop-ball',
+    addedAt: '2026-12-17T22:00',
+    title: 'Hop Ball',
+    description:
+      'A ball hops along 3D words, past the viewer, and ends as the full stop of a sentence that turns black around it.',
+    tech: 'React · three.js',
+    categories: ['animation', 'effects'],
+    page: HopBallPage,
+  },
+  {
+    slug: 'iris-shutter',
+    addedAt: '2026-12-17T21:30',
+    title: 'Iris Shutter',
+    description:
+      'Words on the blades of a camera shutter: it snaps open through one word after the other, and runs back to close.',
+    tech: 'React · WebGL2',
+    categories: ['animation', 'effects'],
+    page: IrisShutterPage,
+  },
+  {
+    slug: 'noise-scanner',
+    addedAt: '2026-12-17T21:00',
+    title: 'Noise Scanner',
+    description:
+      'A grainy beam of light scans the dark and reveals words on its way, until a whole sentence stays behind.',
+    tech: 'React · WebGL2',
+    categories: ['animation', 'effects'],
+    page: NoiseScannerPage,
+  },
+  {
+    slug: 'tinted-glass',
+    addedAt: '2026-12-17T20:30',
+    title: 'Tinted Glass',
+    description:
+      'Coloured glass that bends what lies behind it: a dialog, a clock, a colour wheel, a button that changes shape and a toolbar that drips.',
+    tech: 'React · WebGL2',
+    categories: ['animation', 'effects'],
+    page: TintedGlassPage,
+  },
   {
     slug: 'magic-book',
     addedAt: '2026-12-17T14:45',
