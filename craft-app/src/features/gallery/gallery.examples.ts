@@ -306,6 +306,7 @@ RadarChartPage,
   BuddyLoginPage,
   ClaudeBuddyPage,
   StudyDeckPage,
+  AgentStudioPage,
   TerminalPage,
   PasswordStrengthPage,
   ReadAlongPage,
@@ -365,6 +366,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'agent-studio',
+    addedAt: '2026-12-19T17:30',
+    title: 'Agent Studio',
+    description:
+      'A node graph for agent workflows: white cards with tinted icons on a grey canvas, bezier edges from every port, a blue ring on the picked card, and an If / else card with one port per condition.',
+    tech: 'React · Motion',
+    categories: ['layout', 'inputs'],
+    page: AgentStudioPage,
+  },
   {
     slug: 'letter-drop',
     addedAt: '2026-12-17T22:30',
