@@ -14,7 +14,7 @@ Stops input screens from being designed only in the keyboard-closed (desktop) st
 - Building or changing any screen with a text input: login, sign-up, search, form, quiz answer, chat/comment composer
 - Reviewing a screen that "works on Android but not iPhone", or where the submit button or error disappears while typing
 
-Do **not** use for display-only screens. Use **form-validation** for the validation stack, **mobile-native** for general touch/viewport polish. **ux-laws** calls this skill (its step 4) for any screen with a text input; return the pattern (A or B) to its Law Plan.
+Do **not** use for display-only screens. Use **form-validation** for the validation stack, **mobile-native** for general touch/viewport polish. **apply-ux-laws** calls this skill (its step 4) for any screen with a text input; return the pattern (A or B) to its Law Plan.
 
 ## Prerequisites & Seams
 

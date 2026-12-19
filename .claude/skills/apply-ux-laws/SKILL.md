@@ -1,10 +1,10 @@
 ---
-name: ux-laws
-description: Interviews the user in one round (max 4 questions), picks the 4–7 Laws of UX that matter for one screen, and turns them into checkable mobile and desktop decisions before building or reviewing it. Use via /ux-laws when designing or reviewing a screen.
+name: apply-ux-laws
+description: Interviews the user in one round (max 4 questions), picks the 4–7 Laws of UX that matter for one screen, and turns them into checkable mobile and desktop decisions before building or reviewing it. Use via /apply-ux-laws when designing or reviewing a screen.
 disable-model-invocation: true
 ---
 
-# UX Laws
+# Apply UX Laws
 
 ## What It Does
 
@@ -12,15 +12,15 @@ Stops screens from being designed by taste alone. Out of 30 Laws of UX, it picks
 
 ## When to Reach for It
 
-- `/ux-laws <screen or file>` before building a new screen, or to review an existing one
+- `/apply-ux-laws <screen or file>` before building a new screen, or to review an existing one
 - A screen "feels off" and you need to say why in named, checkable terms
 
-Do **not** use for code structure (**design-review**), validation wiring (**form-validation**), or motion (**animate**). Keyboard-open layout is delegated to **mobile-keyboard-layout** (step 4).
+Do **not** use for code structure (**design-review**), validation wiring (**form-validation**), or motion (**animate**). Keyboard-open layout is delegated to **mobile-keyboard-layout** (step 4). Use **audit-heuristics** to review a whole flow for usability problems, **space-on-grid** to set the spacing values a law asks for, and **map-ia** when the problem is where things live across screens.
 
 ## Prerequisites & Seams
 
 - The screen: a file path, a route, a screenshot, or a description
-- [`UX-LAWS.md`](../../../UX-LAWS.md) at the repo root: the 30 laws with mobile/desktop rules and the Quick Selector. Read **only** the selected laws.
+- [reference.md](reference.md): the 30 laws with mobile/desktop rules and the Quick Selector. Read **only** the selected laws.
 - Browser pane for step 6
 
 ## Process
@@ -32,7 +32,7 @@ Do **not** use for code structure (**design-review**), validation wiring (**form
    - **The one primary action** — what must the user do here? (offer the 2–3 candidates you saw in step 1)
    - **Build or review** — build new · review and fix · review only (report, no edits)
      Signal: every answer is recorded; total questions ≤ 4.
-3. **Write the Law Plan.** Start from the Quick Selector row(s) at the end of [`UX-LAWS.md`](../../../UX-LAWS.md#quick-selector-for-the-skill) for the screen type, then always add **Fitts** and **Cognitive Load** when mobile matters. Keep **4–7 laws**; drop any law that does not change a decision on this screen. Output a table:
+3. **Write the Law Plan.** Start from the Quick Selector row(s) at the end of [reference.md](reference.md#quick-selector-for-the-skill) for the screen type, then always add **Fitts** and **Cognitive Load** when mobile matters. Keep **4–7 laws**; drop any law that does not change a decision on this screen. Output a table:
 
    | Law | Mobile decision | Desktop decision | Check |
    | --- | --------------- | ---------------- | ----- |

@@ -14,7 +14,7 @@ Stops one-off, feature-coupled widgets in `components/ui`. Reusable pieces follo
 - Creating or reshaping a reusable component under `components/ui` or a shared composable meant for many features
 - Deciding whether something belongs in `ui` vs `features/...`
 
-Use **clean-code** for barrels/folders. Use **feature-layers** for feature data wiring. Use **readme** for package READMEs. Open `reference.md` only when authoring MDX docs _about_ a component.
+Use **compose-primitives** for a widget's behaviour, keyboard model and states. Use **clean-code** for barrels/folders. Use **feature-layers** for feature data wiring. Use **readme** for package READMEs. Open `reference.md` only when authoring MDX docs _about_ a component.
 
 ## Prerequisites & Seams
 

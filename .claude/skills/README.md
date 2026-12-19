@@ -43,6 +43,17 @@ Pinned upstream skills (hashes): [`skills-lock.json`](../../skills-lock.json).
 | [`to-spec`](./to-spec/SKILL.md)                               | Synthesizes the conversation into a tracker spec (user-invoked)                  | Conversation is ready to become a published spec — no interview      |
 | [`to-tickets`](./to-tickets/SKILL.md)                         | Breaks a plan/spec into tracer-bullet tickets with blockers (user-invoked)       | Slicing an agreed plan into implementable tickets                    |
 | [`user-story`](./user-story/SKILL.md)                         | Turns a vague idea into a 7-keyword developer-ready spec (user-invoked)          | Raw feature request before coding                                    |
+| [`apply-ux-laws`](./apply-ux-laws/SKILL.md) | Picks the 4–7 Laws of UX that matter for one screen and turns them into checks (was `ux-laws`, user-invoked) | Planning or reviewing one screen |
+| [`audit-a11y`](./audit-a11y/SKILL.md) | WCAG 2.2 AA audit: scan, keyboard pass, names and roles, measurements, drag alternatives, reduced motion | Accessibility audit or fix; WCAG, ARIA, keyboard, BFSG |
+| [`audit-heuristics`](./audit-heuristics/SKILL.md) | Reviews one flow against Nielsen's 10 heuristics with severity 0–4 and a fix each (read-only) | Heuristic evaluation, usability review of a flow |
+| [`build-color-tokens`](./build-color-tokens/SKILL.md) | OKLCH ramps and semantic colour roles in background/foreground pairs, contrast measured | Brand colours, a theme, dark mode, a new semantic colour |
+| [`compose-primitives`](./compose-primitives/SKILL.md) | Builds a widget on a headless primitive and fills its state matrix and keyboard model | Dropdown, dialog, tabs, select, tooltip; missing states |
+| [`design-states`](./design-states/SKILL.md) | Loading, empty, error and success for every data view, each forced in the browser | Any screen that fetches or saves data |
+| [`map-ia`](./map-ia/SKILL.md) | Inventory, card sort, text tree and tree-test tasks; primary vs disclosed options | Navigation, menus, sitemap, naming sections |
+| [`set-type`](./set-type/SKILL.md) | Body size, line height, line length, one type scale and the typographic details | Hard-to-read text, type scale, typography fixes |
+| [`space-on-grid`](./space-on-grid/SKILL.md) | Spacing, sizes, radius and shadows on a 4/8 pt scale; groups tighter inside than outside | Cramped or uneven layout, arbitrary spacing values |
+| [`test-with-users`](./test-with-users/SKILL.md) | Plans a 5-user round per role and ranks findings by users affected | Preparing or evaluating a usability test |
+| [`tokenize`](./tokenize/SKILL.md) | W3C design tokens in three tiers, built into CSS variables | Setting up or migrating tokens, theming brands or modes |
 | [`where-it-breaks`](./where-it-breaks/SKILL.md)               | Lists concrete failure modes + fixes, then a surviving design                    | Critical failure-mode critique of an idea or folder                  |
 | [`write-skill`](./write-skill/SKILL.md) | Writes, splits, merges or prunes skills so each does one job | Creating, reviewing or restructuring a skill |
 
@@ -60,6 +71,13 @@ Pinned upstream skills (hashes): [`skills-lock.json`](../../skills-lock.json).
 | Search / filter                  | `hig-search`                           |
 | Screen feels flat or crowded     | `hig-layout-hierarchy`                 |
 | Rate-us / feedback / permissions | `hig-feedback-prompts`                 |
+| Where things live / what to call them | `map-ia` → `hig-navigation`        |
+| Plan one screen with UX laws     | `apply-ux-laws`                        |
+| Type, colour, spacing values     | `set-type`, `build-color-tokens`, `space-on-grid` → `tokenize` |
+| Dropdown / dialog / tabs / states of a widget | `compose-primitives`      |
+| Loading / empty / error of a data view | `design-states`                  |
+| Accessibility, WCAG, keyboard    | `audit-a11y`                           |
+| Usability review of a flow       | `audit-heuristics` → `test-with-users` |
 | Where a file goes / naming       | `clean-code`                           |
 | Reusable button/input/etc.       | `shadcn-components`                    |
 | Forms                            | `form-validation`                      |

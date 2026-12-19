@@ -14,7 +14,7 @@ Stops screens where every element has the same weight and everything is shown at
 - Laying out a new screen or component with more than ~5 elements
 - Reviewing a screen that "feels busy", flat, or where users miss the main action
 
-Do **not** use for choosing which laws apply (**ux-laws**), navigation containers (**hig-navigation**), or notch/home-indicator CSS (**mobile-native**, safe areas).
+Do **not** use for choosing which laws apply (**apply-ux-laws**), navigation containers (**hig-navigation**), or notch/home-indicator CSS (**mobile-native**, safe areas).
 
 ## Prerequisites & Seams
 
