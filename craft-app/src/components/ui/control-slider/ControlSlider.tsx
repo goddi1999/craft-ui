@@ -3,7 +3,15 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { EASE_OUT, FILL, FILL_MS, PAGE_STEP, PINCH, TRACK } from './control-slider.constants'
+import {
+  CONTROL_COLORS,
+  EASE_OUT,
+  FILL,
+  FILL_MS,
+  PAGE_STEP,
+  PINCH,
+  TRACK,
+} from './control-slider.constants'
 import type { ControlSliderProps } from './control-slider.types'
 import { clamp01 } from './control-slider.utils'
 import { useStretchDrag } from './use-stretch-drag'
@@ -24,6 +32,7 @@ export function ControlSlider({
   height = 168,
   stretch: stretchShare = 0.35,
   step = 0.05,
+  color = 'neutral',
   className,
   style,
   ...props
@@ -87,6 +96,7 @@ export function ControlSlider({
 
   const radius = Math.min(width * 0.34, 26)
   const glyph = typeof icon === 'function' ? icon(value) : icon
+  const neutral = color === 'neutral'
 
   return (
     <div
@@ -118,8 +128,9 @@ export function ControlSlider({
       >
         <div
           aria-hidden
-          className={cn('absolute inset-0 origin-bottom', FILL)}
+          className={cn('absolute inset-0 origin-bottom', neutral && FILL)}
           style={{
+            backgroundColor: neutral ? undefined : CONTROL_COLORS[color],
             transform: `scaleY(${value})`,
             transition: dragging || reduced ? 'none' : `transform ${FILL_MS}ms ${EASE_OUT}`,
           }}

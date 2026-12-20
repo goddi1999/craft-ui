@@ -21,6 +21,7 @@ export function ChargeCard({
   minutesLeft,
   color = 'white',
   orientation = 'horizontal',
+  scale = 'percent',
   className,
   style,
   ...props
@@ -56,6 +57,7 @@ export function ChargeCard({
       {...props}
       data-slot="charge-card"
       data-orientation={orientation}
+      data-scale={scale}
       data-charging={lit || undefined}
       className={cn(cardVariants({ orientation }), className)}
       style={vars}
@@ -89,6 +91,7 @@ export function ChargeCard({
         status={status}
         charging={charging}
         orientation={orientation}
+        scale={scale}
       />
     </div>
   )

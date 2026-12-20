@@ -15,12 +15,14 @@ import {
   type ChargeColor,
   type ChargeOrientation,
 } from '@/components/ui/charge-card'
+import { LEVEL_SCALES, type LevelScale } from '@/lib/rating-scale'
 
 const DEFAULTS = {
   level: 75,
   charging: true,
   color: 'white' as ChargeColor,
   orientation: 'horizontal' as ChargeOrientation,
+  scale: 'percent' as LevelScale,
 }
 
 const PROPS: DemoPropDoc[] = [
@@ -41,13 +43,20 @@ const PROPS: DemoPropDoc[] = [
     type: 'ChargeColor',
     default: "'white'",
     description:
-      'The light of the bar: plain white, one of the eleven agent bot colours, or an accent token.',
+      'The light of the bar: plain white, any agent bot colour (all of them, taken from the bot), or the violet accent.',
   },
   {
     name: 'orientation',
     type: "'horizontal' | 'vertical'",
     default: "'horizontal'",
     description: 'Lies down and fills to the right, or stands up and fills to the top.',
+  },
+  {
+    name: 'scale',
+    type: "'percent' | 'rating'",
+    default: "'percent'",
+    description:
+      'Marks 0, 50 and 100, or names the four bands Again, Hard, Good and Easy and lights up the one the level is in.',
   },
   {
     name: '...props',
@@ -68,7 +77,7 @@ export function ChargeCardPage() {
     component: 'ChargeCard',
     from: '@/components/ui/charge-card',
     props: { ...options, minutesLeft },
-    defaults: { charging: true, color: 'white', orientation: 'horizontal' },
+    defaults: { charging: true, color: 'white', orientation: 'horizontal', scale: 'percent' },
   })
 
   return (
@@ -84,6 +93,12 @@ export function ChargeCardPage() {
             options={CHARGE_ORIENTATIONS}
             value={options.orientation}
             onChange={(next) => settings.set('orientation', next)}
+          />
+          <DemoControlGroup
+            title="Scale"
+            options={LEVEL_SCALES}
+            value={options.scale}
+            onChange={(next) => settings.set('scale', next)}
           />
           <DemoSwatches
             label="Light"

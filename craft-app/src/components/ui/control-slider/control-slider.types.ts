@@ -1,5 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import type { CONTROL_COLORS } from './control-slider.constants'
+
+export type ControlColor = keyof typeof CONTROL_COLORS
+
 export type ControlSliderProps = Omit<
   ComponentProps<'div'>,
   'children' | 'defaultValue' | 'onChange'
@@ -25,4 +29,6 @@ export type ControlSliderProps = Omit<
   stretch?: number
   /** Keyboard step. @default 0.05 */
   step?: number
+  /** The fill: the theme's grey, plain white or any agent bot colour. @default 'neutral' */
+  color?: ControlColor
 }

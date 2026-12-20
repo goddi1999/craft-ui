@@ -3,19 +3,32 @@ import { useState } from 'react'
 import {
   DemoSettings,
   DemoSlider,
+  DemoSwatches,
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   BrightnessGlyph,
+  CONTROL_COLORS,
   ControlSlider,
   FlashlightGlyph,
   VolumeGlyph,
+  type ControlColor,
 } from '@/components/ui/control-slider'
 
-const DEFAULTS = { stretch: 35, width: 72, height: 168 }
-const COMPONENT_DEFAULTS = { stretch: 0.35, width: 72, height: 168 }
+const DEFAULTS = {
+  stretch: 35,
+  width: 72,
+  height: 168,
+  color: 'neutral' as ControlColor,
+}
+const COMPONENT_DEFAULTS = {
+  stretch: 0.35,
+  width: 72,
+  height: 168,
+  color: 'neutral',
+}
 
 const PROPS: DemoPropDoc[] = [
   { name: 'label', type: 'string', description: 'Accessible name, e.g. `Brightness`. Required.' },
@@ -43,16 +56,22 @@ const PROPS: DemoPropDoc[] = [
   { name: 'width', type: 'number', default: '72', description: 'Tile width in px.' },
   { name: 'height', type: 'number', default: '168', description: 'Tile height in px; also the drag distance from 0 to 1.' },
   { name: 'step', type: 'number', default: '0.05', description: 'Arrow-key step.' },
+  {
+    name: 'color',
+    type: 'ControlColor',
+    default: "'neutral'",
+    description: 'The fill: the theme grey, plain white or any agent bot colour.',
+  },
 ]
 
 export function ControlSliderPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { stretch, width, height } = settings.values
+  const { stretch, width, height, color } = settings.values
   const [brightness, setBrightness] = useState(0.8)
   const [volume, setVolume] = useState(0.45)
   const [torch, setTorch] = useState(0)
 
-  const shared = { stretch: stretch / 100, width, height }
+  const shared = { stretch: stretch / 100, width, height, color }
 
   const usage = toUsageSnippet({
     component: 'ControlSlider',
@@ -69,7 +88,10 @@ export function ControlSliderPage() {
 
   const readout = (label: string, value: number) => (
     <span>
-      {label} <span className="text-foreground tabular-nums">{Math.round(value * 100)}%</span>
+      {label}{' '}
+      <span className="text-foreground tabular-nums">
+        {Math.round(value * 100)}%
+      </span>
     </span>
   )
 
@@ -81,6 +103,12 @@ export function ControlSliderPage() {
       previewClassName="min-h-[380px]"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoSwatches
+            label="Fill"
+            colors={CONTROL_COLORS}
+            value={color}
+            onChange={(next) => settings.set('color', next)}
+          />
           <DemoSlider
             label="Stretch"
             value={stretch}

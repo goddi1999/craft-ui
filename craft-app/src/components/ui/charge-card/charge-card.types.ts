@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react'
 
+import type { LevelScale } from '@/lib/rating-scale'
+
 import type { CHARGE_COLORS, CHARGE_ORIENTATIONS } from './charge-card.constants'
 
 export type ChargeColor = keyof typeof CHARGE_COLORS
@@ -13,8 +15,13 @@ export type ChargeCardProps = Omit<ComponentProps<'div'>, 'children' | 'color'> 
   charging?: boolean
   /** Minutes until full, shown after the level while charging. */
   minutesLeft?: number
-  /** The bar's light: plain white, an agent bot colour or an accent token. */
+  /** The bar's light: plain white, any agent bot colour or an accent token. */
   color?: ChargeColor
   /** Lies down and fills to the right, or stands up and fills to the top. */
   orientation?: ChargeOrientation
+  /**
+   * How the level is read: `percent` marks 0, 50 and 100; `rating` names the four bands
+   * Again, Hard, Good and Easy above the bar and lights up the one the level is in. @default 'percent'
+   */
+  scale?: LevelScale
 }

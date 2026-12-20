@@ -1,3 +1,4 @@
+import { RATINGS, toRating, type LevelScale } from '@/lib/rating-scale'
 import { cn } from '@/lib/utils'
 
 import { MARKS } from './charge-card.constants'
@@ -12,32 +13,64 @@ type ChargeBarProps = {
   status: string
   charging: boolean
   orientation: ChargeOrientation
+  scale: LevelScale
 }
 
 /** The block of light with its scale: above it when it lies down, beside it when it stands. */
-export function ChargeBar({ level, status, charging, orientation }: ChargeBarProps) {
+export function ChargeBar({ level, status, charging, orientation, scale }: ChargeBarProps) {
   const upright = orientation === 'vertical'
+  const rated = scale === 'rating'
   const { clipPath, transform } = toFill(level, orientation)
   const glow = cn(
     'absolute rounded-3xl bg-(--charge-light) transition-transform',
     upright ? 'origin-bottom' : 'origin-left',
     FILL_MOTION,
   )
+  const current = toRating(level / 100)
+  const valueText = rated
+    ? `${level}%, ${current.label}, ${status}`
+    : `${level}%, ${status}`
 
   return (
     <div className={cn('flex gap-3', upright ? 'min-h-0 flex-1' : 'flex-col')}>
-      <div
-        aria-hidden
-        className={cn(
-          'flex justify-between font-mono text-base text-muted-foreground/80',
-          // a battery fills from the bottom, so its scale starts there
-          upright && 'w-[3ch] flex-col-reverse text-right leading-none',
-        )}
-      >
-        {MARKS.map((mark) => (
-          <span key={mark}>{mark}</span>
-        ))}
-      </div>
+      {rated ? (
+        // a band is a range, so its name sits in the middle of it; the band the level is in lights up
+        <div
+          aria-hidden
+          className={cn(
+            'grid font-mono text-sm',
+            upright
+              ? 'w-[5ch] grid-rows-4 items-center text-right leading-none'
+              : 'grid-cols-4 text-center',
+          )}
+        >
+          {(upright ? [...RATINGS].reverse() : RATINGS).map((rating) => (
+            <span
+              key={rating.id}
+              data-current={rating.id === current.id || undefined}
+              className={cn(
+                'text-muted-foreground/45 transition-[color,text-shadow] duration-300 ease-out',
+                'data-current:text-(--charge-light) data-current:[text-shadow:0_0_12px_var(--charge-light)]',
+              )}
+            >
+              {rating.label}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <div
+          aria-hidden
+          className={cn(
+            'flex justify-between font-mono text-base text-muted-foreground/80',
+            // a battery fills from the bottom, so its scale starts there
+            upright && 'w-[3ch] flex-col-reverse text-right leading-none',
+          )}
+        >
+          {MARKS.map((mark) => (
+            <span key={mark}>{mark}</span>
+          ))}
+        </div>
+      )}
 
       <div
         role="meter"
@@ -45,7 +78,7 @@ export function ChargeBar({ level, status, charging, orientation }: ChargeBarPro
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={level}
-        aria-valuetext={`${level}%, ${status}`}
+        aria-valuetext={valueText}
         className={cn('relative', upright ? 'flex-1' : 'h-22')}
       >
         <div className="absolute inset-0 rounded-2xl bg-foreground/10" />

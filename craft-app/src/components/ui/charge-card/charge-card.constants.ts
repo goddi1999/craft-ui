@@ -1,26 +1,21 @@
-/** Plain white, the agent bot's eleven main colours (same hexes), then three accent tokens. */
+import { BOT_COLORS } from '@/components/ui/agent-computer-icon'
+
+/**
+ * Plain white, then every agent bot colour (taken from the bot itself, so new ones arrive here
+ * too), then one accent token. The bot's two darkest tones are as dark as the card, so here
+ * they are lifted until they glow.
+ */
 export const CHARGE_COLORS = {
   white: 'oklch(0.97 0 0)',
-  // the bot's ink is as dark as the card, so here it is lifted until it glows
+  ...BOT_COLORS,
   ink: '#5b5b66',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-  lime: 'oklch(var(--oklch-lime))',
-  teal: 'oklch(var(--oklch-teal))',
+  charcoal: '#6a6a74',
   violet: 'oklch(var(--oklch-violet))',
 } as const
 
 export const CHARGE_ORIENTATIONS = ['horizontal', 'vertical'] as const
 
-/** The numbers of the scale, from empty to full. */
+/** The numbers of the percent scale, from empty to full. */
 export const MARKS = [0, 50, 100] as const
 
 /** Below this the bar is only a sliver, so it keeps its rounded shape. */
