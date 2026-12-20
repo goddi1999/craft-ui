@@ -7,7 +7,8 @@ import { cn } from '@/lib/utils'
 import './charge-card.css'
 import { ChargeBar } from './ChargeBar'
 import { cardVariants } from './charge-card.variants'
-import { CHARGE_COLORS, COUNT, INSTANT } from './charge-card.constants'
+import { CHARGE_COLORS, INSTANT } from './charge-card.constants'
+import { CHARGE_EASES, toCssEase, toEaseFunction } from './charge-card.eases'
 import type { ChargeCardProps } from './charge-card.types'
 import { clampLevel, toSummary } from './charge-card.utils'
 
@@ -22,6 +23,8 @@ export function ChargeCard({
   color = 'white',
   orientation = 'horizontal',
   scale = 'percent',
+  riseEase = 'power4.out',
+  fallEase = 'power4.out',
   className,
   style,
   ...props
@@ -30,25 +33,37 @@ export function ChargeCard({
   const target = clampLevel(level)
   const full = target === 100
 
-  // the number counts along with the bar
+  // filling up and draining each have their own ease; the last change decides which plays
+  const [previous, setPrevious] = useState(target)
+  const [rising, setRising] = useState(true)
+  if (target !== previous) {
+    setPrevious(target)
+    setRising(target > previous)
+  }
+  const ease = rising ? riseEase : fallEase
+  const duration = CHARGE_EASES[ease]
+
+  // the number counts along with the bar, on the same ease; an overshoot never shows past 0 or 100
   const [shown, setShown] = useState(target)
   const latest = useRef(target)
   useEffect(() => {
     const controls = animate(latest.current, target, {
-      ...(reduced ? INSTANT : COUNT),
+      ...(reduced ? INSTANT : { duration, ease: toEaseFunction(ease) }),
       onUpdate: (value) => {
         latest.current = value
-        setShown(Math.round(value))
+        setShown(clampLevel(Math.round(value)))
       },
     })
     return () => controls.stop()
-  }, [target, reduced])
+  }, [target, reduced, duration, ease])
 
   const status = full ? 'Charged' : charging ? 'Charging…' : 'On battery'
   const lit = charging && !full
   const summary = toSummary(shown, lit ? minutesLeft : undefined)
   const vars = {
     '--charge-light': CHARGE_COLORS[color],
+    '--charge-ease': toCssEase(ease),
+    '--charge-duration': `${duration}s`,
     ...style,
   } as CSSProperties
 

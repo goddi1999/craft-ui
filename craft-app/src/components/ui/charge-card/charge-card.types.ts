@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react'
 import type { LevelScale } from '@/lib/rating-scale'
 
 import type { CHARGE_COLORS, CHARGE_ORIENTATIONS } from './charge-card.constants'
+import type { ChargeEase } from './charge-card.eases'
 
 export type ChargeColor = keyof typeof CHARGE_COLORS
 
@@ -24,4 +25,8 @@ export type ChargeCardProps = Omit<ComponentProps<'div'>, 'children' | 'color'> 
    * Again, Hard, Good and Easy above the bar and lights up the one the level is in. @default 'percent'
    */
   scale?: LevelScale
+  /** GSAP ease when the level goes up, e.g. from Hard to Easy. @default 'power4.out' */
+  riseEase?: ChargeEase
+  /** GSAP ease when the level goes down, e.g. from Easy to Hard. @default 'power4.out' */
+  fallEase?: ChargeEase
 }

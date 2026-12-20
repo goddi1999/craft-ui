@@ -5,8 +5,9 @@ import { MARKS } from './charge-card.constants'
 import type { ChargeOrientation } from './charge-card.types'
 import { toFill } from './charge-card.utils'
 
+// the card sets the ease and its duration: one for filling up, one for draining
 const FILL_MOTION =
-  'duration-600 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity'
+  'duration-(--charge-duration) ease-(--charge-ease) motion-reduce:transition-opacity'
 
 type ChargeBarProps = {
   level: number

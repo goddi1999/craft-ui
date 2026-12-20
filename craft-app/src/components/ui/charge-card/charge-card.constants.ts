@@ -21,5 +21,4 @@ export const MARKS = [0, 50, 100] as const
 /** Below this the bar is only a sliver, so it keeps its rounded shape. */
 export const MIN_FILL = 12
 
-export const COUNT = { duration: 0.6, ease: [0.23, 1, 0.32, 1] } as const
 export const INSTANT = { duration: 0 } as const

@@ -1,4 +1,5 @@
 import {
+  DemoAction,
   DemoControlGroup,
   DemoSettings,
   DemoSlider,
@@ -10,9 +11,11 @@ import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   CHARGE_COLORS,
+  CHARGE_EASE_NAMES,
   CHARGE_ORIENTATIONS,
   ChargeCard,
   type ChargeColor,
+  type ChargeEase,
   type ChargeOrientation,
 } from '@/components/ui/charge-card'
 import { LEVEL_SCALES, type LevelScale } from '@/lib/rating-scale'
@@ -23,7 +26,17 @@ const DEFAULTS = {
   color: 'white' as ChargeColor,
   orientation: 'horizontal' as ChargeOrientation,
   scale: 'percent' as LevelScale,
+  riseEase: 'back.out(1.7)' as ChargeEase,
+  fallEase: 'power4.out' as ChargeEase,
 }
+
+/** One level in the middle of each band, to jump between them and watch the ease play out. */
+const JUMPS = [
+  { label: 'Again', level: 12 },
+  { label: 'Hard', level: 38 },
+  { label: 'Good', level: 62 },
+  { label: 'Easy', level: 92 },
+] as const
 
 const PROPS: DemoPropDoc[] = [
   { name: 'level', type: 'number', description: 'Battery level, 0 to 100.' },
@@ -59,6 +72,19 @@ const PROPS: DemoPropDoc[] = [
       'Marks 0, 50 and 100, or names the four bands Again, Hard, Good and Easy and lights up the one the level is in.',
   },
   {
+    name: 'riseEase',
+    type: 'ChargeEase',
+    default: "'power4.out'",
+    description:
+      'GSAP ease when the level goes up, e.g. Hard to Easy: none, sine, power1–4, circ, expo, back, elastic, bounce or steps.',
+  },
+  {
+    name: 'fallEase',
+    type: 'ChargeEase',
+    default: "'power4.out'",
+    description: 'GSAP ease when the level goes down, e.g. Easy to Hard. Same names as riseEase.',
+  },
+  {
     name: '...props',
     type: "ComponentProps<'div'>",
     description: 'Any other div attribute, merged onto the root.',
@@ -77,7 +103,14 @@ export function ChargeCardPage() {
     component: 'ChargeCard',
     from: '@/components/ui/charge-card',
     props: { ...options, minutesLeft },
-    defaults: { charging: true, color: 'white', orientation: 'horizontal', scale: 'percent' },
+    defaults: {
+      charging: true,
+      color: 'white',
+      orientation: 'horizontal',
+      scale: 'percent',
+      riseEase: 'power4.out',
+      fallEase: 'power4.out',
+    },
   })
 
   return (
@@ -100,6 +133,25 @@ export function ChargeCardPage() {
             value={options.scale}
             onChange={(next) => settings.set('scale', next)}
           />
+          <DemoControlGroup
+            title="Ease up (fill)"
+            options={CHARGE_EASE_NAMES}
+            value={options.riseEase}
+            onChange={(next) => settings.set('riseEase', next)}
+          />
+          <DemoControlGroup
+            title="Ease down (drain)"
+            options={CHARGE_EASE_NAMES}
+            value={options.fallEase}
+            onChange={(next) => settings.set('fallEase', next)}
+          />
+          <div className="flex flex-wrap gap-2">
+            {JUMPS.map((jump) => (
+              <DemoAction key={jump.label} onClick={() => settings.set('level', jump.level)}>
+                {jump.label} {jump.level}%
+              </DemoAction>
+            ))}
+          </div>
           <DemoSwatches
             label="Light"
             colors={CHARGE_COLORS}
