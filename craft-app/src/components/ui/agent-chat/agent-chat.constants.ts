@@ -1,4 +1,14 @@
+import type { AgentComputerIconProps } from '@/components/ui/agent-computer-icon'
+
 import type { AgentChatScript } from './agent-chat.types'
+
+// the agent bot that signs each reply
+export const AGENT_BOT = {
+  shape: 'circle',
+  color: 'blue',
+  face: 'neutral',
+  label: 'Agent',
+} satisfies AgentComputerIconProps
 
 // ms between dictated words; the transcript arrives a word at a time like live speech
 export const HEARD_WORD_MS = 120

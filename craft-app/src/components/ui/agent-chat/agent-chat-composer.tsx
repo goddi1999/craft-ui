@@ -281,17 +281,7 @@ export function AgentChatComposer({
             />
           )}
         </div>
-        {dictating ? (
-          <button
-            type="button"
-            aria-label="Aufnahme beenden"
-            onClick={() => chat.stopListening()}
-            disabled={phase === 'cleaning'}
-            className={cn(ROUND_BUTTON, QUIET_BUTTON)}
-          >
-            <Check className="size-4" />
-          </button>
-        ) : (
+        {!dictating && (
           <button
             type="button"
             aria-label="Diktieren"
@@ -335,6 +325,16 @@ export function AgentChatComposer({
               elapsedMs={chat.elapsedMs}
               totalMs={chat.totalMs}
             />
+            {/* stop sits with the recording it ends, not up by Send */}
+            <button
+              type="button"
+              aria-label="Aufnahme beenden"
+              onClick={() => chat.stopListening()}
+              disabled={phase === 'cleaning'}
+              className={cn(ROUND_BUTTON, QUIET_BUTTON)}
+            >
+              <Check className="size-4" />
+            </button>
           </motion.div>
         )}
       </AnimatePresence>

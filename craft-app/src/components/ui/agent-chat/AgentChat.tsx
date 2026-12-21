@@ -1,12 +1,16 @@
 import { motion, useReducedMotion } from 'motion/react'
 
+import { AgentComputerIcon } from '@/components/ui/agent-computer-icon'
 import { cn } from '@/lib/utils'
 
-import { AGENT_CHAT_SCRIPT, WORD_SPRING } from './agent-chat.constants'
+import { AGENT_BOT, AGENT_CHAT_SCRIPT, WORD_SPRING } from './agent-chat.constants'
 import type { AgentChatProps } from './agent-chat.types'
 import { AgentChatComposer } from './agent-chat-composer'
 import { ReplyActions, StreamedReply, ThinkingSteps } from './agent-chat-thread'
 import { useAgentChat } from './use-agent-chat'
+
+// the bot's 32px plus the 8px gap, so steps and actions line up with the bubble
+const AFTER_BOT = 'pl-10'
 
 /**
  * A scripted agent chat: dictate or type, watch the transcript tidy itself, then the
@@ -45,13 +49,25 @@ export function AgentChat({
           </motion.p>
           {/* the live steps run in the prompt box; once it has thought they fold up here */}
           {phase !== 'thinking' && chat.stepsShown > 0 && (
-            <ThinkingSteps steps={script.steps.slice(0, chat.stepsShown)} />
+            <ThinkingSteps
+              steps={script.steps.slice(0, chat.stepsShown)}
+              className={chat.replied ? AFTER_BOT : undefined}
+            />
           )}
           {chat.replied && (
-            <StreamedReply text={script.reply} stopped={chat.stopped} onDone={chat.finishReply} />
+            // the agent bot signs its reply at the top, where reading starts
+            <div className="flex items-start gap-2">
+              <AgentComputerIcon
+                {...AGENT_BOT}
+                size={32}
+                motion={phase === 'done' ? 'wink' : 'thinking'}
+                className="mt-1 shrink-0"
+              />
+              <StreamedReply text={script.reply} stopped={chat.stopped} onDone={chat.finishReply} />
+            </div>
           )}
           {phase === 'done' && chat.replied && (
-            <ReplyActions text={script.reply} onRestart={chat.restart} />
+            <ReplyActions text={script.reply} onRestart={chat.restart} className={AFTER_BOT} />
           )}
         </div>
       )}

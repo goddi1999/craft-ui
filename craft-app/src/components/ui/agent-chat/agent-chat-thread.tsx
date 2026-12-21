@@ -31,7 +31,13 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
  * What the agent thought, folded above its reply. The live step shows in the prompt box's
  * status line; here each finished step can be tapped to show why it did that.
  */
-export function ThinkingSteps({ steps }: { steps: readonly ThinkingStep[] }) {
+export function ThinkingSteps({
+  steps,
+  className,
+}: {
+  steps: readonly ThinkingStep[]
+  className?: string
+}) {
   const reduced = useReducedMotion() ?? false
   const [open, setOpen] = useState(false)
   const [asked, setAsked] = useState<number | null>(null)
@@ -39,7 +45,7 @@ export function ThinkingSteps({ steps }: { steps: readonly ThinkingStep[] }) {
   return (
     <motion.div
       data-slot="agent-chat-thinking"
-      className="flex flex-col"
+      className={cn('flex flex-col', className)}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.2 }}
@@ -141,7 +147,7 @@ export function StreamedReply({
   return (
     <motion.div
       data-slot="agent-chat-reply"
-      className="max-w-[90%] origin-top-left self-start overflow-hidden rounded-3xl bg-muted px-3.5 pt-[9px]"
+      className="min-w-0 max-w-[90%] origin-bottom-left overflow-hidden rounded-3xl bg-muted px-3.5 pt-[9px]"
       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={WORD_SPRING}
@@ -172,13 +178,21 @@ export function StreamedReply({
 }
 
 /** Copy the reply, or start the demo over. */
-export function ReplyActions({ text, onRestart }: { text: string; onRestart: () => void }) {
+export function ReplyActions({
+  text,
+  onRestart,
+  className,
+}: {
+  text: string
+  onRestart: () => void
+  className?: string
+}) {
   const [copied, setCopied] = useState(false)
   const button =
     'grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring'
 
   return (
-    <div className="flex gap-1">
+    <div className={cn('flex gap-1', className)}>
       <button
         type="button"
         aria-label={copied ? 'Kopiert' : 'Antwort kopieren'}
