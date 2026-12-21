@@ -12,6 +12,22 @@ import type { Grade, StepProps } from './question-tour.types'
 import { gradeText, mixed, plain, sameSet, withKeyword } from './question-tour.utils'
 
 const EASE_OUT = [0.23, 1, 0.32, 1] as const
+// past this many words an orbiting answer may wrap to a second line
+const LONG_ANSWER_WORDS = 9
+const wordCount = (text: string) => text.trim().split(/\s+/).length
+// a pressed option squeezes to 0.8 and springs back past 1
+const TAP_SPRING = { type: 'spring', stiffness: 600, damping: 12 } as const
+/**
+ * Fixed spots for the options as fractions of the stage, each anchored by its own size: two
+ * above the question, three below, each on its own row so long options never collide.
+ */
+const ORBIT_SLOTS = [
+  [0.06, 0],
+  [0.94, 0.13],
+  [0, 0.76],
+  [1, 0.88],
+  [0.5, 1],
+] as const
 
 function Verdict({ right, children }: { right: boolean; children: ReactNode }) {
   return (
@@ -157,61 +173,122 @@ export function KeywordStep({ question, onResult }: StepProps) {
   )
 }
 
-/** Multiple choice with more than one right answer: pick, then check. */
-export function ChoiceStep({ question, onResult }: StepProps) {
-  const reduce = useReducedMotion()
+/**
+ * Multiple choice with more than one right answer: pick, then check. In orbit the options
+ * float on fixed spots around the question; in stack (focus mode) they line up under it.
+ */
+export function ChoiceStep({ question, onResult, choiceLayout }: StepProps) {
+  const reduce = useReducedMotion() ?? false
   const { prompt, correct, distractors } = question.choices
   const options = mixed([...correct, ...distractors])
   const [picked, setPicked] = useState<string[]>([])
   const [checked, setChecked] = useState(false)
   const right = sameSet(picked, correct)
+  const orbit = choiceLayout === 'orbit'
 
   const toggle = (option: string) => {
     if (checked) return
     setPicked((now) => (now.includes(option) ? now.filter((o) => o !== option) : [...now, option]))
   }
 
-  return (
-    <div className="flex w-full max-w-md flex-col gap-4">
-      <div className="rounded-3xl bg-muted/60 px-5 py-6 text-center">
-        <span className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
-          {correct.length} richtige Antworten
-        </span>
-        <p className="mt-2 text-2xl leading-8 font-semibold text-balance">{prompt}</p>
-      </div>
-      <div role="group" aria-label="Antworten" className="grid gap-2">
-        {options.map((option, order) => {
-          const isOn = picked.includes(option)
-          const isRight = correct.includes(option)
-          return (
-            <motion.button
-              key={option}
-              type="button"
-              aria-pressed={isOn}
-              onClick={() => toggle(option)}
-              initial={{ opacity: 0, transform: reduce ? 'none' : 'translateY(8px)' }}
-              animate={{ opacity: 1, transform: 'translateY(0px)' }}
-              transition={{ duration: 0.3, ease: EASE_OUT, delay: order * 0.04 }}
-              className={cn(
-                'flex min-h-12 cursor-pointer items-center justify-between gap-3 rounded-2xl px-4 text-left text-base font-medium transition-colors duration-150',
-                !checked && (isOn ? 'bg-foreground text-background' : 'bg-muted hover:bg-muted/80'),
-                checked && isRight && 'bg-foreground text-background',
-                checked && isOn && !isRight && 'bg-muted text-muted-foreground line-through',
-                checked && !isOn && !isRight && 'bg-muted text-muted-foreground opacity-60',
-              )}
-            >
-              {option}
-              {checked && (isRight || isOn) ? (
-                isRight ? (
-                  <Check aria-hidden className="size-4" />
-                ) : (
-                  <X aria-hidden className="size-4" />
-                )
-              ) : null}
-            </motion.button>
+  const questionCard = (
+    <div className="rounded-3xl bg-muted/60 px-5 py-6 text-center">
+      <span className="text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase">
+        {correct.length} richtige Antworten
+      </span>
+      <p className="mt-2 text-2xl leading-8 font-semibold text-balance">{prompt}</p>
+    </div>
+  )
+
+  const optionButton = (option: string, order: number) => {
+    const isOn = picked.includes(option)
+    const isRight = correct.includes(option)
+    return (
+      <motion.button
+        type="button"
+        aria-pressed={isOn}
+        onClick={() => toggle(option)}
+        initial={{ opacity: 0, scale: reduce ? 1 : 0.9 }}
+        animate={
+          orbit && !reduce
+            ? { opacity: 1, scale: 1, x: [0, 3, 0, -3, 0], y: [0, -4, 0, 3, 0] }
+            : { opacity: 1, scale: 1 }
+        }
+        transition={{
+          opacity: { duration: 0.3, ease: EASE_OUT, delay: order * 0.06 },
+          scale: { ...TAP_SPRING, delay: order * 0.06 },
+          // each option drifts on its own clock, so they never bob in step
+          x: { duration: 5 + order * 0.7, repeat: Infinity, ease: 'easeInOut' },
+          y: { duration: 4 + order * 0.5, repeat: Infinity, ease: 'easeInOut' },
+        }}
+        whileTap={checked ? undefined : { scale: 0.8, transition: TAP_SPRING }}
+        className={cn(
+          'flex cursor-pointer items-center gap-2 font-medium transition-colors duration-150',
+          orbit
+            ? cn(
+                'rounded-full px-4 py-2.5 text-sm',
+                // one line reads as one tap target; only a really long answer may wrap
+                wordCount(option) > LONG_ANSWER_WORDS
+                  ? 'max-w-72 rounded-2xl text-left text-balance'
+                  : 'whitespace-nowrap',
+              )
+            : 'min-h-12 w-full justify-between rounded-2xl px-4 text-left text-base',
+          !checked && (isOn ? 'bg-foreground text-background' : 'bg-muted hover:bg-muted/80'),
+          checked && isRight && 'bg-foreground text-background',
+          checked && isOn && !isRight && 'bg-muted text-muted-foreground line-through',
+          checked && !isOn && !isRight && 'bg-muted text-muted-foreground opacity-60',
+        )}
+      >
+        {option}
+        {checked && (isRight || isOn) ? (
+          isRight ? (
+            <Check aria-hidden className="size-4 shrink-0" />
+          ) : (
+            <X aria-hidden className="size-4 shrink-0" />
           )
-        })}
-      </div>
+        ) : null}
+      </motion.button>
+    )
+  }
+
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-6">
+      {orbit ? (
+        <div className="relative h-[30rem]">
+          {/* the question holds the middle; the options float on fixed spots around it */}
+          <div className="absolute inset-x-0 top-1/2 mx-auto max-w-sm -translate-y-1/2">
+            {questionCard}
+          </div>
+          <div role="group" aria-label="Antworten">
+            {options.map((option, order) => {
+              const [x, y] = ORBIT_SLOTS[order % ORBIT_SLOTS.length]
+              return (
+                // anchored by its own size, so an option on the edge stays inside the stage
+                <div
+                  key={option}
+                  className="absolute"
+                  style={{
+                    left: `${x * 100}%`,
+                    top: `${y * 100}%`,
+                    transform: `translate(${-x * 100}%, ${-y * 100}%)`,
+                  }}
+                >
+                  {optionButton(option, order)}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ) : (
+        <>
+          {questionCard}
+          <div role="group" aria-label="Antworten" className="-mt-2 grid gap-2">
+            {options.map((option, order) => (
+              <div key={option}>{optionButton(option, order)}</div>
+            ))}
+          </div>
+        </>
+      )}
       {checked ? (
         <Verdict right={right}>
           {right ? 'Genau die richtigen gewählt.' : `Richtig wären: ${correct.join(' und ')}.`}

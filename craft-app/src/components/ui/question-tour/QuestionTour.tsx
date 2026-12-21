@@ -37,6 +37,7 @@ export function QuestionTour({
   question,
   onStepChange,
   showStepper = true,
+  choiceLayout = 'orbit',
   className,
   ...props
 }: QuestionTourProps) {
@@ -113,6 +114,7 @@ export function QuestionTour({
               >
                 <View
                   question={question}
+                  choiceLayout={choiceLayout}
                   onResult={(result) => setResults((now) => ({ ...now, [component]: result }))}
                 />
               </StepperContent>

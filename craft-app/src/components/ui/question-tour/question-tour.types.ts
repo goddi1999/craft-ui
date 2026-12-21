@@ -44,9 +44,18 @@ export type QuestionTourProps = Omit<ComponentProps<'div'>, 'children'> & {
   onStepChange?: (component: QuestionComponent) => void
   /** Show the step bars on top. Zurück and Weiter still move between steps. @default true */
   showStepper?: boolean
+  /**
+   * How the multiple choice lays out its options: floating around the question, or stacked
+   * under it (focus mode). @default 'orbit'
+   */
+  choiceLayout?: ChoiceLayout
 }
+
+/** Options around the centred question, or one list under it. */
+export type ChoiceLayout = 'orbit' | 'stack'
 
 export type StepProps = {
   question: LearningQuestion
   onResult: (result: StepResult) => void
+  choiceLayout: ChoiceLayout
 }

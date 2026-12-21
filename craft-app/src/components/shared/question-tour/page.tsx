@@ -22,27 +22,39 @@ const PROPS: DemoPropDoc[] = [
     default: 'true',
     description: 'Show the step bars on top. Zurück and Weiter still move between steps.',
   },
+  {
+    name: 'choiceLayout',
+    type: "'orbit' | 'stack'",
+    default: "'orbit'",
+    description:
+      'The multiple choice: options float around the centred question, or stack under it (focus mode).',
+  },
 ]
 
-const DEFAULTS = { showStepper: true }
+const DEFAULTS = { showStepper: true, focus: false }
 
 const QUESTION_JSON = JSON.stringify(SAMPLE_QUESTION, null, 2)
 
 export function QuestionTourPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { showStepper } = settings.values
+  const { showStepper, focus } = settings.values
 
   return (
     <DemoPage
       eyebrow="ui / question-tour"
       title="Question Tour"
-      description="One generated question, asked four ways. Step through it: recall on a flash card you drag four ways, the keyword as a blank, a multiple choice with two right answers, and a free answer scored against criteria. The checks are simple stand-ins to show the flow."
+      description="One generated question, asked four ways. Step through it: recall on a flash card you drag four ways, the keyword as a blank, a multiple choice whose answers float around the question (or stack in focus mode), and a free answer scored against criteria. The checks are simple stand-ins to show the flow."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoSwitch
             label="Stepper"
             checked={showStepper}
             onCheckedChange={(value) => settings.set('showStepper', value)}
+          />
+          <DemoSwitch
+            label="Fokus-Modus"
+            checked={focus}
+            onCheckedChange={(value) => settings.set('focus', value)}
           />
           <div className="flex flex-col gap-2">
             <p className="text-sm font-medium">Fragen-JSON</p>
@@ -68,7 +80,12 @@ export function QuestionTourPage() {
         props: PROPS,
       }}
     >
-      <QuestionTour question={SAMPLE_QUESTION} showStepper={showStepper} className="py-6" />
+      <QuestionTour
+        question={SAMPLE_QUESTION}
+        showStepper={showStepper}
+        choiceLayout={focus ? 'stack' : 'orbit'}
+        className="py-6"
+      />
     </DemoPage>
   )
 }
