@@ -1,0 +1,65 @@
+import { motion, useReducedMotion } from 'motion/react'
+
+import { cn } from '@/lib/utils'
+
+import { AGENT_CHAT_SCRIPT, WORD_SPRING } from './agent-chat.constants'
+import type { AgentChatProps } from './agent-chat.types'
+import { AgentChatComposer } from './agent-chat-composer'
+import { ReplyActions, StreamedReply, ThinkingSteps, VerdictMeter } from './agent-chat-thread'
+import { useAgentChat } from './use-agent-chat'
+
+/**
+ * A scripted agent chat: dictate or type, watch the transcript tidy itself, then the
+ * agent thinks in steps you can question, streams its reply and rates the draft.
+ * Nothing is transcribed or generated; it plays `script`.
+ */
+export function AgentChat({
+  script = AGENT_CHAT_SCRIPT,
+  placeholder = 'Frag Claude',
+  onSend,
+  className,
+  ...props
+}: AgentChatProps) {
+  const reduced = useReducedMotion() ?? false
+  const chat = useAgentChat(script, onSend)
+  const { phase, sent } = chat
+  const replying = phase === 'replying' || phase === 'done'
+
+  return (
+    <div
+      data-slot="agent-chat"
+      data-phase={phase}
+      className={cn('flex w-full max-w-[440px] flex-col gap-6', className)}
+      {...props}
+    >
+      {sent && (
+        // a fresh thread per message, so every word and step animates from the start
+        <div key={sent} className="flex flex-col gap-5">
+          <motion.p
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 14, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={WORD_SPRING}
+            className="max-w-[85%] origin-bottom-right self-end rounded-3xl bg-primary px-3.5 py-[9px] text-[15px] leading-[22px] font-medium text-primary-foreground"
+          >
+            {sent}
+          </motion.p>
+          <ThinkingSteps
+            steps={script.steps}
+            shown={chat.stepsShown}
+            active={chat.activeStep}
+            thinking={phase === 'thinking'}
+          />
+          {replying && <StreamedReply text={script.reply} onDone={chat.finishReply} />}
+          {phase === 'done' && (
+            <>
+              <ReplyActions text={script.reply} onRestart={chat.restart} />
+              <VerdictMeter verdict={script.verdict} length={script.reply.length} />
+            </>
+          )}
+        </div>
+      )}
+
+      <AgentChatComposer chat={chat} placeholder={placeholder} />
+    </div>
+  )
+}

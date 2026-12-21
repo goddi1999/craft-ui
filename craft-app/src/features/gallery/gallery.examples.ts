@@ -309,6 +309,7 @@ RadarChartPage,
   StudyDeckPage,
   AgentStudioPage,
   QuestionTourPage,
+  AgentChatPage,
   TerminalPage,
   PasswordStrengthPage,
   ReadAlongPage,
@@ -368,6 +369,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'agent-chat',
+    addedAt: '2026-12-21T05:10',
+    title: 'Agent Chat',
+    description:
+      'A scripted agent chat: dictate and watch the transcript tidy itself, then the agent thinks in steps you can tap to ask why, streams its reply and rates the draft.',
+    tech: 'React · Motion',
+    categories: ['inputs', 'animation'],
+    page: AgentChatPage,
+  },
   {
     slug: 'question-tour',
     addedAt: '2026-12-21T03:03',
