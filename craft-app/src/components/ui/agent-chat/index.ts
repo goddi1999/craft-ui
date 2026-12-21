@@ -4,7 +4,6 @@ export type {
   AgentChatPhase,
   AgentChatProps,
   AgentChatScript,
-  ReplyVerdict,
   ThinkingStep,
   TranscriptSegment,
 } from './agent-chat.types'

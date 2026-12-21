@@ -9,19 +9,15 @@ export type TranscriptSegment = { heard: string; clean: string }
 /** A step of the agent's thinking, with the reason it gives when you tap it. */
 export type ThinkingStep = { title: string; why: string }
 
-/** How good the draft is, 0 to 100, with one line saying why. */
-export type ReplyVerdict = { level: number; note: string }
-
 /** Everything the demo plays: nothing is transcribed or generated for real. */
 export type AgentChatScript = {
   transcript: readonly TranscriptSegment[]
   steps: readonly ThinkingStep[]
   reply: string
-  verdict: ReplyVerdict
 }
 
 export type AgentChatProps = Omit<ComponentProps<'div'>, 'children' | 'onSubmit'> & {
-  /** The dictation, thinking, reply and verdict to play. @default AGENT_CHAT_SCRIPT */
+  /** The dictation, thinking and reply to play. @default AGENT_CHAT_SCRIPT */
   script?: AgentChatScript
   /** Also the field's accessible name. @default 'Frag Claude' */
   placeholder?: string

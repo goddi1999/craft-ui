@@ -7,16 +7,11 @@ import { cn } from '@/lib/utils'
 import {
   BUBBLE_LINE,
   BUBBLE_PAD_Y,
-  EASE_OUT,
   REPLY_WORD_MS,
   SIZE_SPRING,
-  VERDICT_BANDS,
   WORD_SPRING,
 } from './agent-chat.constants'
-import type { ReplyVerdict, ThinkingStep } from './agent-chat.types'
-
-const SHIMMER =
-  'bg-[linear-gradient(90deg,var(--muted-foreground)_20%,var(--foreground)_50%,var(--muted-foreground)_80%)] bg-[length:200%_100%] bg-clip-text text-transparent'
+import type { ThinkingStep } from './agent-chat.types'
 
 /** Opens to its content height; an accordion is the one place height may animate. */
 function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
@@ -33,45 +28,29 @@ function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
 }
 
 /**
- * The agent's steps, one at a time while it thinks. Each step can be tapped, during
- * and after, to show why it did that.
+ * What the agent thought, folded above its reply. The live step shows in the prompt box's
+ * status line; here each finished step can be tapped to show why it did that.
  */
-export function ThinkingSteps({
-  steps,
-  shown,
-  active,
-  thinking,
-}: {
-  steps: readonly ThinkingStep[]
-  shown: number
-  active: number
-  thinking: boolean
-}) {
+export function ThinkingSteps({ steps }: { steps: readonly ThinkingStep[] }) {
   const reduced = useReducedMotion() ?? false
-  // folds once the answer starts; tapping the header opens it again
-  const [openOverride, setOpenOverride] = useState<boolean | null>(null)
+  const [open, setOpen] = useState(false)
   const [asked, setAsked] = useState<number | null>(null)
-  const open = openOverride ?? thinking
 
   return (
-    <div data-slot="agent-chat-thinking" className="flex flex-col">
+    <motion.div
+      data-slot="agent-chat-thinking"
+      className="flex flex-col"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2 }}
+    >
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpenOverride(!open)}
+        onClick={() => setOpen(!open)}
         className="flex w-fit items-center gap-1.5 rounded-md text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <motion.span
-          className={cn(thinking && !reduced && SHIMMER)}
-          animate={{ backgroundPosition: thinking && !reduced ? ['0% 0%', '-200% 0%'] : '0% 0%' }}
-          transition={
-            thinking && !reduced
-              ? { duration: 1.4, ease: 'linear', repeat: Infinity }
-              : { duration: 0 }
-          }
-        >
-          {thinking ? 'Denkt nach' : `Nachgedacht · ${steps.length} Schritte`}
-        </motion.span>
+        Nachgedacht · {steps.length} {steps.length === 1 ? 'Schritt' : 'Schritte'}
         <ChevronDown
           className={cn('size-4 transition-transform duration-200', open && 'rotate-180')}
         />
@@ -79,8 +58,7 @@ export function ThinkingSteps({
 
       <Reveal open={open}>
         <ol className="mt-3 ml-[5px] flex flex-col border-l border-foreground/15 pl-4">
-          {steps.slice(0, shown).map((step, index) => {
-            const running = index === active
+          {steps.map((step, index) => {
             const isAsked = asked === index
             return (
               <motion.li
@@ -92,11 +70,7 @@ export function ThinkingSteps({
               >
                 <span
                   aria-hidden
-                  className={cn(
-                    'absolute top-[7px] -left-[21px] size-[9px] rounded-full ring-4 ring-background',
-                    running ? 'bg-muted-foreground' : 'bg-foreground',
-                    running && !reduced && 'animate-pulse',
-                  )}
+                  className="absolute top-[7px] -left-[21px] size-[9px] rounded-full bg-foreground ring-4 ring-background"
                 />
                 <button
                   type="button"
@@ -104,14 +78,7 @@ export function ThinkingSteps({
                   onClick={() => setAsked(isAsked ? null : index)}
                   className="group flex w-full items-baseline gap-2 rounded-md text-left text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span
-                    className={cn(
-                      'font-medium',
-                      running ? 'text-muted-foreground' : 'text-foreground',
-                    )}
-                  >
-                    {step.title}
-                  </span>
+                  <span className="font-medium text-foreground">{step.title}</span>
                   <span className="text-xs text-muted-foreground opacity-70 transition-opacity group-hover:opacity-100">
                     {isAsked ? 'Ausblenden' : 'Warum?'}
                   </span>
@@ -124,7 +91,7 @@ export function ThinkingSteps({
           })}
         </ol>
       </Reveal>
-    </div>
+    </motion.div>
   )
 }
 
@@ -132,24 +99,35 @@ export function ThinkingSteps({
  * The answer in a bubble, as in streaming-reply: words arrive one at a time, each
  * rising 6px out of a blur, and the bubble grows down to the line they land on.
  */
-export function StreamedReply({ text, onDone }: { text: string; onDone: () => void }) {
+export function StreamedReply({
+  text,
+  stopped,
+  onDone,
+}: {
+  text: string
+  /** Stop was pressed: the rest of the answer lands at once. */
+  stopped: boolean
+  onDone: () => void
+}) {
   const reduced = useReducedMotion() ?? false
   const words = text.split(' ')
   // the first word is there as the bubble opens, so it never shrinks to an empty line
-  const [count, setCount] = useState(1)
+  const [streamed, setStreamed] = useState(1)
+  const count = stopped ? words.length : streamed
   const body = useRef<HTMLParagraphElement>(null)
   const height = useMotionValue(BUBBLE_LINE + BUBBLE_PAD_Y * 2)
   const finish = useEffectEvent(onDone)
 
   useEffect(() => {
+    if (stopped) return
     // the last word gets time to settle before the turn counts as done
-    const last = count >= words.length
+    const last = streamed >= words.length
     const timer = setTimeout(
-      last ? finish : () => setCount((current) => current + 1),
+      last ? finish : () => setStreamed((current) => current + 1),
       last ? 400 : REPLY_WORD_MS,
     )
     return () => clearTimeout(timer)
-  }, [count, words.length])
+  }, [stopped, streamed, words.length])
 
   // the text keeps its full width from the first word, so it never re-wraps while the bubble grows
   useLayoutEffect(() => {
@@ -189,61 +167,6 @@ export function StreamedReply({ text, onDone }: { text: string; onDone: () => vo
       <span className="sr-only" role="status">
         {count >= words.length ? text : 'Antwortet…'}
       </span>
-    </motion.div>
-  )
-}
-
-/**
- * How good the draft is, as a bar of light filling to its level with the band it
- * lands in lit above. Neutral on purpose: no green for good, no red for weak.
- */
-export function VerdictMeter({ verdict, length }: { verdict: ReplyVerdict; length: number }) {
-  const reduced = useReducedMotion() ?? false
-  const level = Math.max(0, Math.min(100, verdict.level))
-  const band = Math.min(VERDICT_BANDS.length - 1, Math.floor(level / (100 / VERDICT_BANDS.length)))
-
-  return (
-    <motion.div
-      data-slot="agent-chat-verdict"
-      initial={{ opacity: 0, y: reduced ? 0 : 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, ease: EASE_OUT }}
-      className="flex flex-col gap-2 rounded-2xl bg-muted p-4"
-    >
-      <div className="flex items-baseline justify-between text-sm">
-        <span className="font-medium text-foreground">Einschätzung</span>
-        <span className="text-muted-foreground tabular-nums">{length} Zeichen</span>
-      </div>
-      <div className="grid grid-cols-4 text-xs text-muted-foreground">
-        {VERDICT_BANDS.map((name, index) => (
-          <span
-            key={name}
-            className={cn(
-              'transition-colors duration-300',
-              index === band && 'font-medium text-foreground',
-            )}
-          >
-            {name}
-          </span>
-        ))}
-      </div>
-      <div
-        role="meter"
-        aria-label="Einschätzung"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={level}
-        aria-valuetext={VERDICT_BANDS[band]}
-        className="h-2 overflow-hidden rounded-full bg-foreground/10"
-      >
-        <motion.div
-          className="h-full origin-left rounded-full bg-foreground shadow-[0_0_12px_var(--foreground)]"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: level / 100 }}
-          transition={reduced ? { duration: 0 } : { duration: 0.9, ease: EASE_OUT, delay: 0.1 }}
-        />
-      </div>
-      <p className="text-sm leading-[1.45] text-muted-foreground">{verdict.note}</p>
     </motion.div>
   )
 }

@@ -10,7 +10,7 @@ const PROPS: DemoPropDoc[] = [
     type: 'AgentChatScript',
     default: 'AGENT_CHAT_SCRIPT',
     description:
-      'What the demo plays: the dictation as heard and tidied, the thinking steps with their reasons, the reply and its verdict.',
+      'What the demo plays: the dictation as heard and tidied, the thinking steps with their reasons, and the reply.',
   },
   {
     name: 'model',
@@ -44,7 +44,7 @@ export function AgentChatPage() {
     <DemoPage
       eyebrow="ui / agent-chat"
       title="Agent Chat"
-      description="Type, or tap the mic: the voice-note recording pill runs while a demo dictation streams in like live Whisper, and tidies itself when you stop. Send it, and the agent thinks in steps you can tap to ask why, streams its reply into a bubble and rates the draft. Everything is scripted, nothing is transcribed or generated."
+      description="Type, or tap the mic: the voice-note recording pill runs while a demo dictation streams in like live Whisper, and tidies itself when you stop. Send it: prompt-box's status line names each thinking step while Send turns into Stop, then the reply streams into a bubble and the steps fold above it, each tappable to ask why. Everything is scripted, nothing is transcribed or generated."
       settings={
         <DemoSettings>
           <div className="flex flex-col gap-2">
@@ -59,7 +59,7 @@ export function AgentChatPage() {
         </DemoSettings>
       }
       docs={{
-        paths: ['src/components/ui/agent-chat/'],
+        paths: ['src/components/ui/agent-chat/', 'src/components/ui/prompt-box/'],
         usage: `import { AgentChat } from '@/components/ui/agent-chat'
 
 <AgentChat onSend={(message) => console.log(message)} />`,

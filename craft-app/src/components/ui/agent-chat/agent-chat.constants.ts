@@ -21,11 +21,6 @@ export const BUBBLE_LINE = 22
 
 // words rising and sharpening, as in streaming-reply
 export const WORD_SPRING = { type: 'spring', stiffness: 340, damping: 26, mass: 1 } as const
-// strong ease-out for the verdict fill
-export const EASE_OUT = [0.23, 1, 0.32, 1] as const
-
-export const VERDICT_BANDS = ['Schwach', 'Okay', 'Gut', 'Stark'] as const
-
 export const AGENT_CHAT_SCRIPT: AgentChatScript = {
   transcript: [
     { heard: 'kurz für kontext', clean: 'Kurz für Kontext:' },
@@ -66,8 +61,4 @@ export const AGENT_CHAT_SCRIPT: AgentChatScript = {
   ],
   reply:
     'Hallo, vielen Dank für Ihren Vortrag gestern über KI und die Infrastruktur dahinter. Besonders der Teil zu Compliance hat mich interessiert, dazu würde ich gern mehr erfahren. Hätten Sie Lust auf einen kurzen Austausch? Viele Grüße',
-  verdict: {
-    level: 70,
-    note: 'Passt in eine Kontaktanfrage. Ein Name in der Anrede macht sie persönlicher.',
-  },
 }

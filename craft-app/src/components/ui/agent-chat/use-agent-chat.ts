@@ -19,6 +19,9 @@ export function useAgentChat(script: AgentChatScript, onSend?: (message: string)
   const [sendAfterTidy, setSendAfterTidy] = useState(false)
   const [sent, setSent] = useState<string | null>(null)
   const [stepsShown, setStepsShown] = useState(0)
+  // the reply has begun (it stays on screen after a stop), and whether Stop cut the turn short
+  const [replied, setReplied] = useState(false)
+  const [stopped, setStopped] = useState(false)
 
   const parts = dictationParts(script.transcript, words, from, heard)
   // how many parts the tidy pass swaps, one after another
@@ -58,7 +61,9 @@ export function useAgentChat(script: AgentChatScript, onSend?: (message: string)
     const last = stepsShown >= script.steps.length
     const timer = setTimeout(() => {
       setStepsShown((count) => count + 1)
-      if (last) setPhase('replying')
+      if (!last) return
+      setReplied(true)
+      setPhase('replying')
     }, STEP_MS)
     return () => clearTimeout(timer)
   }, [phase, stepsShown, script.steps.length])
@@ -72,6 +77,8 @@ export function useAgentChat(script: AgentChatScript, onSend?: (message: string)
     setFrom(0)
     setHeard(0)
     setStepsShown(1)
+    setReplied(false)
+    setStopped(false)
     setPhase('thinking')
   }
 
@@ -114,9 +121,19 @@ export function useAgentChat(script: AgentChatScript, onSend?: (message: string)
       setPhase('cleaning')
     },
     send: () => send(draft),
+    replied,
+    stopped,
     finishReply: () => setPhase('done'),
+    /** Stop while it thinks or writes: thinking ends where it is, a started reply lands whole. */
+    stop: () => {
+      if (!busy) return
+      setStopped(true)
+      setPhase('done')
+    },
     restart: () => {
       setSent(null)
+      setReplied(false)
+      setStopped(false)
       setFrom(0)
       setHeard(0)
       setStepsShown(0)

@@ -1,15 +1,28 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowUp, Check, Mic, X } from 'lucide-react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Check, Mic, X } from 'lucide-react'
+import { AnimatePresence, motion, useMotionValue, useReducedMotion } from 'motion/react'
+
+import {
+  HEIGHT_SPRING,
+  LINE_HEIGHT,
+  LINGER_MS,
+  MAX_HEIGHT,
+  MORPH_SPRING,
+  SendButton,
+  STATUS_SPRING,
+  StatusLine,
+  springTo,
+} from '@/components/ui/prompt-box'
 
 import { cn } from '@/lib/utils'
 
 import { RECORD_BARS, RECORD_SPRING, WORD_SPRING } from './agent-chat.constants'
+import type { ThinkingStep } from './agent-chat.types'
 import type { DictationPart } from './agent-chat.utils'
 import type { AgentChatState } from './use-agent-chat'
 
 const ROUND_BUTTON =
-  'grid size-9 shrink-0 place-items-center rounded-full outline-none transition-[background-color,color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] disabled:pointer-events-none'
+  'grid size-8 shrink-0 place-items-center rounded-full outline-none transition-[background-color,color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.97] disabled:pointer-events-none'
 const QUIET_BUTTON = 'bg-foreground/10 text-foreground hover:bg-foreground/15'
 
 /** Random keyframes per bar so the bars don't pulse in lockstep, as in voice-note. */
@@ -115,7 +128,7 @@ function DictationText({
       ref={box}
       aria-live="polite"
       className={cn(
-        'max-h-72 overflow-y-auto text-[15px] leading-[22px] transition-colors duration-500 [scrollbar-width:none]',
+        'max-h-[88px] overflow-y-auto text-[15px] leading-[22px] transition-colors duration-500 [scrollbar-width:none]',
         tidying ? 'text-foreground' : 'text-muted-foreground',
       )}
     >
@@ -150,24 +163,78 @@ function DictationText({
   )
 }
 
+/** What the status line says: the step the agent is on, then writing, then how the turn ended. */
+function statusLabel(chat: AgentChatState, steps: readonly ThinkingStep[]) {
+  if (chat.phase === 'thinking') return steps[chat.activeStep]?.title ?? 'Denkt nach'
+  if (chat.phase === 'replying') return 'Schreibt'
+  return chat.stopped ? 'Gestoppt' : 'Fertig'
+}
+
 /**
- * The input: write, or tap the mic and the demo dictates for you. While it records,
- * cancel and the red recording pill slide in and the mic turns into a check that stops it;
- * stopping tidies the transcript.
+ * The prompt box with a mic. Its status line opens on top while the agent thinks and
+ * names each step, the field grows on prompt-box's spring, and Send turns into Stop.
+ * Tap the mic and the demo dictates: cancel and the red recording pill appear under the
+ * text, the mic turns into a check that stops it, and stopping tidies the transcript.
  */
 export function AgentChatComposer({
   chat,
+  steps,
   placeholder,
 }: {
   chat: AgentChatState
+  steps: readonly ThinkingStep[]
   placeholder: string
 }) {
+  const reduced = useReducedMotion() ?? false
   const { phase, busy, draft } = chat
   const dictating = phase === 'listening' || phase === 'cleaning'
-  const canSend = dictating ? chat.parts.length > 0 : draft.trim().length > 0 && !busy
+  const ready = busy || (dictating ? chat.parts.length > 0 : draft.trim().length > 0)
+  const field = useRef<HTMLTextAreaElement>(null)
+
+  // a finished turn keeps the line open a moment to say how it went, as in prompt-box
+  const [wasBusy, setWasBusy] = useState(busy)
+  const [lingering, setLingering] = useState(false)
+  if (busy !== wasBusy) {
+    setWasBusy(busy)
+    setLingering(!busy)
+  }
+
+  const height = useMotionValue(LINE_HEIGHT)
+  const statusOpen = useMotionValue(0)
+  const morph = useMotionValue(0)
+
+  useEffect(() => {
+    if (!lingering) return
+    const fold = setTimeout(() => setLingering(false), LINGER_MS)
+    return () => clearTimeout(fold)
+  }, [lingering])
+
+  // measure at auto height, put the old height back, then spring to the new one
+  useLayoutEffect(() => {
+    const element = field.current
+    if (!element) return
+    element.style.height = 'auto'
+    const next = Math.min(element.scrollHeight, MAX_HEIGHT)
+    element.style.height = `${height.get()}px`
+    springTo(height, next, HEIGHT_SPRING, reduced)
+  }, [draft, dictating, height, reduced])
+
+  useEffect(() => {
+    springTo(statusOpen, busy || lingering ? 1 : 0, STATUS_SPRING, reduced)
+  }, [busy, lingering, statusOpen, reduced])
+
+  useEffect(() => {
+    springTo(morph, busy ? 1 : 0, MORPH_SPRING, reduced)
+  }, [busy, morph, reduced])
+
+  useEffect(
+    () => () => [height, statusOpen, morph].forEach((value) => value.stop()),
+    [height, statusOpen, morph],
+  )
 
   const handleSend = () => {
-    if (phase === 'listening') chat.stopListening(true)
+    if (busy) chat.stop()
+    else if (phase === 'listening') chat.stopListening(true)
     else if (phase === 'idle' || phase === 'done') chat.send()
   }
 
@@ -182,59 +249,38 @@ export function AgentChatComposer({
     <div
       data-slot="agent-chat-composer"
       data-phase={phase}
-      className="flex flex-col gap-3 rounded-3xl bg-muted px-3 pt-4 pb-3"
+      className="w-full rounded-3xl bg-muted py-2.5 pr-2.5 pl-[18px]"
     >
-      <div className="px-1">
-        {dictating ? (
-          <DictationText
-            before={draft}
-            parts={chat.parts}
-            swapped={chat.swapped}
-            tidying={phase === 'cleaning'}
-          />
-        ) : (
-          <textarea
-            rows={3}
-            value={draft}
-            disabled={busy}
-            onChange={(event) => chat.setDraft(event.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={placeholder}
-            aria-label={placeholder}
-            className="field-sizing-content max-h-72 min-h-[66px] w-full resize-none bg-transparent text-[15px] leading-[22px] text-foreground caret-foreground outline-none [scrollbar-width:none] placeholder:text-muted-foreground disabled:opacity-60"
-          />
-        )}
-      </div>
-
-      <div className="flex h-9 items-center gap-2">
-        <AnimatePresence initial={false}>
-          {dictating && (
-            <motion.div
-              key="recording"
-              className="flex items-center gap-2"
-              initial={{ opacity: 0, x: 24, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, x: 24, filter: 'blur(4px)' }}
-              transition={RECORD_SPRING}
-            >
-              <button
-                type="button"
-                aria-label="Aufnahme verwerfen"
-                onClick={chat.cancelListening}
-                disabled={phase === 'cleaning'}
-                className={cn(ROUND_BUTTON, QUIET_BUTTON)}
-              >
-                <X className="size-4" />
-              </button>
-              <RecordingPill
-                speaking={phase === 'listening' && !chat.exhausted}
-                elapsedMs={chat.elapsedMs}
-                totalMs={chat.totalMs}
-              />
-            </motion.div>
+      <StatusLine
+        open={statusOpen}
+        thinking={busy}
+        reduced={reduced}
+        label={statusLabel(chat, steps)}
+      />
+      <div className="flex items-end gap-2">
+        <div className="mb-[5px] min-w-0 flex-1">
+          {dictating ? (
+            <DictationText
+              before={draft}
+              parts={chat.parts}
+              swapped={chat.swapped}
+              tidying={phase === 'cleaning'}
+            />
+          ) : (
+            <motion.textarea
+              ref={field}
+              rows={1}
+              value={draft}
+              disabled={busy}
+              onChange={(event) => chat.setDraft(event.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={placeholder}
+              aria-label={placeholder}
+              className="block w-full resize-none overflow-y-auto bg-transparent p-0 text-[15px] leading-[22px] text-foreground caret-foreground outline-none [scrollbar-width:none] placeholder:text-muted-foreground disabled:opacity-60"
+              style={{ height }}
+            />
           )}
-        </AnimatePresence>
-        <span className="flex-1" />
+        </div>
         {dictating ? (
           <button
             type="button"
@@ -256,19 +302,42 @@ export function AgentChatComposer({
             <Mic className="size-4" />
           </button>
         )}
-        <button
-          type="button"
-          aria-label="Senden"
+        <SendButton
+          morph={morph}
+          ready={ready}
           onClick={handleSend}
-          disabled={!canSend}
-          className={cn(
-            ROUND_BUTTON,
-            canSend ? 'bg-foreground text-background' : 'bg-foreground/10 text-muted-foreground',
-          )}
-        >
-          <ArrowUp className="size-4" strokeWidth={2.4} />
-        </button>
+          aria-label={busy ? 'Stopp' : 'Senden'}
+          aria-disabled={!ready || undefined}
+        />
       </div>
+
+      <AnimatePresence initial={false}>
+        {dictating && (
+          <motion.div
+            key="recording"
+            className="flex items-center gap-2 pt-2"
+            initial={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -6, filter: 'blur(4px)' }}
+            transition={RECORD_SPRING}
+          >
+            <button
+              type="button"
+              aria-label="Aufnahme verwerfen"
+              onClick={chat.cancelListening}
+              disabled={phase === 'cleaning'}
+              className={cn(ROUND_BUTTON, QUIET_BUTTON, 'size-8')}
+            >
+              <X className="size-4" />
+            </button>
+            <RecordingPill
+              speaking={phase === 'listening' && !chat.exhausted}
+              elapsedMs={chat.elapsedMs}
+              totalMs={chat.totalMs}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
