@@ -46,6 +46,8 @@ export type BlankTextProps = Omit<ComponentProps<'p'>, 'children' | 'ref'> & {
   selectable?: boolean
   /** Compare case too. Accents always count. @default false */
   matchCase?: boolean
+  /** Decides what counts as right instead, e.g. to allow typos or other spellings. Gets the typed text and the hidden word. */
+  isCorrect?: (value: string, answer: string) => boolean
   /** How the blank looks: a grey box, or a line to write on. @default 'box' */
   variant?: BlankVariant
   /** Colour when right: a token (`'green'`, `'blue'`, …) or any CSS colour. Fills the box, or tints the line and text. @default green, `#128238` light / `#34A85F` dark */

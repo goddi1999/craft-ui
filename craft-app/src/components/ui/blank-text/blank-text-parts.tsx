@@ -78,6 +78,7 @@ type ResultColor = { color: string; ink: string }
 export function Blank({
   answer,
   matchCase,
+  isCorrect,
   variant,
   correct,
   wrong,
@@ -91,6 +92,7 @@ export function Blank({
 }: {
   answer: string
   matchCase: boolean
+  isCorrect?: (value: string, answer: string) => boolean
   variant: BlankVariant
   /** The result colours, already resolved, with the text colour that reads on each. */
   correct: ResultColor
@@ -150,7 +152,7 @@ export function Blank({
 
   const check = () => {
     if (!value.trim()) return null
-    const correct = isMatch(value, answer, matchCase)
+    const correct = isCorrect ? isCorrect(value, answer) : isMatch(value, answer, matchCase)
     show(correct ? 'correct' : 'wrong')
     return onCheck(value, correct)
   }
@@ -201,7 +203,7 @@ export function Blank({
       }}
       className={cn(
         // same inset as the word's button, so the word doesn't move when the box appears
-        'relative -mx-[0.18em] inline-grid min-w-[1.6em] px-[0.18em] align-baseline transition-[background-color,color] duration-200',
+        'relative -mx-[0.18em] inline-grid max-w-full min-w-[1.6em] px-[0.18em] align-baseline transition-[background-color,color] duration-200',
         variant === 'box'
           ? 'rounded-[0.3em] bg-[color-mix(in_srgb,var(--blank-muted)_22%,transparent)]'
           : // Input Dissolution draws the line; it takes the result colour after a check
@@ -210,7 +212,11 @@ export function Blank({
       style={resultStyle}
     >
       {/* sets the width: the word while it dissolves, then whatever is typed */}
-      <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-pre">
+      {/* the line's field pads its text by 0.18em a side, so the sizer pads the same */}
+      <span
+        aria-hidden
+        className={cn('invisible col-start-1 row-start-1 whitespace-pre', isLine && 'px-[0.18em]')}
+      >
         {showWord ? answer : value || EMPTY}
       </span>
 

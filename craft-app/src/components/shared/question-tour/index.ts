@@ -1,0 +1,1 @@
+export { QuestionTourPage } from './page'

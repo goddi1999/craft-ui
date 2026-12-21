@@ -308,6 +308,7 @@ RadarChartPage,
   ClaudeBuddyPage,
   StudyDeckPage,
   AgentStudioPage,
+  QuestionTourPage,
   TerminalPage,
   PasswordStrengthPage,
   ReadAlongPage,
@@ -367,6 +368,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'question-tour',
+    addedAt: '2026-12-21T03:03',
+    title: 'Question Tour',
+    description:
+      'One generated question asked four ways, with a progress stepper: recall on a flash card you drag four ways, the keyword as a blank, a multiple choice with two right answers, and a free answer scored against criteria.',
+    tech: 'React · Motion',
+    categories: ['inputs', 'navigation'],
+    page: QuestionTourPage,
+  },
   {
     slug: 'agent-studio',
     addedAt: '2026-12-19T17:30',

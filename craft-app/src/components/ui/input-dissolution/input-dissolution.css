@@ -79,7 +79,7 @@
     }
 
     [data-slot='input-dissolution'] .idis__wrap input {
-      width: min(360px, 70vw);
+      width: min(360px, 70vw, 100%);
       padding: 0;
       border: 0;
       background: transparent;

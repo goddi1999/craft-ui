@@ -28,6 +28,7 @@ export function BlankText({
   onCheck,
   selectable = true,
   matchCase = false,
+  isCorrect,
   correctColor = CORRECT_COLOR,
   wrongColor = WRONG_COLOR,
   caretColor = CARET_COLOR,
@@ -53,7 +54,7 @@ export function BlankText({
   }
 
   return (
-    <p
+    <div
       data-slot="blank-text"
       data-muted={muted || undefined}
       data-variant={variant}
@@ -65,7 +66,7 @@ export function BlankText({
       {...props}
     >
       {tokens.map((token, index) => (
-        <span key={`${index}-${token.word}`} className="whitespace-nowrap">
+        <span key={`${index}-${token.word}`} className="max-w-full whitespace-nowrap">
           <span className="group-data-muted/blank-text:text-(--blank-muted)">{token.lead}</span>
           {index === blank ? (
             <Blank
@@ -74,6 +75,7 @@ export function BlankText({
               handle={ref}
               answer={token.word}
               matchCase={matchCase}
+              isCorrect={isCorrect}
               variant={variant}
               correct={blankColor(correctColor)}
               wrong={blankColor(wrongColor)}
@@ -107,6 +109,6 @@ export function BlankText({
       <span className="sr-only" aria-live="polite">
         {message}
       </span>
-    </p>
+    </div>
   )
 }

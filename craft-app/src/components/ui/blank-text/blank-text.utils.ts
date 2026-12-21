@@ -6,9 +6,10 @@ export type Token = { lead: string; word: string; trail: string }
 // leading and trailing punctuation stay outside the blank: "¿Eres" → "¿" + "Eres"
 const PARTS = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u
 
+/** Splits at spaces, but not at a no-break space, so `nicht\u00a0wegdrückbare` stays one blank. */
 export function tokenize(text: string): Token[] {
   return text
-    .split(/\s+/)
+    .split(/[^\S\u00a0]+/)
     .filter(Boolean)
     .map((raw) => {
       const match = PARTS.exec(raw)
