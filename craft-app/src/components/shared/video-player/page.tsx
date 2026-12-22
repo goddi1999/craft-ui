@@ -1,13 +1,7 @@
 import { DemoSettings, DemoSwitch, useDemoSettings } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-/* `/index` because an older, unrelated `ui/video-player.tsx` sits next to the folder; copied
-   into another app the import is just `@/components/ui/video-player` */
-import {
-  VideoPlayer,
-  type VideoCaption,
-  type VideoChapter,
-} from '@/components/ui/video-player/index'
+import { VideoPlayer, type VideoCaption, type VideoChapter } from '@/components/ui/video-player'
 
 /* Sintel trailer, © Blender Foundation, durian.blender.org, CC BY 3.0 */
 const SRC = 'https://download.blender.org/durian/trailer/sintel_trailer-480p.mp4'
