@@ -108,6 +108,8 @@ export function GlassSlideToConfirm({
   }
 
   const label = done && successLabel ? successLabel : children
+  // the label keeps clear of the thumb: after it at the start, before it once confirmed
+  const labelInset = done ? { paddingRight: thumb + pad } : { paddingLeft: thumb + pad }
   const locked = disabled || done
 
   return (
@@ -137,7 +139,7 @@ export function GlassSlideToConfirm({
           'pointer-events-none absolute inset-0 grid place-items-center font-semibold text-foreground',
           text,
         )}
-        style={{ opacity: done ? 1 : labelOpacity, paddingLeft: thumb }}
+        style={{ opacity: done ? 1 : labelOpacity, ...labelInset }}
       >
         {label}
       </motion.span>
@@ -172,7 +174,9 @@ export function GlassSlideToConfirm({
             style={{
               left: lensShift,
               width,
-              paddingLeft: thumb,
+              ...labelInset,
+              // at rest past the end there is nothing to read through the glass
+              opacity: done ? 0 : 1,
               scale: LENS_ZOOM,
               transformOrigin: lensOrigin,
             }}
@@ -194,7 +198,15 @@ export function GlassSlideToConfirm({
             boxShadow: rim ? `inset 0 3px 6px -1px ${rim}, inset 0 0 0 1.5px ${rim}` : undefined,
           }}
         />
-        <span className="relative">{icon}</span>
+        {/* the icon steps aside while held, so the glass shows the label it is passing */}
+        <span
+          className={cn(
+            'relative grid place-items-center transition-opacity duration-150',
+            held && 'opacity-0',
+          )}
+        >
+          {icon}
+        </span>
       </motion.button>
     </div>
   )

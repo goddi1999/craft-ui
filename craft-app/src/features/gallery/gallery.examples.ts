@@ -251,6 +251,7 @@ RadarChartPage,
   BudgetDonutPage,
   ContextMeterPage,
   VideoPlayerPage,
+  GlassSlideToConfirmPage,
   CloudOrbitPage,
   PromptSuggestionsPage,
   ConversationListPage,
@@ -373,6 +374,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'glass-slide-to-confirm',
+    addedAt: '2026-12-22T21:30',
+    title: 'Glass Slide to Confirm',
+    description:
+      'An alarm on its side: Snooze above a slide to stop whose clear glass thumb magnifies the label as it passes, and catches the orange above it while held.',
+    tech: 'React · Motion',
+    categories: ['inputs', 'animation'],
+    page: GlassSlideToConfirmPage,
+  },
   {
     slug: 'video-player',
     addedAt: '2026-12-22T21:10',

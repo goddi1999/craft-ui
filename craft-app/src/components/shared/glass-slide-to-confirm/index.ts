@@ -1,0 +1,1 @@
+export { GlassSlideToConfirmPage } from './page'
