@@ -234,7 +234,11 @@ function SeekTrack({
 export function PlayClock({ playhead, duration }: { playhead: Live<number>; duration: number }) {
   const time = useLive(playhead, 0)
   return (
-    <p className="ms-3.5 font-mono text-[0.8125rem] whitespace-nowrap text-white/80 tabular-nums">
+    <p
+      /* a narrow player has no room for it beside every button; the seek bar still tells
+         the time */
+      className="ms-3.5 font-mono text-[0.8125rem] whitespace-nowrap text-white/80 tabular-nums @max-sm:hidden"
+    >
       {clock(time)} / {clock(duration)}
     </p>
   )

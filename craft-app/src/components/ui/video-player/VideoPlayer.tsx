@@ -269,7 +269,7 @@ export function VideoPlayer({
         onKeyDown={keys}
         style={{ viewTransitionName: sitOut, viewTransitionClass: 'video-player' } as CSSProperties}
         className={cn(
-          'group/video absolute inset-0 isolate overflow-hidden rounded-xl bg-black outline-none',
+          'group/video @container absolute inset-0 isolate overflow-hidden rounded-xl bg-black outline-none',
           /* fullscreen: the controls grow with the screen */
           'data-fullscreen:rounded-none data-fullscreen:[--video-scale:1.25] data-fullscreen:lg:[--video-scale:1.5] data-fullscreen:2xl:[--video-scale:1.75]',
           hidden && 'cursor-none',
