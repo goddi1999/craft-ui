@@ -1,0 +1,95 @@
+[data-slot='context-meter'] {
+  --ctx-empty: color-mix(in oklab, var(--foreground) 8%, transparent);
+  --ctx-ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ── Bar ─────────────────────────────────────────────── */
+[data-slot='context-meter'] [data-part='seg'] {
+  flex-basis: 0;
+  min-width: 0;
+  transform-origin: center;
+  transition:
+    flex-grow 620ms var(--ctx-ease),
+    opacity 200ms var(--ctx-ease);
+}
+
+[data-slot='context-meter'] [data-part='seg'][data-room] {
+  background: var(--ctx-empty);
+}
+
+/* two identical keyframes, so flipping a/b restarts the squeeze on every press */
+@keyframes ctx-give-a {
+  40% {
+    transform: scaleY(var(--ctx-give, 0.93));
+  }
+}
+@keyframes ctx-give-b {
+  40% {
+    transform: scaleY(var(--ctx-give, 0.93));
+  }
+}
+
+[data-slot='context-meter'] [data-part='bar'][data-wave='a'] [data-part='seg'] {
+  animation: ctx-give-a 420ms var(--ctx-ease) var(--ctx-wave, 0ms);
+}
+[data-slot='context-meter'] [data-part='bar'][data-wave='b'] [data-part='seg'] {
+  animation: ctx-give-b 420ms var(--ctx-ease) var(--ctx-wave, 0ms);
+}
+
+/* ── Field ───────────────────────────────────────────── */
+[data-slot='context-meter'] [data-part='dot'] {
+  border-radius: 3px;
+  transition: opacity 200ms var(--ctx-ease);
+}
+
+/* a dot that changes kind dips and comes back in its new colour */
+@keyframes ctx-swap {
+  from {
+    background: var(--was);
+    transform: scale(1);
+  }
+  45% {
+    background: var(--was);
+    transform: scale(0.45);
+  }
+  to {
+    background: var(--now);
+    transform: scale(1);
+  }
+}
+
+[data-slot='context-meter'] [data-part='dot'][data-swap] {
+  animation: ctx-swap 360ms var(--ctx-ease) both;
+}
+
+@keyframes ctx-press-a {
+  35% {
+    transform: scale(0.985);
+  }
+}
+@keyframes ctx-press-b {
+  35% {
+    transform: scale(0.985);
+  }
+}
+
+[data-slot='context-meter'] [data-part='field'][data-wave='a'] {
+  animation: ctx-press-a 380ms var(--ctx-ease);
+}
+[data-slot='context-meter'] [data-part='field'][data-wave='b'] {
+  animation: ctx-press-b 380ms var(--ctx-ease);
+}
+
+/* ── Focus on one kind ───────────────────────────────── */
+[data-slot='context-meter'] [data-dim] {
+  opacity: 0.25;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='context-meter'] [data-part] {
+    animation: none !important;
+  }
+  [data-slot='context-meter'] [data-part='seg'] {
+    transition: opacity 200ms ease;
+  }
+}

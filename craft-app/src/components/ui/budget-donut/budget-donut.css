@@ -1,0 +1,33 @@
+/* Slices take their colour from --c. Walls are the same colour in shade; a slice that steps
+   back fades toward the card rather than going transparent, so walls never show through. */
+[data-slot='budget-donut'] [data-part='top'],
+[data-slot='budget-donut'] [data-part='wall'] {
+  cursor: pointer;
+  transition: fill 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-slot='budget-donut'] [data-part='top'] {
+  fill: var(--c);
+}
+
+[data-slot='budget-donut'] [data-part='wall'] {
+  fill: color-mix(in oklab, var(--c) 68%, black);
+}
+
+[data-slot='budget-donut'] [data-part='top'][data-dim] {
+  fill: color-mix(in oklab, var(--c) 30%, var(--card));
+}
+
+[data-slot='budget-donut'] [data-part='wall'][data-dim] {
+  fill: color-mix(in oklab, color-mix(in oklab, var(--c) 68%, black) 30%, var(--card));
+}
+
+[data-slot='budget-donut'] [data-part='key'] {
+  transition:
+    opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms ease;
+}
+
+[data-slot='budget-donut'] [data-part='key'][data-dim] {
+  opacity: 0.45;
+}

@@ -248,6 +248,9 @@ RadarChartPage,
   LineNavPage,
   AvatarRingsPage,
   AvatarSwirlPage,
+  BudgetDonutPage,
+  ContextMeterPage,
+  VideoPlayerPage,
   CloudOrbitPage,
   PromptSuggestionsPage,
   ConversationListPage,
@@ -370,6 +373,36 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'video-player',
+    addedAt: '2026-12-22T21:10',
+    title: 'Video Player',
+    description:
+      'Custom controls over a native video: a chaptered seek bar with a following tooltip, speed, captions, miniplayer and fullscreen, with side buttons that tuck away until the pointer comes near.',
+    tech: 'React · Motion · Base UI',
+    categories: ['media', 'inputs'],
+    page: VideoPlayerPage,
+  },
+  {
+    slug: 'budget-donut',
+    addedAt: '2026-12-22T20:50',
+    title: 'Budget Donut',
+    description:
+      'A budget ring of soft slices that lift when tapped while the total rolls to that category, and tips over into a 3D ring with walls in one turn.',
+    tech: 'React · Motion · SVG',
+    categories: ['charts', 'data'],
+    page: BudgetDonutPage,
+  },
+  {
+    slug: 'context-meter',
+    addedAt: '2026-12-22T20:51',
+    title: 'Context Meter',
+    description:
+      'A context window as a stacked bar or a field of dots, a dot per thousand tokens. Point at a kind to light it; Compact folds the chat down in a ripple.',
+    tech: 'React · Motion',
+    categories: ['data', 'charts'],
+    page: ContextMeterPage,
+  },
   {
     slug: 'agent-chat',
     addedAt: '2026-12-21T05:10',

@@ -1,0 +1,12 @@
+/* Each player has its own view-transition name. During a page's view transition it is drawn
+   as itself, not cross-faded, so a playing video does not flash or freeze. */
+::view-transition-group(.video-player),
+::view-transition-image-pair(.video-player),
+::view-transition-new(.video-player) {
+  animation: none;
+}
+
+::view-transition-old(.video-player) {
+  animation: none;
+  opacity: 0;
+}
