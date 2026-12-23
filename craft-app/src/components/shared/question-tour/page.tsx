@@ -1,8 +1,31 @@
-import { CodeBlock } from '@/components/shared/code-block'
-import { DemoSettings, DemoSwitch, useDemoSettings } from '@/components/shared/demo-controls'
+import { useState } from 'react'
+
+import {
+  DemoControlGroup,
+  DemoSettings,
+  DemoSwatches,
+  DemoSwitch,
+  useDemoSettings,
+} from '@/components/shared/demo-controls'
 import type { DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { QuestionTour, SAMPLE_QUESTION } from '@/components/ui/question-tour'
+import { BOT_COLORS } from '@/components/ui/agent-computer-icon'
+import {
+  QuestionTour,
+  type LearningQuestion,
+  type QuestionWeight,
+} from '@/components/ui/question-tour'
+
+import { QuestionEditor } from './question-editor'
+import { QUESTION_TEMPLATES, TEMPLATE_NAMES, type QuestionTemplate } from './question-templates'
+
+// the first 24 Agent Bot colours
+const COLORS = Object.fromEntries(Object.entries(BOT_COLORS).slice(0, 24)) as Record<
+  ColorName,
+  string
+>
+type ColorName = keyof typeof BOT_COLORS
+const WEIGHTS: readonly QuestionWeight[] = ['bold', 'regular']
 
 const PROPS: DemoPropDoc[] = [
   {
@@ -25,27 +48,72 @@ const PROPS: DemoPropDoc[] = [
   {
     name: 'choiceLayout',
     type: "'orbit' | 'stack'",
-    default: "'orbit'",
+    default: "'stack'",
     description:
       'The multiple choice: options float around the centred question, or stack under it (focus mode).',
   },
+  {
+    name: 'correctColor',
+    type: 'string',
+    default: "'#3ecf8e'",
+    description: 'Colour of a right answer in every step, and of the Gut and Leicht badges.',
+  },
+  {
+    name: 'wrongColor',
+    type: 'string',
+    default: "'#e8483f'",
+    description: 'Colour of a wrong answer in every step, and of Nochmal.',
+  },
+  {
+    name: 'weight',
+    type: "'bold' | 'regular'",
+    default: "'bold'",
+    description:
+      'Weight of the question text. What you type into the blank takes the other weight until it is checked.',
+  },
 ]
 
-const DEFAULTS = { showStepper: true, focus: false }
-
-const QUESTION_JSON = JSON.stringify(SAMPLE_QUESTION, null, 2)
+const DEFAULTS = {
+  showStepper: true,
+  focus: true,
+  weight: 'bold' as QuestionWeight,
+  correct: 'green' as ColorName,
+  wrong: 'red' as ColorName,
+}
 
 export function QuestionTourPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { showStepper, focus } = settings.values
+  const { showStepper, focus, weight, correct, wrong } = settings.values
+  const [template, setTemplate] = useState<QuestionTemplate>('Pflege')
+  const [question, setQuestion] = useState<LearningQuestion>(QUESTION_TEMPLATES[template])
+  // a picked template also refills the editor, even when it is the same one again
+  const [picks, setPicks] = useState(0)
+  // an edited question starts the tour again
+  const [version, setVersion] = useState(0)
+
+  const showQuestion = (next: LearningQuestion) => {
+    setQuestion(next)
+    setVersion((now) => now + 1)
+  }
+  const handleTemplate = (next: QuestionTemplate) => {
+    setTemplate(next)
+    setPicks((now) => now + 1)
+    showQuestion(QUESTION_TEMPLATES[next])
+  }
 
   return (
     <DemoPage
       eyebrow="ui / question-tour"
       title="Question Tour"
-      description="One generated question, asked four ways. Step through it: recall on a flash card you drag four ways, the keyword as a blank, a multiple choice whose answers float around the question (or stack in focus mode), and a free answer scored against criteria. The checks are simple stand-ins to show the flow."
+      description="One generated question, asked four ways. Step through it: recall on a flash card you drag any way and that leaves towards its grade, the keyword as a blank whose letters hop when right and that shakes when wrong, a multiple choice whose answers stack under the question (or float around it with focus mode off), and a free answer scored against criteria. Every step takes the same height, so nothing jumps. Enter checks, Enter again moves on. The checks are simple stand-ins to show the flow."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoControlGroup
+            title="Vorlage"
+            options={TEMPLATE_NAMES}
+            value={template}
+            onChange={handleTemplate}
+          />
           <DemoSwitch
             label="Stepper"
             checked={showStepper}
@@ -56,15 +124,25 @@ export function QuestionTourPage() {
             checked={focus}
             onCheckedChange={(value) => settings.set('focus', value)}
           />
-          <div className="flex flex-col gap-2">
-            <p className="text-sm font-medium">Fragen-JSON</p>
-            <CodeBlock
-              code={QUESTION_JSON}
-              language="json"
-              filename="frage_1.json"
-              className="max-h-96 overflow-auto"
-            />
-          </div>
+          <DemoControlGroup
+            title="Schrift"
+            options={WEIGHTS}
+            value={weight}
+            onChange={(value) => settings.set('weight', value)}
+          />
+          <DemoSwatches
+            label="Richtig"
+            colors={COLORS}
+            value={correct}
+            onChange={(value) => settings.set('correct', value)}
+          />
+          <DemoSwatches
+            label="Falsch"
+            colors={COLORS}
+            value={wrong}
+            onChange={(value) => settings.set('wrong', value)}
+          />
+          <QuestionEditor key={picks} question={question} onChange={showQuestion} />
         </DemoSettings>
       }
       docs={{
@@ -81,8 +159,12 @@ export function QuestionTourPage() {
       }}
     >
       <QuestionTour
-        question={SAMPLE_QUESTION}
+        key={version}
+        question={question}
         showStepper={showStepper}
+        weight={weight}
+        correctColor={COLORS[correct]}
+        wrongColor={COLORS[wrong]}
         choiceLayout={focus ? 'stack' : 'orbit'}
         className="py-6"
       />

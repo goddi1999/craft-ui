@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/input-dissolution'
 
 const NOISE_TYPES: InputDissolutionNoise[] = ['fractalNoise', 'turbulence']
-const EFFECTS: InputDissolutionEffect[] = ['dissolve', 'bounce']
+const EFFECTS: InputDissolutionEffect[] = ['dissolve', 'bounce', 'keep']
 
 // red is the original caret; the rest are the theme's --oklch-* tokens from index.css
 const CARETS = [
@@ -167,7 +167,7 @@ const PROPS: DemoPropDoc[] = [
   },
   {
     name: 'effect',
-    type: "'dissolve' | 'bounce'",
+    type: "'dissolve' | 'bounce' | 'keep'",
     default: "'dissolve'",
     description:
       'What a correct submit plays: the noise dissolve, or a lift with an elastic settle that clears the field.',
@@ -255,9 +255,9 @@ export function InputDissolutionPage() {
       title="Input Dissolution"
       description={
         <>
-          Submit a valid email and the text dissolves into grain — a clip-path sweep plus an
-          SVG turbulence backdrop-filter — or, with the bounce effect, the field lifts with an
-          elastic settle and clears. A wrong one shakes. Ported from{' '}
+          Submit a valid email and the text dissolves into grain — a clip-path sweep plus an SVG
+          turbulence backdrop-filter — or, with the bounce effect, the field lifts with an elastic
+          settle and clears. A wrong one shakes. Ported from{' '}
           <a href="https://codepen.io/jh3y/pen/raNYLXQ" target="_blank" rel="noreferrer">
             jh3y&apos;s CodePen
           </a>
@@ -354,11 +354,7 @@ export function InputDissolutionPage() {
             checked={filtered}
             onCheckedChange={(value) => settings.set('filtered', value)}
           />
-          <DemoSwitch
-            label="Debug"
-            checked={debug}
-            onCheckedChange={handleDebugChange}
-          />
+          <DemoSwitch label="Debug" checked={debug} onCheckedChange={handleDebugChange} />
           {debug ? (
             <>
               <DemoSwitch

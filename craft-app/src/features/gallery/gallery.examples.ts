@@ -1,5 +1,7 @@
 import {
   AccordionPage,
+  BuddyJourneyPage,
+  BuddyVersusPage,
   GlowProgressPage,
   PhotoSplatPage,
   SnippetCardPage,
@@ -252,6 +254,7 @@ RadarChartPage,
   ContextMeterPage,
   VideoPlayerPage,
   GlassSlideToConfirmPage,
+  CurriculumHoursCardPage,
   CloudOrbitPage,
   PromptSuggestionsPage,
   ConversationListPage,
@@ -375,6 +378,16 @@ import { sortNewestFirst } from './gallery.utils'
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   {
+    slug: 'curriculum-hours-card',
+    addedAt: '2026-12-23T02:25',
+    title: 'Curriculum Hours Card',
+    description:
+      'A nursing curriculum as hours per competence area with the hours done inside each bar. Click an area for a radar of its competences, then a competence for its hours, level and FSRS-based Simplicity.',
+    tech: 'React · Motion · SVG',
+    categories: ['charts', 'data'],
+    page: CurriculumHoursCardPage,
+  },
+  {
     slug: 'glass-slide-to-confirm',
     addedAt: '2026-12-22T21:30',
     title: 'Glass Slide to Confirm',
@@ -433,6 +446,26 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Motion',
     categories: ['inputs', 'navigation'],
     page: QuestionTourPage,
+  },
+  {
+    slug: 'buddy-versus',
+    addedAt: '2026-12-23T19:00',
+    title: 'Buddy Versus',
+    description:
+      'Two buddy heads on charge cards in their own colours: every click knocks 10 % off, with shock on one face, joy on the other, and a jump or tears at the end.',
+    tech: 'React · Motion · three.js',
+    categories: ['animation', 'effects'],
+    page: BuddyVersusPage,
+  },
+  {
+    slug: 'buddy-journey',
+    addedAt: '2026-12-23T18:00',
+    title: 'Buddy Journey',
+    description:
+      'Three buddy heads travel through a 14-step nursing case, each on its own branch, gliding, hopping or rolling, with a coloured speech bubble that says what they are learning on every card.',
+    tech: 'React · Motion · three.js',
+    categories: ['animation', 'layout'],
+    page: BuddyJourneyPage,
   },
   {
     slug: 'agent-studio',

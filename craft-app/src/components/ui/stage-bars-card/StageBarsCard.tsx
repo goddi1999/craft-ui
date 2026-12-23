@@ -28,7 +28,11 @@ export function StageBarsCard({
   showShare = true,
   showTiles = true,
   format = defaultFormat,
+  total,
+  shareLabel,
+  onStageSelect,
   className,
+  children,
   ...props
 }: StageBarsCardProps) {
   const reduceMotion = useReducedMotion() === true
@@ -43,18 +47,23 @@ export function StageBarsCard({
   }, [])
 
   const top = stages[0]?.value ?? 0
+  const widest = Math.max(0, ...stages.map((stage) => stage.value))
+  const base = total ?? top
+  const describeShare =
+    shareLabel ??
+    ((share: number) => `${share}% of ${total === undefined ? stages[0].label : 'total'}`)
   const active = hovered ?? focused
   const activeStage = active === null ? undefined : stages[active]
   const header = activeStage
     ? {
-        label: activeStage.label,
+        label: activeStage.description ?? activeStage.label,
         value: activeStage.value,
         delta: {
-          label: `${stageShare(activeStage.value, top)}% of ${stages[0].label}`,
+          label: describeShare(stageShare(activeStage.value, base), activeStage),
           tone: 'neutral' as const,
         },
       }
-    : { label: title, value: top, delta }
+    : { label: title, value: base, delta }
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (focused === null) return
@@ -83,9 +92,18 @@ export function StageBarsCard({
         onMouseLeave={() => setHovered(null)}
       >
         {stages.map((stage, index) => {
-          const share = stageShare(stage.value, top)
+          const share = stageShare(stage.value, base)
           const color = chartColor(stageColor(stage, index))
-          const visible = grown ? `max(1.75rem, ${top > 0 ? (stage.value / top) * 100 : 0}%)` : '0%'
+          const visible = grown
+            ? `max(1.75rem, ${widest > 0 ? (stage.value / widest) * 100 : 0}%)`
+            : '0%'
+          const doneWidth =
+            grown && stage.done && widest > 0
+              ? `${(Math.min(stage.done, stage.value) / widest) * 100}%`
+              : '0%'
+          const grow = reduceMotion
+            ? undefined
+            : `clip-path ${STAGE_BARS_GROW_MS}ms ${STAGE_BARS_EASE} ${index * STAGE_BARS_STAGGER_MS}ms`
           const isActive = active === index
           const dimmed = active !== null && !isActive
           const Icon = stage.icon
@@ -97,7 +115,8 @@ export function StageBarsCard({
                   rowRefs.current[index] = node
                 }}
                 type="button"
-                aria-label={`${stage.label}: ${format(stage.value)}, ${share}% of ${stages[0].label}`}
+                aria-label={`${stage.label}: ${format(stage.value)}, ${describeShare(share, stage)}`}
+                onClick={onStageSelect ? () => onStageSelect(stage, index) : undefined}
                 onMouseEnter={() => setHovered(index)}
                 onFocus={() => setFocused(index)}
                 onBlur={() => setFocused(null)}
@@ -123,11 +142,19 @@ export function StageBarsCard({
                     style={{
                       background: color,
                       clipPath: `inset(0 calc(100% - ${visible}) 0 0 round 999px)`,
-                      transition: reduceMotion
-                        ? undefined
-                        : `clip-path ${STAGE_BARS_GROW_MS}ms ${STAGE_BARS_EASE} ${index * STAGE_BARS_STAGGER_MS}ms`,
+                      transition: grow,
                     }}
                   >
+                    {stage.done === undefined ? null : (
+                      <span
+                        data-slot="stage-bars-done"
+                        className="absolute inset-0 bg-black/22"
+                        style={{
+                          clipPath: `inset(0 calc(100% - ${doneWidth}) 0 0 round 999px)`,
+                          transition: grow,
+                        }}
+                      />
+                    )}
                     <span
                       className={cn(
                         'absolute inset-0 bg-black/18 transition-opacity duration-200',
@@ -175,6 +202,7 @@ export function StageBarsCard({
           }}
         />
       ) : null}
+      {children}
     </ChartCard>
   )
 }

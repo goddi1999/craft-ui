@@ -1,11 +1,19 @@
+import type { ReactNode } from 'react'
+
 import type { SpeechBubbleSide, SpeechBubbleTone } from '@/components/ui/speech-bubble'
 
 export type MorphingSpeechBubbleProps = {
-  /** The current message. Changing it morphs the bubble to fit the new text. */
+  /** The current message. Changing it morphs the bubble to fit the new text; '' leaves only the name. */
   message: string
-  avatarSrc: string
+  avatarSrc?: string
+  /** Drawn in place of the `avatarSrc` picture, e.g. an animated head. */
+  avatar?: ReactNode
   /** Who is speaking; used as the avatar's alt text. */
   name: string
+  /** Write the name above the message. @default false */
+  showName?: boolean
+  /** `sm` is a small bubble for busy places such as a canvas. @default 'md' */
+  size?: 'sm' | 'md'
   tone?: SpeechBubbleTone
   /** Which side the avatar sits on; the tail points at it. */
   side?: SpeechBubbleSide

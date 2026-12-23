@@ -34,3 +34,14 @@ export function blankColor(color: BlankColor) {
     ink: DARK_COLORS.includes(color) ? '#fff' : DARK_INK,
   }
 }
+
+/** Sets a blank as wide as its text, at most as wide as the sentence. */
+export function fitBlank(box: HTMLElement, sizer: HTMLElement) {
+  const { paddingLeft, paddingRight } = getComputedStyle(box)
+  const room = box.closest<HTMLElement>('[data-slot=blank-text]')?.clientWidth ?? Infinity
+  const wanted =
+    Math.ceil(sizer.offsetWidth + parseFloat(paddingLeft) + parseFloat(paddingRight)) + 1
+  const width = `${Math.min(wanted, room)}px`
+  box.style.setProperty('--blank-fit', width)
+  box.style.width = width
+}

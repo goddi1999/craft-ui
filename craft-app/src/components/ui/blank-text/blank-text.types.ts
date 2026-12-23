@@ -8,6 +8,9 @@ export type BlankColor = (typeof BLANK_COLORS)[number] | (string & {})
 /** box: a grey box to type into. underline: a line to write on, like a worksheet, where the word dissolves into noise (Input Dissolution). */
 export type BlankVariant = 'box' | 'underline'
 
+/** box: the whole blank jumps or shakes. letters: right, each letter hops in turn; wrong, the blank shakes. The answer stays either way. */
+export type BlankResultMotion = 'box' | 'letters'
+
 export type BlankStatus = 'idle' | 'correct' | 'wrong'
 
 export type BlankReason = string | { correct?: string; wrong?: string }
@@ -50,6 +53,12 @@ export type BlankTextProps = Omit<ComponentProps<'p'>, 'children' | 'ref'> & {
   isCorrect?: (value: string, answer: string) => boolean
   /** How the blank looks: a grey box, or a line to write on. @default 'box' */
   variant?: BlankVariant
+  /** Faint text in the empty blank, which is then as wide as this text. @default '' */
+  placeholder?: string
+  /** How a result moves: the blank as one piece, or letter by letter. @default 'box' */
+  resultMotion?: BlankResultMotion
+  /** Called on Enter after a check when nothing new was typed, e.g. to move on. */
+  onContinue?: () => void
   /** Colour when right: a token (`'green'`, `'blue'`, …) or any CSS colour. Fills the box, or tints the line and text. @default green, `#128238` light / `#34A85F` dark */
   correctColor?: BlankColor
   /** Colour when wrong, the same way. @default deep red, `#A50B0B` light / `#D9473F` dark */

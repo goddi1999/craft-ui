@@ -268,7 +268,7 @@ function StepperTrigger({
   )
 }
 
-function StepperIndicator({ children, className }: React.ComponentProps<'div'>) {
+function StepperIndicator({ children, className, style }: React.ComponentProps<'div'>) {
   const { state, isLoading } = useStepItem()
   const { indicators } = useStepper()
 
@@ -276,6 +276,7 @@ function StepperIndicator({ children, className }: React.ComponentProps<'div'>) 
     <div
       data-slot="stepper-indicator"
       data-state={state}
+      style={style}
       className={cn(
         'border-background bg-accent text-accent-foreground data-[state=completed]:bg-primary data-[state=completed]:text-primary-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground relative flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs',
         'style-vega:rounded-full style-vega:text-xs style-maia:rounded-full style-maia:text-xs style-nova:rounded-full style-nova:text-xs style-lyra:rounded-none style-lyra:text-[0.625rem] style-mira:rounded-sm style-mira:text-[0.625rem]',

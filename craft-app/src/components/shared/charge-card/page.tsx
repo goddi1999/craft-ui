@@ -47,6 +47,11 @@ const PROPS: DemoPropDoc[] = [
     description: 'Lights the bar up and lets the glow breathe.',
   },
   {
+    name: 'status',
+    type: 'string',
+    description: 'The line above the level. Left out, it tells whether the battery is charging.',
+  },
+  {
     name: 'minutesLeft',
     type: 'number',
     description: 'Minutes until full, shown after the level while charging.',

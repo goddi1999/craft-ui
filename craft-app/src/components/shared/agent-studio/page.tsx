@@ -33,7 +33,7 @@ const PROPS: DemoPropDoc[] = [
     name: 'nodes / defaultNodes / onNodesChange',
     type: 'AgentNode[]',
     description:
-      'The cards: id, kind (start, agent, end, tool, guardrail, ifElse), title, subtitle and position. An ifElse node lists its conditions; each one and the Else row is a port.',
+      'The cards: id, kind (start, agent, end, tool, guardrail, ifElse, question, imagePin, branch), title, subtitle and position. An ifElse node lists its conditions; each one and the Else row is a port.',
   },
   {
     name: 'edges / defaultEdges / onEdgesChange',

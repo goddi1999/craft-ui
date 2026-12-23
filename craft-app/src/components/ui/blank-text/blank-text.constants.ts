@@ -1,3 +1,5 @@
+import type { Transition } from 'motion/react'
+
 // a classic green / deep red / grey palette with a lighter take for dark mode; the root sets
 // the variables, so one prop value works in both themes
 export const CORRECT_COLOR = 'var(--blank-correct)'
@@ -31,8 +33,10 @@ export const EASE_OUT = [0.23, 1, 0.32, 1] as const
 export const VANISH = { duration: 0.18, ease: EASE_OUT } as const
 // on a line the word goes through Input Dissolution's noise sweep instead, in seconds
 export const LINE_DISSOLVE_S = 0.7
-// the box settles from the word's width to the empty blank's
-export const RESIZE = { duration: 0.22, ease: EASE_OUT } as const
+// words pushed onto another line slide there; WAAPI options
+export const WRAP = { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' } as const
+// less than this is rounding, not a new line
+export const WRAP_MIN_PX = 4
 
 // correct: a quick lift, then an elastic settle (like gsap's elastic.out(1, 0.3))
 export const LIFT = { duration: 0.14, ease: EASE_OUT } as const
@@ -42,6 +46,17 @@ export const SETTLE = { type: 'spring', stiffness: 600, damping: 9 } as const
 // wrong: a small, quick shake
 export const SHAKE_X = [0, -6, 6, -4, 4, -2, 0]
 export const SHAKE = { duration: 0.4, ease: 'easeInOut' } as const
+
+// letters, right: each letter hops up and lands with a small overshoot, one after the other
+export const JUMP_Y = '-0.42em'
+export const JUMP: Transition = {
+  duration: 0.42,
+  times: [0, 0.38, 1],
+  ease: [[...EASE_OUT], [0.34, 1.56, 0.64, 1]],
+}
+export const JUMP_STEP_S = 0.03
+// a long answer still finishes its wave in this time
+export const JUMP_SPAN_S = 0.36
 
 /** Width of an empty blank, so there is always a box to type into. */
 export const EMPTY = '   '

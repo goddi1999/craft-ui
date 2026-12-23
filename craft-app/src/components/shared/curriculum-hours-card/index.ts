@@ -1,0 +1,1 @@
+export { CurriculumHoursCardPage } from './page'

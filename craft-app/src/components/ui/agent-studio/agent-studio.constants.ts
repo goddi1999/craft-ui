@@ -1,4 +1,15 @@
-import { Navigation, Play, ShieldCheck, Split, Square, Wrench, type LucideIcon } from 'lucide-react'
+import {
+  GitBranch,
+  MapPin,
+  MessageCircleQuestion,
+  Navigation,
+  Play,
+  ShieldCheck,
+  Split,
+  Square,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react'
 
 import type { AgentNodeKind } from './agent-studio.types'
 
@@ -24,6 +35,9 @@ export const GUESS_WIDTH: Record<AgentNodeKind, number> = {
   tool: 180,
   guardrail: ROWS.width,
   ifElse: ROWS.width,
+  question: 180,
+  imagePin: 180,
+  branch: 180,
 }
 
 // a pointer that travels less than this is a click, not a drag
@@ -64,5 +78,20 @@ export const KIND: Record<AgentNodeKind, { icon: LucideIcon; label: string; tint
     icon: Split,
     label: 'If / else',
     tint: 'bg-[#fbefd4] text-[#c08a1e] dark:bg-[#c08a1e]/25 dark:text-[#f2c45c]',
+  },
+  question: {
+    icon: MessageCircleQuestion,
+    label: 'Open question',
+    tint: 'bg-[#e0edfe] text-[#2563c9] dark:bg-[#2563c9]/30 dark:text-[#8dbbfb]',
+  },
+  imagePin: {
+    icon: MapPin,
+    label: 'Image pin',
+    tint: 'bg-[#d8f3ef] text-[#0f766e] dark:bg-[#0f766e]/30 dark:text-[#5eddcc]',
+  },
+  branch: {
+    icon: GitBranch,
+    label: 'Branch',
+    tint: 'bg-[#fee8d6] text-[#c2560c] dark:bg-[#c2560c]/30 dark:text-[#fdb374]',
   },
 }

@@ -52,7 +52,12 @@ export function RadarChartCard<P extends string = string>({
   period,
   onPeriodChange,
   accent = 'lime',
+  value,
+  axisCaption,
+  action,
   className,
+  aside,
+  children,
   ...props
 }: RadarChartCardProps<P>) {
   const reduced = useReducedMotion()
@@ -71,11 +76,11 @@ export function RadarChartCard<P extends string = string>({
   )
   const toRadius = (value: number) => (Math.min(Math.max(value, 0), max) / max) * RADIUS
 
-  const restValue = average(primary.values)
+  const restValue = value ?? average(primary.values)
   const headValue = activeAxis === null ? restValue : primary.values[activeAxis]
   const delta = previous
     ? activeAxis === null
-      ? describeDelta(restValue, average(previous))
+      ? describeDelta(average(primary.values), average(previous))
       : describeDelta(primary.values[activeAxis], previous[activeAxis])
     : undefined
   const score = (headValue / max) * 100
@@ -103,18 +108,8 @@ export function RadarChartCard<P extends string = string>({
     setActive(next)
   }
 
-  return (
-    <ChartCard data-slot="radar-chart-card" accent={accent} className={className} {...props}>
-      <ChartCardHeader
-        label={activeAxis === null ? label : axes[activeAxis]}
-        value={headValue}
-        format={format}
-        delta={delta}
-        caption={activeAxis === null ? caption : `${primary.label} · of ${format(max)}`}
-        valueKey={activeAxis ?? 'rest'}
-        action={periodSelect}
-      />
-
+  const chart = (
+    <>
       <div
         tabIndex={0}
         aria-label={`${typeof label === 'string' ? label : 'Radar chart'}. Use the arrow keys to read each axis.`}
@@ -285,6 +280,40 @@ export function RadarChartCard<P extends string = string>({
           ))}
         </ul>
       ) : null}
+    </>
+  )
+
+  return (
+    <ChartCard data-slot="radar-chart-card" accent={accent} className={className} {...props}>
+      <ChartCardHeader
+        label={activeAxis === null ? label : axes[activeAxis]}
+        value={headValue}
+        format={format}
+        delta={delta}
+        caption={
+          activeAxis === null
+            ? caption
+            : axisCaption
+              ? axisCaption(activeAxis)
+              : `${primary.label} · of ${format(max)}`
+        }
+        valueKey={activeAxis ?? 'rest'}
+        action={periodSelect ?? action}
+      />
+
+      {aside ? (
+        <div className="@container">
+          <div className="grid gap-5 @min-[40rem]:grid-cols-2 @min-[40rem]:gap-8">
+            {/* stays in sight while a long list beside it scrolls */}
+            <div className="flex min-w-0 flex-col gap-5 self-start @min-[40rem]:sticky @min-[40rem]:top-6">
+              {chart}
+            </div>
+            <div className="min-w-0">{aside}</div>
+          </div>
+        </div>
+      ) : (
+        chart
+      )}
 
       {tiles ? (
         <ChartCardTiles
@@ -298,6 +327,7 @@ export function RadarChartCard<P extends string = string>({
           }))}
         />
       ) : null}
+      {children}
     </ChartCard>
   )
 }

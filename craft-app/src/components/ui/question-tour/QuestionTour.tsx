@@ -3,17 +3,16 @@ import { type ReactNode, useState } from 'react'
 
 import {
   Stepper,
-  StepperContent,
   StepperIndicator,
   StepperItem,
   StepperNav,
-  StepperPanel,
   StepperTitle,
   StepperTrigger,
 } from '@/components/ui/stepper'
 import { cn } from '@/lib/utils'
 
-import { BLOOM_LABELS, STEPS } from './question-tour.constants'
+import { BLOOM_LABELS, CORRECT_COLOR, STEPS, WRONG_COLOR } from './question-tour.constants'
+import { Press } from './question-tour-parts'
 import type {
   QuestionComponent,
   QuestionTourProps,
@@ -37,7 +36,10 @@ export function QuestionTour({
   question,
   onStepChange,
   showStepper = true,
-  choiceLayout = 'orbit',
+  choiceLayout = 'stack',
+  correctColor = CORRECT_COLOR,
+  wrongColor = WRONG_COLOR,
+  weight = 'bold',
   className,
   ...props
 }: QuestionTourProps) {
@@ -45,11 +47,15 @@ export function QuestionTour({
   const [results, setResults] = useState<Partial<Record<QuestionComponent, StepResult>>>({})
   const { components } = question
   const current = components[step - 1]
+  // counts up to deal a fresh card when the last step moves on
+  const [round, setRound] = useState(0)
+  const View = STEP_VIEWS[current]
 
   const go = (next: number) => {
     setStep(next)
     onStepChange?.(components[next - 1])
   }
+  const next = () => (step < components.length ? go(step + 1) : setRound((now) => now + 1))
 
   return (
     <div
@@ -77,6 +83,11 @@ export function QuestionTour({
                 <StepperItem key={component} step={i + 1} className="relative flex-1 items-start">
                   <StepperTrigger className="flex grow cursor-pointer flex-col items-start gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <StepperIndicator
+                      style={
+                        result
+                          ? { backgroundColor: result === 'right' ? correctColor : wrongColor }
+                          : undefined
+                      }
                       className={cn(
                         'h-1 w-full rounded-full bg-border data-[state=active]:bg-foreground data-[state=completed]:bg-foreground/40',
                         result &&
@@ -99,50 +110,43 @@ export function QuestionTour({
           </StepperNav>
         ) : null}
 
-        <p className="mx-auto max-w-md text-center text-sm leading-5 text-pretty text-muted-foreground">
+        <p className="mx-auto min-h-15 max-w-md text-center text-sm leading-5 sm:min-h-10 text-pretty text-muted-foreground">
           {STEPS[current].rule}
         </p>
 
-        <StepperPanel>
-          {components.map((component, i) => {
-            const View = STEP_VIEWS[component]
-            return (
-              <StepperContent
-                key={component}
-                value={i + 1}
-                className="flex min-h-[30rem] justify-center"
-              >
-                <View
-                  question={question}
-                  choiceLayout={choiceLayout}
-                  onResult={(result) => setResults((now) => ({ ...now, [component]: result }))}
-                />
-              </StepperContent>
-            )
-          })}
-        </StepperPanel>
+        {/* one card at a time; a new key deals the next one, which grows in from its centre */}
+        <div className="flex justify-center">
+          <View
+            key={`${current}-${round}`}
+            question={question}
+            choiceLayout={choiceLayout}
+            correctColor={correctColor}
+            wrongColor={wrongColor}
+            weight={weight}
+            onNext={next}
+            onResult={(result) => setResults((now) => ({ ...now, [current]: result }))}
+          />
+        </div>
       </Stepper>
 
       <footer className="flex items-center justify-between">
-        <button
-          type="button"
+        <Press
           disabled={step === 1}
           onClick={() => go(step - 1)}
-          className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full px-4 text-sm font-medium transition-[scale,opacity] duration-150 hover:bg-muted active:scale-[0.97] disabled:pointer-events-none disabled:opacity-30"
+          className="inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-medium transition-[background-color,opacity] duration-150 hover:bg-muted disabled:pointer-events-none disabled:opacity-30"
         >
           <ChevronLeft aria-hidden className="size-4" /> Zurück
-        </button>
+        </Press>
         <span className="text-xs text-muted-foreground tabular-nums">
           {step} / {components.length}
         </span>
-        <button
-          type="button"
+        <Press
           disabled={step === components.length}
           onClick={() => go(step + 1)}
-          className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-[scale,opacity] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-30"
+          className="inline-flex h-10 items-center gap-1 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-opacity duration-150 disabled:pointer-events-none disabled:opacity-30"
         >
           Weiter <ChevronRight aria-hidden className="size-4" />
-        </button>
+        </Press>
       </footer>
     </div>
   )

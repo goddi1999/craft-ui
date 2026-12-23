@@ -19,10 +19,7 @@ export type RadarChartCardSeries = {
   values: number[]
 }
 
-export type RadarChartCardProps<P extends string = string> = Omit<
-  ChartCardProps,
-  'children' | 'title'
-> & {
+export type RadarChartCardProps<P extends string = string> = Omit<ChartCardProps, 'title'> & {
   /** Header label while nothing is hovered. */
   label: ReactNode
   axes: string[]
@@ -48,4 +45,14 @@ export type RadarChartCardProps<P extends string = string> = Omit<
   onPeriodChange?: (period: NoInfer<P>) => void
   /** The first series' colour. @default 'lime' */
   accent?: ChartColor
+  /** Headline while nothing is hovered. @default the first series' average */
+  value?: number
+  /** Muted line under the headline while an axis is active. @default "Series · of 100" */
+  axisCaption?: (axis: number) => ReactNode
+  /** Top-right slot when no period select is shown, e.g. a back button. */
+  action?: ReactNode
+  /** Sits to the right of the chart, or under it once the card is narrower than 40rem. */
+  aside?: ReactNode
+  /** Rendered under the chart, e.g. a list or a detail panel. */
+  children?: ReactNode
 }

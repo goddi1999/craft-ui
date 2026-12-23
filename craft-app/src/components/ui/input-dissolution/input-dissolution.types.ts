@@ -7,8 +7,8 @@ export type InputDissolutionNoise = 'fractalNoise' | 'turbulence'
 /** A theme accent token (`--oklch-*` in index.css). */
 export type InputDissolutionAccent = (typeof ACCENT_TOKENS)[number]
 
-/** What a correct submit plays: the noise dissolve, or a lift with an elastic settle. */
-export type InputDissolutionEffect = 'dissolve' | 'bounce'
+/** What a correct submit plays: the noise dissolve, a lift with an elastic settle, or nothing: the text stays. */
+export type InputDissolutionEffect = 'dissolve' | 'bounce' | 'keep'
 
 /** field: the standalone email field with its submit button. inline: fills its container and takes the surrounding font, for a word inside a sentence. */
 export type InputDissolutionLayout = 'field' | 'inline'
@@ -18,6 +18,8 @@ export type InputDissolutionHandle = {
   /** Dissolves whatever is in the field, then clears it. Resolves once it is empty. */
   dissolve: () => Promise<void>
   focus: () => void
+  /** Submits the field, for a button outside it. */
+  submit: () => void
 }
 
 export type InputDissolutionProps = {
@@ -25,23 +27,25 @@ export type InputDissolutionProps = {
   layout?: InputDissolutionLayout
   /** @default 'email' */
   type?: 'email' | 'text'
+  /** A text area that grows with its text: Enter sends, Shift+Enter starts a new line. @default false */
+  multiline?: boolean
   /** Controlled text. */
   value?: string
   /** Text the field starts with. @default '' */
   defaultValue?: string
   onValueChange?: (value: string) => void
-  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void
   /** Controlled invalid state: tints the underline and sets `aria-invalid`. @default from the last submit */
   invalid?: boolean
   /** Placeholder shown in the empty field. @default 'rockstar@ui.dev' */
   placeholder?: string
   /** Accessible name for the email field. @default 'Email address' */
   label?: string
-  /** Submit button text, rendered as `[LABEL]`. @default 'Enlist' */
-  submitLabel?: string
+  /** Submit button text, rendered as `[LABEL]`. `null` leaves the button out. @default 'Enlist' */
+  submitLabel?: string | null
   /** Called with the email when a valid value is submitted, before its effect plays. */
   onSubmit?: (value: string) => void
-  /** Correct: dissolve the text, or bounce and clear it. @default 'dissolve' */
+  /** Correct: dissolve the text, bounce and clear it, or keep it. @default 'dissolve' */
   effect?: InputDissolutionEffect
   /** Wrong: a small shake. Off: only the invalid state shows. @default true */
   shake?: boolean

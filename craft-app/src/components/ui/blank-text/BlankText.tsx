@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useReducedMotion } from 'motion/react'
+import { useMemo, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -12,6 +13,7 @@ import {
 import type { BlankTextProps } from './blank-text.types'
 import { blankColor, tokenize } from './blank-text.utils'
 import { Blank } from './blank-text-parts'
+import { useSmoothWrap } from './use-smooth-wrap'
 
 /**
  * A sentence with one word as a fill-in-the-blank. Tap a word: a grey box (or a line to write on) appears,
@@ -36,6 +38,9 @@ export function BlankText({
   reasonDelay = REASON_DELAY_MS,
   muted = false,
   variant = 'box',
+  resultMotion = 'box',
+  placeholder = '',
+  onContinue,
   ref,
   className,
   ...props
@@ -47,6 +52,9 @@ export function BlankText({
   const [tapped, setTapped] = useState<number | null>(null)
   const [message, setMessage] = useState('')
 
+  const root = useRef<HTMLDivElement>(null)
+  useSmoothWrap(root, useReducedMotion() === true)
+
   const setBlank = (next: number | null) => {
     setTapped(next)
     setInner(next)
@@ -55,6 +63,7 @@ export function BlankText({
 
   return (
     <div
+      ref={root}
       data-slot="blank-text"
       data-muted={muted || undefined}
       data-variant={variant}
@@ -81,6 +90,9 @@ export function BlankText({
               wrong={blankColor(wrongColor)}
               caret={blankColor(caretColor).color}
               animateIn={tapped === index}
+              resultMotion={resultMotion}
+              placeholder={placeholder}
+              onContinue={onContinue}
               reason={typeof reason === 'function' ? reason(token.word) : reason}
               reasonDelay={reasonDelay}
               onCheck={(value, correct) => {

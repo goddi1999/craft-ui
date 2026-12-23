@@ -95,3 +95,34 @@ export const GRADES: { label: Grade; due: string; direction: GradeDirection; ico
     { label: 'Gut', due: '6 Tage', direction: 'up', icon: ChevronUp },
     { label: 'Leicht', due: '9 Tage', direction: 'right', icon: ChevronRight },
   ]
+
+export const CORRECT_COLOR = '#3ecf8e'
+export const WRONG_COLOR = '#e8483f'
+
+export const EASE_OUT = [0.23, 1, 0.32, 1] as const
+
+/** Every step is one card of this size, so the tour never changes height between steps. */
+export const CARD_HEIGHT = 'h-[26rem]'
+/** The choice step has a small card with its options around it: as tall as a card and its deck. */
+export const CHOICE_STAGE = 'min-h-[28rem]'
+/** The row under the card: grades, a check button or a hint. Same height in every step. */
+export const ACTION_ROW = 'flex h-20 w-full items-center justify-center'
+
+// a new card grows from its centre into place
+export const CARD_ENTER = { duration: 0.22, ease: EASE_OUT } as const
+export const CARD_ENTER_SCALE = 0.9
+
+// the cards behind the top one, as in Swipe Deck: each a step smaller, lower and darker
+export const STACK_LEVELS = [2, 1] as const
+export const STACK_SCALE = 0.055
+export const STACK_Y = 26
+export const STACK_DIM = 0.22
+
+// a pressed control squeezes to this and comes back without going past its size
+export const PRESS_SCALE = 0.6
+export const PRESS = { type: 'spring', duration: 0.25, bounce: 0 } as const
+
+export const WEIGHT_CLASS = { bold: 'font-semibold', regular: 'font-normal' } as const
+
+/** The plain card face of the steps without dragging. */
+export const CARD_FACE = 'size-full rounded-3xl bg-muted text-center'

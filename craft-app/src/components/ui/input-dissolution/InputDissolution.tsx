@@ -27,6 +27,7 @@ import { resolveAccent } from './input-dissolution.utils'
 export function InputDissolution({
   layout = 'field',
   type = 'email',
+  multiline = false,
   value: valueProp,
   defaultValue = '',
   onValueChange,
@@ -62,7 +63,7 @@ export function InputDissolution({
   const [lastInvalid, setInvalid] = useState(false)
   const invalid = invalidProp ?? lastInvalid
   const rootRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
+  const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
   const previousExplode = useRef(explode)
   const [inner, setInner] = useState(defaultValue)
   const value = valueProp ?? inner
@@ -82,12 +83,17 @@ export function InputDissolution({
     const root = rootRef.current
     const input = inputRef.current
     if (!root || !input) return
+    // a multi-line field grows with its text, so nothing in it ever scrolls
+    if (multiline) {
+      input.style.height = 'auto'
+      input.style.height = `${input.scrollHeight}px`
+    }
     root.querySelectorAll<HTMLElement>('.idis__dupe').forEach((dupe) => {
       dupe.scrollLeft = input.scrollLeft
     })
   }
 
-  useLayoutEffect(syncScroll, [value])
+  useLayoutEffect(syncScroll, [value, multiline])
 
   // the sweep is over: empty the field and settle a pending dissolve()
   const clear = useEffectEvent(() => {
@@ -138,6 +144,7 @@ export function InputDissolution({
   useImperativeHandle(ref, () => ({
     dissolve,
     focus: () => inputRef.current?.focus({ preventScroll: true }),
+    submit: () => inputRef.current?.form?.requestSubmit(),
   }))
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -158,6 +165,7 @@ export function InputDissolution({
     // correct: one effect, the dissolve or the bounce
     setInvalid(false)
     onSubmit?.(value)
+    if (effect === 'keep') return
     if (effect === 'dissolve') {
       setSubmitted(true)
       return
@@ -193,6 +201,7 @@ export function InputDissolution({
       ref={rootRef}
       data-slot="input-dissolution"
       data-layout={layout}
+      data-multiline={multiline}
       data-rtl={rtl}
       data-debug={debug}
       data-explode={explode}
@@ -240,28 +249,56 @@ export function InputDissolution({
             </div>
 
             <div className="idis__wrap">
-              <input
-                ref={inputRef}
-                type={type}
-                required
-                autoComplete="off"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck={false}
-                aria-label={label}
-                placeholder={placeholder}
-                value={value}
-                readOnly={submitted}
-                aria-invalid={invalid || undefined}
-                onChange={(event) => {
-                  setValue(event.target.value)
-                  if (invalid) setInvalid(false)
-                }}
-                onKeyDown={onKeyDown}
-                onKeyUp={syncScroll}
-                onScroll={syncScroll}
-                onSelect={syncScroll}
-              />
+              {multiline ? (
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  required
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-label={label}
+                  placeholder={placeholder}
+                  value={value}
+                  readOnly={submitted}
+                  aria-invalid={invalid || undefined}
+                  onChange={(event) => {
+                    setValue(event.target.value)
+                    if (invalid) setInvalid(false)
+                  }}
+                  onKeyDown={(event) => {
+                    onKeyDown?.(event)
+                    // Enter sends, Shift+Enter starts a new line
+                    if (event.key !== 'Enter' || event.shiftKey || event.defaultPrevented) return
+                    event.preventDefault()
+                    event.currentTarget.form?.requestSubmit()
+                  }}
+                />
+              ) : (
+                <input
+                  ref={inputRef}
+                  type={type}
+                  required
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  aria-label={label}
+                  placeholder={placeholder}
+                  value={value}
+                  readOnly={submitted}
+                  aria-invalid={invalid || undefined}
+                  onChange={(event) => {
+                    setValue(event.target.value)
+                    if (invalid) setInvalid(false)
+                  }}
+                  onKeyDown={onKeyDown}
+                  onKeyUp={syncScroll}
+                  onScroll={syncScroll}
+                  onSelect={syncScroll}
+                />
+              )}
               <div className="idis__dupe idis__filtered" aria-hidden="true">
                 {value}
               </div>
@@ -269,7 +306,7 @@ export function InputDissolution({
             </div>
           </div>
 
-          {layout === 'field' ? (
+          {layout === 'field' && submitLabel !== null ? (
             <button type="submit" className="idis__submit" aria-label={submitLabel}>
               [{submitLabel}]
             </button>

@@ -129,6 +129,12 @@ const PROPS: DemoPropDoc[] = [
     description: 'A grey box to type into, or a line to write on. The line darkens while you type.',
   },
   {
+    name: 'placeholder',
+    type: 'string',
+    default: "''",
+    description: 'Faint text in the empty blank, which is then as wide as this text.',
+  },
+  {
     name: 'correctColor',
     type: 'BlankColor',
     default: 'green, #128238 light / #34A85F dark',

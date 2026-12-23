@@ -14,6 +14,8 @@ export type ChargeCardProps = Omit<ComponentProps<'div'>, 'children' | 'color'> 
   level: number
   /** Lights the bar up and lets the glow breathe. */
   charging?: boolean
+  /** The line above the level. Left out, it tells whether the battery is charging. */
+  status?: string
   /** Minutes until full, shown after the level while charging. */
   minutesLeft?: number
   /** The bar's light: plain white, any agent bot colour or an accent token. */

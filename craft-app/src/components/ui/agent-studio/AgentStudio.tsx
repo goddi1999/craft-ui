@@ -17,8 +17,17 @@ import { cn } from '@/lib/utils'
 import { AgentEdgePath } from './AgentEdgePath'
 import { AgentNodeCard } from './AgentNodeCard'
 import { DRAG_SLOP, EASE, GRID, NUDGE, WHEEL_ZOOM } from './agent-studio.constants'
-import type { AgentPoint, AgentSize, AgentStudioProps, AgentViewport } from './agent-studio.types'
+import type {
+  AgentCanvas,
+  AgentNode,
+  AgentPoint,
+  AgentSize,
+  AgentStudioProps,
+  AgentViewport,
+} from './agent-studio.types'
 import {
+  centreViewport,
+  edgeCurve,
   edgePath,
   fitViewport,
   hasInput,
@@ -50,6 +59,7 @@ type Connect = { from: string; port: string; to: AgentPoint; target: string | nu
 type Marquee = { a: AgentPoint; b: AgentPoint }
 
 const NONE: string[] = []
+const NO_NODES: AgentNode[] = []
 const HOME: AgentViewport = { x: 0, y: 0, zoom: 1 }
 
 function useControllable<T>(value: T | undefined, initial: T, onChange?: (next: T) => void) {
@@ -87,6 +97,8 @@ export function AgentStudio({
   defaultTool = 'hand',
   onToolChange,
   defaultViewport,
+  focus,
+  overlay,
   readOnly = false,
   className,
   ...props
@@ -137,7 +149,12 @@ export function AgentStudio({
 
   // until the first move the view is the fit: the cards stay hidden until each is measured
   const ready = stage.width > 0 && nodes.every((node) => sizes[node.id])
-  const resolved = view ?? (ready ? fitViewport(nodes, sizes, stage) : HOME)
+  const focused = focus ? nodes.filter((node) => focus.nodeIds.includes(node.id)) : NO_NODES
+  const following = view === null && focus !== undefined && focused.length > 0
+  const automatic = following
+    ? centreViewport(focused, sizes, stage, focus.zoom)
+    : fitViewport(nodes, sizes, stage)
+  const resolved = view ?? (ready ? automatic : HOME)
   useEffect(() => {
     fallback.current = resolved
   })
@@ -182,6 +199,10 @@ export function AgentStudio({
   }
 
   const fit = () => {
+    if (focus) {
+      setView(null)
+      return
+    }
     setGliding(true)
     setView(fitViewport(nodes, sizes, stage))
   }
@@ -420,7 +441,25 @@ export function AgentStudio({
     'origin-top-left',
     !ready && 'invisible',
     gliding && `transition-transform duration-200 ${EASE} motion-reduce:transition-none`,
+    ready &&
+      following &&
+      'transition-transform duration-900 ease-in-out motion-reduce:transition-none',
   )
+  const active = typeof activeNodeId === 'string' ? [activeNodeId] : (activeNodeId ?? NONE)
+  const canvas = (): AgentCanvas => ({
+    view: resolved,
+    stage,
+    cards: new Map(nodes.map((node) => [node.id, { ...node.position, ...sizeOf(node, sizes) }])),
+    curves: new Map(
+      edges.flatMap((edge) => {
+        const from = nodeById.get(edge.from)
+        const to = nodeById.get(edge.to)
+        if (!from || !to) return []
+        const start = outputPoint(from, edge.fromPort, sizeOf(from, sizes).width)
+        return [[edge.id, edgeCurve(start, inputPoint(to))]]
+      }),
+    ),
+  })
   const connectFrom = connect && nodeById.get(connect.from)
   const connectPath =
     connect && connectFrom
@@ -527,7 +566,7 @@ export function AgentStudio({
             key={node.id}
             node={node}
             selected={selected.includes(node.id)}
-            active={node.id === activeNodeId}
+            active={active.includes(node.id)}
             dragging={dragIds.includes(node.id)}
             entering={!initialIds.has(node.id)}
             connectedPorts={connectedPorts.get(node.id) ?? new Set()}
@@ -537,6 +576,9 @@ export function AgentStudio({
             onSelect={select}
           />
         ))}
+        {overlay && ready ? (
+          <div className="pointer-events-none absolute top-0 left-0">{overlay(canvas())}</div>
+        ) : null}
       </div>
 
       <div

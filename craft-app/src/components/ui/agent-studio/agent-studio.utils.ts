@@ -1,5 +1,6 @@
 import { FIT_MAX_ZOOM, FIT_PADDING, GUESS_WIDTH, NODE, ROWS, ZOOM } from './agent-studio.constants'
 import type {
+  AgentCurve,
   AgentEdge,
   AgentEdgeStyle,
   AgentNode,
@@ -63,9 +64,14 @@ export function edgePath(from: AgentPoint, to: AgentPoint, style: AgentEdgeStyle
     const mid = (from.x + to.x) / 2
     return `M ${from.x} ${from.y} L ${mid} ${from.y} L ${mid} ${to.y} L ${to.x} ${to.y}`
   }
+  const [a, b, c, d] = edgeCurve(from, to)
+  return `M ${a.x} ${a.y} C ${b.x} ${b.y}, ${c.x} ${c.y}, ${d.x} ${d.y}`
+}
+
+export function edgeCurve(from: AgentPoint, to: AgentPoint): AgentCurve {
   // the handles reach halfway across, at least a little, so a backwards edge still curves
   const reach = Math.max(40, Math.abs(to.x - from.x) / 2)
-  return `M ${from.x} ${from.y} C ${from.x + reach} ${from.y}, ${to.x - reach} ${to.y}, ${to.x} ${to.y}`
+  return [from, { x: from.x + reach, y: from.y }, { x: to.x - reach, y: to.y }, to]
 }
 
 export const snap = (value: number, grid: number) => Math.round(value / grid) * grid
@@ -122,6 +128,21 @@ export function fitViewport(
     zoom,
     x: (stage.width - width * zoom) / 2 - box.left * zoom,
     y: (stage.height - height * zoom) / 2 - box.top * zoom,
+  }
+}
+
+/** The view with the middle of these nodes in the middle of the stage. */
+export function centreViewport(
+  nodes: AgentNode[],
+  sizes: Record<string, AgentSize>,
+  stage: AgentSize,
+  zoom: number,
+): AgentViewport {
+  const box = bounds(nodes, sizes)
+  return {
+    zoom,
+    x: stage.width / 2 - ((box.left + box.right) / 2) * zoom,
+    y: stage.height / 2 - ((box.top + box.bottom) / 2) * zoom,
   }
 }
 

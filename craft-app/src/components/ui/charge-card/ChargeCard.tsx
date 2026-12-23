@@ -19,6 +19,7 @@ import { clampLevel, toSummary } from './charge-card.utils'
 export function ChargeCard({
   level,
   charging = true,
+  status: statusText,
   minutesLeft,
   color = 'white',
   orientation = 'horizontal',
@@ -57,7 +58,8 @@ export function ChargeCard({
     return () => controls.stop()
   }, [target, reduced, duration, ease])
 
-  const status = full ? 'Charged' : charging ? 'Charging…' : 'On battery'
+  const status =
+    statusText ?? (full ? 'Charged' : charging ? 'Charging…' : 'On battery')
   const lit = charging && !full
   const summary = toSummary(shown, lit ? minutesLeft : undefined)
   const vars = {

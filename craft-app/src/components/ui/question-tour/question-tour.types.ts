@@ -46,10 +46,21 @@ export type QuestionTourProps = Omit<ComponentProps<'div'>, 'children'> & {
   showStepper?: boolean
   /**
    * How the multiple choice lays out its options: floating around the question, or stacked
-   * under it (focus mode). @default 'orbit'
+   * under it (focus mode). @default 'stack'
    */
   choiceLayout?: ChoiceLayout
+  /** Colour of a right answer in every step. Any CSS colour. @default '#3ecf8e' */
+  correctColor?: string
+  /** Colour of a wrong answer in every step, and of Nochmal. Any CSS colour. @default '#e8483f' */
+  wrongColor?: string
+  /**
+   * Weight of the question text. What you type into the blank takes the other weight, so it
+   * stands out, and turns into this one when it is checked. @default 'bold'
+   */
+  weight?: QuestionWeight
 }
+
+export type QuestionWeight = 'bold' | 'regular'
 
 /** Options around the centred question, or one list under it. */
 export type ChoiceLayout = 'orbit' | 'stack'
@@ -57,5 +68,10 @@ export type ChoiceLayout = 'orbit' | 'stack'
 export type StepProps = {
   question: LearningQuestion
   onResult: (result: StepResult) => void
+  /** Move on: the next step, or a fresh card when this is the last one. */
+  onNext: () => void
   choiceLayout: ChoiceLayout
+  correctColor: string
+  wrongColor: string
+  weight: QuestionWeight
 }

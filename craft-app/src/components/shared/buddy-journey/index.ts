@@ -1,0 +1,1 @@
+export { BuddyJourneyPage } from './page'

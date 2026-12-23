@@ -10,8 +10,12 @@ export const plain = (text: string) =>
 
 /** The sentence with the keyword glued by no-break spaces, and the keyword's word index in it. */
 export function withKeyword(sentence: string, keyword: string) {
-  const glued = keyword.replace(/ /g, '\u00a0')
-  const text = sentence.replace(keyword, glued)
+  // a sentence may start with the keyword, so its case can differ; the sentence keeps its own
+  const at = sentence.toLowerCase().indexOf(keyword.toLowerCase())
+  if (at < 0) return { text: sentence, index: null }
+  const end = at + keyword.length
+  const glued = sentence.slice(at, end).replace(/ /g, '\u00a0')
+  const text = sentence.slice(0, at) + glued + sentence.slice(end)
   const index = text.split(/[^\S\u00a0]+/).findIndex((word) => word.includes(glued))
   return { text, index: index < 0 ? null : index }
 }
@@ -38,3 +42,14 @@ export function mixed<T>(items: readonly T[]) {
     .sort((a, b) => a.key - b.key)
     .map(({ item }) => item)
 }
+
+/** Text colour that reads on a hex colour: dark on light tones, white on the rest. */
+export function inkOn(color: string) {
+  const hex = /^#([0-9a-f]{6})$/i.exec(color)?.[1]
+  if (!hex) return '#fff'
+  const [r, g, b] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.6 ? '#141414' : '#fff'
+}
+
+/** Background and text for something marked right or wrong. */
+export const toneStyle = (color: string) => ({ backgroundColor: color, color: inkOn(color) })

@@ -1,9 +1,19 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 export type AgentPoint = { x: number; y: number }
 export type AgentSize = { width: number; height: number }
 
-export type AgentNodeKind = 'start' | 'agent' | 'end' | 'tool' | 'guardrail' | 'ifElse'
+export type AgentNodeKind =
+  | 'start'
+  | 'agent'
+  | 'end'
+  | 'tool'
+  | 'guardrail'
+  | 'ifElse'
+  | 'question'
+  | 'imagePin'
+  /** A small branch: several edges may leave its one port. */
+  | 'branch'
 
 type AgentNodeBase = {
   id: string
@@ -15,7 +25,7 @@ type AgentNodeBase = {
 }
 
 export type AgentNode =
-  | (AgentNodeBase & { kind: 'start' | 'agent' | 'end' | 'tool' | 'guardrail' })
+  | (AgentNodeBase & { kind: Exclude<AgentNodeKind, 'ifElse'> })
   | (AgentNodeBase & {
       kind: 'ifElse'
       /** One row per condition, each with its own port; an Else row is always last. */
@@ -36,6 +46,20 @@ export type AgentViewport = AgentPoint & { zoom: number }
 export type AgentEdgeStyle = 'bezier' | 'step' | 'straight'
 export type AgentTool = 'hand' | 'pointer'
 
+/** A cubic curve: start, two handles, end. */
+export type AgentCurve = readonly [AgentPoint, AgentPoint, AgentPoint, AgentPoint]
+
+/** Where everything is right now, for an overlay that draws on the canvas. */
+export type AgentCanvas = {
+  view: AgentViewport
+  /** Size of the visible area in px. */
+  stage: AgentSize
+  /** Measured cards by node id, in canvas units. */
+  cards: ReadonlyMap<string, AgentPoint & AgentSize>
+  /** Curves of the edges by edge id, in canvas units, as `bezier` draws them. */
+  curves: ReadonlyMap<string, AgentCurve>
+}
+
 export type AgentStudioProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   nodes?: AgentNode[]
   defaultNodes?: AgentNode[]
@@ -47,8 +71,8 @@ export type AgentStudioProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   selected?: string[]
   defaultSelected?: string[]
   onSelectedChange?: (ids: string[]) => void
-  /** The node that is running right now: it wears the ring without being selected. */
-  activeNodeId?: string | null
+  /** The node, or nodes, running right now: they wear the ring without being selected. */
+  activeNodeId?: string | readonly string[] | null
   /** @default true */
   showGrid?: boolean
   /** @default false */
@@ -64,6 +88,13 @@ export type AgentStudioProps = Omit<ComponentProps<'div'>, 'onChange'> & {
   onToolChange?: (tool: AgentTool) => void
   /** Left out, the graph is fitted into view once it is measured. */
   defaultViewport?: AgentViewport
+  /**
+   * Keeps these nodes in the middle at this zoom and glides along when they change, until the
+   * canvas is panned or zoomed by hand. The Fit button picks it up again.
+   */
+  focus?: { nodeIds: readonly string[]; zoom: number }
+  /** Draws on the canvas above the cards, in canvas units. It never catches the pointer. */
+  overlay?: (canvas: AgentCanvas) => ReactNode
   /** Nothing can be moved, connected or deleted; panning and zooming still work. */
   readOnly?: boolean
 }
