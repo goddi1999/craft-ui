@@ -77,6 +77,8 @@ export function createRig(first: BuddyExpression) {
   const shares = new Map<Exclude<BuddyWalk, 'none'>, number>()
   /** The share of all walks together. */
   let walking = 0
+  /** A performance: a body that is shown as it is, instead of the mood's and the walk's. */
+  let act: BodyPose | null = null
 
   const advanceWalk = (delta: number) => {
     if (walk !== 'none' && !shares.has(walk)) {
@@ -129,6 +131,10 @@ export function createRig(first: BuddyExpression) {
       walk = next
       pace = speed
     },
+    /** Hands the body to a performance, pose by pose; `null` gives it back. The face stays the mood's. */
+    setAct: (body: BodyPose | null) => {
+      act = body
+    },
     /** Takes the mood's pose at once, without its movement; a way of resting stays, still. */
     settle: () => {
       Object.assign(current, structuredClone(mood.pose))
@@ -167,7 +173,7 @@ export function createRig(first: BuddyExpression) {
       gap = Math.max(gap, ease(current.effects, mood.pose.effects, delta))
 
       const before = shown
-      shown = advanceWalk(delta)
+      shown = act ? { ...act } : advanceWalk(delta)
       const rate = (key: keyof BodyPose) => (delta > 0 ? (shown[key] - before[key]) / delta : 0)
       const trail = {
         pitch: rate('headPitch') * -0.06 + rate('lift') * 2,
@@ -185,13 +191,13 @@ export function createRig(first: BuddyExpression) {
       const speeds = [...Object.values(speed), hat.pitchSpeed, hat.rollSpeed]
       const moving = speeds.some((value) => Math.abs(value) > REST.speed)
       const stirring = current.effects.zs + current.effects.tears + current.effects.pools > 0
-      return walking > 0 || moving || stirring || gap > REST.gap || blinkAt(blinkClock) > 0
+      return act !== null || walking > 0 || moving || stirring || gap > REST.gap || blinkAt(blinkClock) > 0
     },
     /** The pose to draw now; `alive` adds the breathing and the blinking. */
     pose: (alive: boolean) => {
       const blink = alive ? blinkAt(blinkClock) : 0
       const breath = alive
-        ? Math.sin((seconds / BREATH.period) * Math.PI * 2) * BREATH.depth * (1 - walking)
+        ? Math.sin((seconds / BREATH.period) * Math.PI * 2) * BREATH.depth * (act ? 0 : 1 - walking)
         : 0
       return {
         body: { ...shown, squash: shown.squash + breath },

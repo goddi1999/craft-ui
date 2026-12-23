@@ -9,6 +9,9 @@ import {
   IslandNavPage,
   DropTabBarPage,
   VoiceGlowPage,
+  WoodenStoolPage,
+  BuddySitPage,
+  WifiConnectPage,
   GlowProgressPage,
   PhotoSplatPage,
   SnippetCardPage,
@@ -483,6 +486,36 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Motion · GSAP',
     categories: ['animation', 'layout'],
     page: NodeTreePage,
+  },
+  {
+    slug: 'wifi-connect',
+    addedAt: '2026-12-24T03:00',
+    title: 'Wi-Fi Connect',
+    description:
+      'The status icons of a phone fold into a connecting sign: the signal bars shrink to dots, the battery thins to a line that whips around the Wi-Fi fan and closes into a ring, and the dots swing into the gap. Rebuilt frame by frame from the phone animation.',
+    tech: 'React · Motion · SVG',
+    categories: ['animation', 'effects'],
+    page: WifiConnectPage,
+  },
+  {
+    slug: 'buddy-sit',
+    addedAt: '2026-12-24T02:00',
+    title: 'Buddy Sit',
+    description:
+      'The mushroom buddy hops backwards onto a wooden stool in the eight poses of an animator’s sheet: wind-up, jump, landing, sinking in, rocking back, rest. Step through the poses or play it slowly.',
+    tech: 'Three.js · GLSL',
+    categories: ['animation', 'effects'],
+    page: BuddySitPage,
+  },
+  {
+    slug: 'wooden-stool',
+    addedAt: '2026-12-24T01:00',
+    title: 'Wooden Stool',
+    description:
+      'A wooden stool in three.js with shader-made grain and soft studio light. Drop a heavy weight on it, break it into pieces, or take it apart. Also as a blueprint.',
+    tech: 'Three.js · GLSL',
+    categories: ['media', 'animation'],
+    page: WoodenStoolPage,
   },
   {
     slug: 'voice-glow',

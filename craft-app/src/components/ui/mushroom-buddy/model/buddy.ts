@@ -94,6 +94,7 @@ export function createBuddy(materials: BuddyMaterials) {
   const setPose = (pose: RigPose) => {
     const { body } = pose
     root.position.y = body.lift
+    root.position.z = body.shift
     root.rotation.y = rad(body.yaw)
     tilt.rotation.x = rad(body.pitch)
     tilt.position.z = -MIDDLE * Math.sin(rad(body.pitch))

@@ -5,6 +5,8 @@ import type { BuddyExpression } from '../mushroom-buddy.types'
 export type BodyPose = {
   /** Height over the ground. */
   lift: number
+  /** How far in front of its place it is. */
+  shift: number
   /** Tips the whole body back, legs and all; -90 lies flat on the back. */
   pitch: number
   /** Share of its height it is pressed down by. */
@@ -66,6 +68,7 @@ export const NO_EFFECTS: Effects = { zs: 0, tears: 0, pools: 0 }
 
 export const BODY: BodyPose = {
   lift: 0,
+  shift: 0,
   pitch: 0,
   squash: 0,
   press: 0,

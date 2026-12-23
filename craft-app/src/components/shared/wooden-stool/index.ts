@@ -1,0 +1,1 @@
+export { WoodenStoolPage } from './page'
