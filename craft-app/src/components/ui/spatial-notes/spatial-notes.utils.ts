@@ -13,7 +13,8 @@ export type DocMorph = {
 export const toInset = ([top, right, bottom, left]: DocMorph['clip'], radius: number) =>
   `inset(${top}px ${right}px ${bottom}px ${left}px round ${radius}px)`
 
-export const columnWidthFor = (boardWidth: number) => Math.min(DOC_COLUMN, boardWidth - DOC_SIDE_MIN * 2)
+export const columnWidthFor = (boardWidth: number) =>
+  Math.min(DOC_COLUMN, boardWidth - DOC_SIDE_MIN * 2)
 
 /** Measures the card against the board for the start of the open morph. */
 export function measureOpen(board: HTMLElement, card: HTMLElement, column: HTMLElement): DocMorph {
@@ -30,7 +31,12 @@ export function measureOpen(board: HTMLElement, card: HTMLElement, column: HTMLE
 }
 
 /** Measures the card against the open column (which may be scrolled) for the close morph. */
-export function measureClose(board: HTMLElement, card: HTMLElement, column: HTMLElement, open: HTMLElement): DocMorph {
+export function measureClose(
+  board: HTMLElement,
+  card: HTMLElement,
+  column: HTMLElement,
+  open: HTMLElement,
+): DocMorph {
   const b = board.getBoundingClientRect()
   const c = card.getBoundingClientRect()
   const col = column.getBoundingClientRect()
@@ -43,8 +49,22 @@ export function measureClose(board: HTMLElement, card: HTMLElement, column: HTML
   }
 }
 
+/** Where a card should travel to on the board. */
+export type CardTarget = { x: number; y: number; rotate: number }
+
+/** Tells screen readers what the keys do, for the options that are on. */
+export function boardHint({ draggable, archivable }: { draggable: boolean; archivable: boolean }) {
+  return [
+    draggable ? 'Drag to move. Arrow keys move the focused card.' : '',
+    archivable ? 'Delete archives the focused card.' : '',
+    'Enter opens a document.',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
+
 /** Two-column grid for the photos, to the right of the board's centre. */
-export function tidyTargets(notes: SpatialNote[]) {
+export function tidyTargets(notes: SpatialNote[]): Map<string, CardTarget> {
   const photos = notes.filter((note) => note.kind === 'photo')
   const { width, height } = SIZES.photo
   const rows = Math.ceil(photos.length / 2)

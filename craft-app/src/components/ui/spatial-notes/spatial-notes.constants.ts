@@ -30,3 +30,13 @@ export const STICKY_TONES = {
 
 export const BOARD_BG = '#e3e5e8'
 export const PAPER_BG = '#fbfbfc'
+
+// the white border around a photo, and how much rounder the card is than the picture in it
+export const IMAGE_FRAME = 6
+export const IMAGE_INSET_RADIUS = 5
+export const STICKY_RADIUS = 6
+
+export const CARD_SHADOW = 'shadow-[0_1px_2px_rgb(0_0_0/.06),0_14px_30px_-14px_rgb(0_0_0/.28)]'
+
+export const NOTE_LABEL = 'Untitled'
+export const BACK_LABEL = 'Board'
