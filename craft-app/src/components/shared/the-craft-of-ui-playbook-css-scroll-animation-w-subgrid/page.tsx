@@ -5,11 +5,13 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
-import { DEMO_IMAGES } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 
 import { PlaybookScrollAnimationSubgrid } from './PlaybookScrollAnimationSubgrid'
+import { PLAYBOOK_NURSING_DRAWINGS } from './playbook-scroll-animation-subgrid.nursing'
 import type {
+  PlaybookScrollAnimationSubgridImage,
+  PlaybookScrollAnimationSubgridProps,
   PlaybookScrollAnimationSubgridStagger,
   PlaybookScrollAnimationSubgridTheme,
 } from './playbook-scroll-animation-subgrid.types'
@@ -31,7 +33,20 @@ const PROPS: DemoPropDoc[] = [
     name: 'images',
     type: 'PlaybookScrollAnimationSubgridImage[]',
     default: 'PLAYBOOK_DEFAULT_IMAGES',
-    description: '15 photos — 6 outer, 6 middle, 2 inner, then the centre one. Short lists repeat.',
+    description:
+      '15 photos: 6 outer, 6 middle, 2 inner, then the centre one. Short lists repeat. fit: contain keeps a diagram whole.',
+  },
+  {
+    name: 'title',
+    type: 'ReactNode',
+    default: "let's scroll.",
+    description: 'The large words before the photos.',
+  },
+  {
+    name: 'ending',
+    type: 'ReactNode',
+    default: "'fin.'",
+    description: 'The word after the photos.',
   },
   {
     name: 'theme',
@@ -76,28 +91,48 @@ const PROPS: DemoPropDoc[] = [
   },
 ]
 
-export function TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage() {
+type PlaybookDemoProps = {
+  eyebrow: string
+  heading: string
+  /** What the demo puts into the component; left out, it shows the original. */
+  content?: Pick<PlaybookScrollAnimationSubgridProps, 'title' | 'ending'>
+  /** The photos, with their name in code; left out, it shows the original ones. */
+  imageSet?: { images: PlaybookScrollAnimationSubgridImage[]; name: string }
+  /** The same content as code. */
+  contentUsage?: Record<string, string | { expression: string }>
+}
+
+function PlaybookDemo({ eyebrow, heading, content, contentUsage, imageSet }: PlaybookDemoProps) {
   const settings = useDemoSettings(DEFAULTS)
   const { theme, stagger, enhanced, stick, center, layers } = settings.values
 
   const usage = toUsageSnippet({
     component: 'PlaybookScrollAnimationSubgrid',
     from: '@/components/shared/the-craft-of-ui-playbook-css-scroll-animation-w-subgrid',
-    props: { theme, stagger, enhanced, stick, center, layers },
+    props: {
+      ...(imageSet && { images: { expression: imageSet.name } }),
+      ...contentUsage,
+      theme,
+      stagger,
+      enhanced,
+      stick,
+      center,
+      layers,
+    },
     defaults: DEFAULTS,
   })
 
   return (
     <DemoPage
-      eyebrow="shared / the-craft-of-ui-playbook-css-scroll-animation-w-subgrid"
-      title="Playbook Scroll Animation"
+      eyebrow={eyebrow}
+      title={heading}
       description={
         <>
-          Scroll the page: a full-viewport photo scales down into a subgrid
-          cell while three layers of photos fade and scale in around it, all on
-          a CSS view timeline with a GSAP fallback. Ported from{' '}
-          <a href="https://codepen.io/code_double/pen/WbGXdQb" target="_blank" rel="noreferrer">
-            The Craft of UI&apos;s CodePen
+          Scroll the page: a full-viewport photo scales down into a subgrid cell while three layers
+          of photos fade and scale in around it, all on a CSS view timeline with a GSAP fallback.
+          Ported from{' '}
+          <a href="https://codepen.io/jh3y/pen/VYZwOwd" target="_blank" rel="noreferrer">
+            Jhey&apos;s CodePen
           </a>
           .
         </>
@@ -152,8 +187,51 @@ export function TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage() {
         stick={stick}
         center={center}
         layers={layers}
-        images={DEMO_IMAGES.slice(0, 15)}
+        images={imageSet?.images}
+        {...content}
       />
     </DemoPage>
+  )
+}
+
+/** The original, with its own photos. */
+export function TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage() {
+  return (
+    <PlaybookDemo
+      eyebrow="shared / the-craft-of-ui-playbook-css-scroll-animation-w-subgrid"
+      heading="Playbook Scroll Animation"
+    />
+  )
+}
+
+const NURSING_IMAGE_SET = {
+  images: PLAYBOOK_NURSING_DRAWINGS,
+  name: 'PLAYBOOK_NURSING_DRAWINGS',
+}
+
+const NURSING_CONTENT = {
+  title: (
+    <>
+      skin
+      <br />
+      deep.
+    </>
+  ),
+  ending: 'take care.',
+}
+
+/** The same scroll as the opening of a nursing lesson. */
+export function PlaybookScrollAnimationNursingPage() {
+  return (
+    <PlaybookDemo
+      eyebrow="shared / the-craft-of-ui-playbook-css-scroll-animation-w-subgrid"
+      heading="Playbook Scroll, Nursing"
+      content={NURSING_CONTENT}
+      imageSet={NURSING_IMAGE_SET}
+      contentUsage={{
+        title: { expression: '<>skin<br />deep.</>' },
+        ending: NURSING_CONTENT.ending,
+      }}
+    />
   )
 }

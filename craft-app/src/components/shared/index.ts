@@ -65,6 +65,7 @@ export type {
   FauxPipVideoSize,
 } from './faux-pip-video'
 export {
+  PlaybookScrollAnimationNursingPage,
   PlaybookScrollAnimationSubgrid,
   TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage,
 } from './the-craft-of-ui-playbook-css-scroll-animation-w-subgrid'
@@ -637,6 +638,9 @@ export { LocationGlobePage } from './location-globe'
 export { UndoDeleteButtonPage } from './undo-delete-button'
 export { SilentSwitchPage } from './silent-switch'
 export { ClipPathTabsPage } from './clip-path-tabs'
+export { IslandNavPage } from './island-nav'
+export { DropTabBarPage } from './drop-tab-bar'
+export { VoiceGlowPage } from './voice-glow'
 export { SpecCalloutsPage } from './spec-callouts'
 export { AudioScrubberPage } from './audio-scrubber'
 export { CollapsingAppHeaderPage } from './collapsing-app-header'
@@ -703,4 +707,7 @@ export { VideoPlayerPage } from './video-player'
 export { GlassSlideToConfirmPage } from './glass-slide-to-confirm'
 export { CurriculumHoursCardPage } from './curriculum-hours-card'
 export { BuddyJourneyPage } from './buddy-journey'
+export { NodeTreePage } from './node-tree'
+export { LiquidFillPage } from './liquid-fill'
 export { BuddyVersusPage } from './buddy-versus'
+export { BuddyVersusSelectPage } from './buddy-versus-select'

@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react'
 
+import type { StageBarsMeasure } from '@/components/ui/stage-bars-card'
+
 /** Row of `qualifications`: what the curriculum leads to. */
 export type Qualification = {
   id: string
@@ -98,6 +100,12 @@ export type CurriculumHoursCardProps = Omit<ComponentProps<'div'>, 'children' | 
   items: CurriculumItem[]
   /** The learner's state per leaf item. Leave it out to show planned hours only. */
   progress?: CompetenceProgress[]
+  /**
+   * `value` compares the hours of the areas, each in its own colour. `done` makes each
+   * bar the whole area: its own colour as far as it is done, grey for the rest. Without
+   * `progress` there is nothing done to show, so it stays with `value`. @default 'value'
+   */
+  measure?: StageBarsMeasure
   /** What the three kinds are called in this regulation. */
   kindLabels?: Partial<CurriculumKindLabels>
   /** Item to open first, e.g. an area's id. @default the overview */

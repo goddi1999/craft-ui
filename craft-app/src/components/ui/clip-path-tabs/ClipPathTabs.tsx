@@ -1,33 +1,66 @@
 import { useReducedMotion } from 'motion/react'
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { ACTIVE_BLUE, EASE_OUT, MOVE_DURATION_MS } from './clip-path-tabs.constants'
-import type { ClipPathTab, ClipPathTabsProps } from './clip-path-tabs.types'
+import { MOVE_DURATION_MS, TAB_METRICS } from './clip-path-tabs.constants'
+import type { ClipPathTab, ClipPathTabsProps, TabBox } from './clip-path-tabs.types'
+import { layoutTabs } from './clip-path-tabs.utils'
 
 const tabClass =
-  'flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-[15px] font-medium whitespace-nowrap [&_svg]:size-[17px] [&_svg]:shrink-0'
+  'flex h-9 shrink-0 items-center overflow-hidden rounded-full font-medium whitespace-nowrap transition-[width,padding,margin,opacity,color]'
+const labelClass = 'shrink-0 transition-[opacity,filter]'
+const TIMED = 'duration-(--clip-tabs-time) ease-(--clip-tabs-ease)'
 
-function TabContent({ tab }: { tab: ClipPathTab }) {
+type TabContentProps = {
+  tab: ClipPathTab
+  open: boolean
+  iconSize: number
+  labelRef?: (node: HTMLSpanElement | null) => void
+}
+
+function TabContent({ tab, open, iconSize, labelRef }: TabContentProps) {
   const Icon = tab.icon
   return (
     <>
-      {Icon ? <Icon aria-hidden="true" strokeWidth={1.8} /> : null}
-      {tab.label}
+      {Icon ? (
+        <Icon
+          aria-hidden="true"
+          strokeWidth={1.8}
+          className="shrink-0"
+          style={{ width: iconSize, height: iconSize }}
+        />
+      ) : null}
+      <span
+        ref={labelRef}
+        data-tab={tab.id}
+        className={cn(labelClass, TIMED, !open && 'opacity-0 blur-[3px]')}
+      >
+        {tab.label}
+      </span>
     </>
   )
 }
 
+/** Until the labels are measured the row lays itself out; after that every size is set. */
+function boxStyle(box: TabBox | undefined, gap: number): CSSProperties {
+  if (!box) return { gap }
+  return { gap, width: box.width, paddingInline: box.padding, marginLeft: box.margin }
+}
+
 /**
- * Tabs whose blue pill slides from tab to tab. The pill is a blue copy of the row clipped to the
- * active tab with `clip-path: inset(… round …)`, so labels turn white exactly where it covers them.
+ * Tabs whose pill slides from tab to tab. The pill is a coloured copy of the row clipped to one
+ * tab with `clip-path: inset(… round …)`, so labels change colour exactly where it covers them.
  */
 export function ClipPathTabs({
   tabs,
   value: valueProp,
   defaultValue,
   onValueChange,
+  labels = 'always',
+  collapsed = false,
+  followPointer = false,
+  density = 'default',
   'aria-label': ariaLabel = 'Sections',
   className,
 }: ClipPathTabsProps) {
@@ -36,28 +69,35 @@ export function ClipPathTabs({
   const value = valueProp ?? inner
   // keyboard moves are instant: arrow keys get pressed in quick runs and should not lag
   const [instant, setInstant] = useState(false)
+  const [hovered, setHovered] = useState<string | null>(null)
+  const [labelWidths, setLabelWidths] = useState<ReadonlyMap<string, number> | null>(null)
 
-  const listRef = useRef<HTMLDivElement>(null)
-  const overlayRef = useRef<HTMLDivElement>(null)
+  const labelRefs = useRef(new Map<string, HTMLSpanElement>())
   const tabRefs = useRef(new Map<string, HTMLButtonElement>())
 
-  // clip the blue copy down to the active tab; written straight to the DOM, no re-render
-  useLayoutEffect(() => {
-    const list = listRef.current
-    const overlay = overlayRef.current
-    if (!list || !overlay || !value) return
-    const place = () => {
-      const tab = tabRefs.current.get(value)
-      if (!tab) return
-      const left = tab.offsetLeft
-      const right = list.offsetWidth - left - tab.offsetWidth
-      overlay.style.clipPath = `inset(0 ${right}px 0 ${left}px round 999px)`
-    }
-    place()
-    const observer = new ResizeObserver(place)
-    observer.observe(list)
+  // the label widths decide every other width, so they are the one thing that is measured
+  useEffect(() => {
+    const observer = new ResizeObserver((entries) => {
+      setLabelWidths((before) => {
+        const next = new Map(before)
+        for (const entry of entries) {
+          const id = (entry.target as HTMLElement).dataset.tab
+          if (id) next.set(id, entry.borderBoxSize[0].inlineSize)
+        }
+        return next
+      })
+    })
+    labelRefs.current.forEach((node) => observer.observe(node))
     return () => observer.disconnect()
-  }, [value, tabs])
+  }, [tabs])
+
+  const metrics = TAB_METRICS[density]
+  const current = (followPointer ? hovered : null) ?? value
+  const measured = labelWidths !== null && tabs.every((tab) => labelWidths.has(tab.id))
+  const layout = measured
+    ? layoutTabs({ tabs, current, labels, collapsed, density, labelWidths })
+    : null
+  const pill = layout?.boxes[tabs.findIndex((tab) => tab.id === current)]
 
   const select = (id: string, fromKeyboard: boolean) => {
     setInstant(fromKeyboard)
@@ -79,19 +119,33 @@ export function ClipPathTabs({
     tabRefs.current.get(id)?.focus()
   }
 
-  const duration = instant || reduced ? 0 : MOVE_DURATION_MS
+  const still = instant || reduced || !measured
+  const timing = {
+    '--clip-tabs-time': still ? '0ms' : `var(--clip-tabs-duration, ${MOVE_DURATION_MS}ms)`,
+  } as CSSProperties
 
   return (
-    <div data-slot="clip-path-tabs" className={cn('relative inline-flex', className)}>
+    <div
+      data-slot="clip-path-tabs"
+      className={cn(
+        'relative inline-flex [--clip-tabs-ease:cubic-bezier(0.23,1,0.32,1)] [--clip-tabs-on-pill:white] [--clip-tabs-pill:#2b7de9]',
+        '[--clip-tabs-text-hover:var(--foreground)] [--clip-tabs-text:color-mix(in_oklab,var(--foreground)_85%,transparent)]',
+        !measured && 'invisible',
+        className,
+      )}
+      style={timing}
+    >
       <div
-        ref={listRef}
         role="tablist"
         aria-label={ariaLabel}
         onKeyDown={handleKeyDown}
-        className="relative flex items-center gap-1"
+        onPointerLeave={() => setHovered(null)}
+        className="relative flex items-center"
       >
-        {tabs.map((tab) => {
+        {tabs.map((tab, index) => {
           const active = tab.id === value
+          const box = layout?.boxes[index]
+          const gone = box?.state === 'gone'
           return (
             <button
               key={tab.id}
@@ -103,35 +157,65 @@ export function ClipPathTabs({
               role="tab"
               id={`clip-tab-${tab.id}`}
               aria-selected={active}
+              aria-label={tab.label}
               tabIndex={active ? 0 : -1}
+              inert={gone}
               onClick={() => select(tab.id, false)}
+              onPointerEnter={(event) => {
+                setInstant(false)
+                if (event.pointerType === 'mouse') setHovered(tab.id)
+              }}
+              style={boxStyle(box, metrics.gap)}
               className={cn(
                 tabClass,
-                'cursor-pointer text-foreground/85 outline-none transition-colors duration-150 hover:text-foreground',
+                TIMED,
+                metrics.text,
+                !box && 'px-3.5 not-first:ml-1',
+                gone && 'opacity-0',
+                'cursor-pointer text-(color:--clip-tabs-text) outline-none hover:text-(color:--clip-tabs-text-hover)',
                 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
               )}
             >
-              <TabContent tab={tab} />
+              <TabContent
+                tab={tab}
+                open={!box || box.state === 'open'}
+                iconSize={metrics.icon}
+                labelRef={(node) => {
+                  if (node) labelRefs.current.set(tab.id, node)
+                  else labelRefs.current.delete(tab.id)
+                }}
+              />
             </button>
           )
         })}
       </div>
 
-      {/* the blue copy: same row, white labels, clipped to the active tab */}
+      {/* the coloured copy: same row, other label colour, clipped to the tab under the pill */}
       <div
-        ref={overlayRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center gap-1 text-white"
+        className={cn(
+          'pointer-events-none absolute inset-0 flex items-center bg-(--clip-tabs-pill) text-(color:--clip-tabs-on-pill) transition-[clip-path]',
+          TIMED,
+        )}
         style={{
-          backgroundColor: ACTIVE_BLUE,
-          transition: `clip-path ${duration}ms ${EASE_OUT}`,
+          clipPath:
+            layout && pill
+              ? `inset(0 ${layout.width - pill.left - pill.width}px 0 ${pill.left}px round 999px)`
+              : undefined,
         }}
       >
-        {tabs.map((tab) => (
-          <span key={tab.id} className={tabClass}>
-            <TabContent tab={tab} />
-          </span>
-        ))}
+        {tabs.map((tab, index) => {
+          const box = layout?.boxes[index]
+          return (
+            <span
+              key={tab.id}
+              style={boxStyle(box, metrics.gap)}
+              className={cn(tabClass, TIMED, metrics.text, !box && 'px-3.5 not-first:ml-1')}
+            >
+              <TabContent tab={tab} open={!box || box.state === 'open'} iconSize={metrics.icon} />
+            </span>
+          )
+        })}
       </div>
     </div>
   )

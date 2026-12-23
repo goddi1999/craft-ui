@@ -1,7 +1,14 @@
 import {
   AccordionPage,
   BuddyJourneyPage,
+  NodeTreePage,
+  LiquidFillPage,
+  PlaybookScrollAnimationNursingPage,
   BuddyVersusPage,
+  BuddyVersusSelectPage,
+  IslandNavPage,
+  DropTabBarPage,
+  VoiceGlowPage,
   GlowProgressPage,
   PhotoSplatPage,
   SnippetCardPage,
@@ -448,11 +455,81 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     page: QuestionTourPage,
   },
   {
+    slug: 'playbook-scroll-animation-nursing',
+    addedAt: '2026-12-23T23:00',
+    title: 'Playbook Scroll, Nursing',
+    description:
+      'The playbook scroll as the opening of a nursing lesson: two held hands fill the screen, then shrink into a grid of skin, pressure ulcer, vessel and biopsy pictures.',
+    tech: 'CSS · Subgrid',
+    categories: ['scroll', 'layout'],
+    page: PlaybookScrollAnimationNursingPage,
+  },
+  {
+    slug: 'liquid-fill',
+    addedAt: '2026-12-23T22:00',
+    title: 'Liquid Fill',
+    description:
+      'A percentage that pours into a glass, round or a wide pill: two waves run against each other while the level moves, then the surface calms down. In every colour, with a number that changes colour where the liquid covers it.',
+    tech: 'React · Motion · GSAP',
+    categories: ['animation', 'effects'],
+    page: LiquidFillPage,
+  },
+  {
+    slug: 'node-tree',
+    addedAt: '2026-12-23T21:00',
+    title: 'Node Tree',
+    description:
+      'An agent workflow that builds itself in 3D, card by card and line by line, then runs: every node it reaches rises and lights up. Click a node or the floor to see it from another angle, or drag to turn it.',
+    tech: 'React · Motion · GSAP',
+    categories: ['animation', 'layout'],
+    page: NodeTreePage,
+  },
+  {
+    slug: 'voice-glow',
+    addedAt: '2026-12-23T23:55',
+    title: 'Voice Glow',
+    description:
+      'A glow of colours that rises with your voice from the bottom of a chat input or phone screen, then sweeps from side to side while the answer is thought through.',
+    tech: 'React · Canvas · Web Audio',
+    categories: ['animation', 'effects'],
+    page: VoiceGlowPage,
+  },
+  {
+    slug: 'drop-tab-bar',
+    addedAt: '2026-12-23T23:50',
+    title: 'Drop Tab Bar',
+    description:
+      'A tab bar where the colour falls into the chosen icon as a drop: the icon fills and gives way, and a ring of the colour runs through a field of icons behind.',
+    tech: 'React · Web Animations',
+    categories: ['navigation', 'animation'],
+    page: DropTabBarPage,
+  },
+  {
+    slug: 'island-nav',
+    addedAt: '2026-12-23T23:40',
+    title: 'Island Nav',
+    description:
+      'A dark pill of icons on Clip-path Tabs: the active item shows its name, the pill follows the mouse, and on scroll it folds to the active item and a more button.',
+    tech: 'React · CSS clip-path',
+    categories: ['navigation', 'animation'],
+    page: IslandNavPage,
+  },
+  {
+    slug: 'buddy-versus-select',
+    addedAt: '2026-12-23T23:30',
+    title: 'Buddy Versus Select',
+    description:
+      'The screen before a match: two players choose a 3D buddy and a pose with the arrow keys and Enter, add partners as small heads, and a VS in the colours of the two hats lands between them.',
+    tech: 'React · Motion · three.js',
+    categories: ['animation', 'effects'],
+    page: BuddyVersusSelectPage,
+  },
+  {
     slug: 'buddy-versus',
     addedAt: '2026-12-23T19:00',
     title: 'Buddy Versus',
     description:
-      'Two buddy heads on charge cards in their own colours: every click knocks 10 % off, with shock on one face, joy on the other, and a jump or tears at the end.',
+      'Two buddy heads on charge cards in their own colours: points are lost or won by a click or from outside, with shock on one face, joy on the other, and a jump or tears at the end. As big cards, small ones, or one line for a navigation bar.',
     tech: 'React · Motion · three.js',
     categories: ['animation', 'effects'],
     page: BuddyVersusPage,

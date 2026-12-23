@@ -1,3 +1,5 @@
+export const STAGE_BARS_MEASURES = ['value', 'done'] as const
+
 /** Strong ease-out for the grow-in and the hover fades. */
 export const STAGE_BARS_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'
 

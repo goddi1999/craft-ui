@@ -1,7 +1,13 @@
 export const FULL = 100
-export const DEFAULT_DAMAGE = 10
+export const START = [FULL, FULL] as const
+export const DEFAULT_POINTS = -10
 
-/** How long the shock, or the joy about it, stays on a face before the mood returns. */
+/** Two charge cards, two small cards, or one line for a navigation bar. */
+export const VERSUS_VARIANTS = ['card', 'compact', 'bar'] as const
+/** What the small variants write next to a head: name and level, the level, or nothing. */
+export const VERSUS_LABELS = ['all', 'level', 'none'] as const
+
+/** How long the shock, or the joy, stays on a face before the mood returns. */
 export const REACTION_MS = 650
 
 /**
@@ -12,24 +18,35 @@ export const PUSH = { type: 'spring', stiffness: 420, damping: 15 } as const
 export const TILT = { type: 'spring', stiffness: 170, damping: 9 } as const
 export const SQUASH = { type: 'spring', stiffness: 480, damping: 13 } as const
 
-/** Starting speeds: head widths, degrees and heights per second. */
-export const VICTIM_KICK = { x: 5.5, tilt: 380, squash: -7.5 } as const
-export const ATTACKER_KICK = { x: 4.4, tilt: 150, squash: 3.5 } as const
+/** Heavier than the push: a buddy that gains points hops, and gravity takes it back. */
+export const HOP = { type: 'spring', stiffness: 260, damping: 14 } as const
 
-/** The loser's head sinks and tips away from the winner. */
-export const DEFEAT = { tilt: 17, sink: 12 } as const
+/** Starting speeds per second: percent of the head, degrees, heights, and percent upwards. */
+export const KICKS = {
+  /** Loses points: knocked away from the other one. */
+  hit: { x: 550, tilt: 380, squash: -7.5, hop: 0 },
+  /** The other one loses points: lunges at it. */
+  lunge: { x: -440, tilt: -150, squash: 3.5, hop: 0 },
+  /** Gains points: hops, stretched. */
+  gain: { x: 0, tilt: 0, squash: 5, hop: 550 },
+  /** The other one gains points: a small jolt backwards. */
+  flinch: { x: 140, tilt: 110, squash: -2.5, hop: 0 },
+} as const
 
-const standing = 'translateY(0px) scale(1, 1)'
-/** Height in px and squash (1 is at rest); the width makes up for it, so the volume stays. */
-const jumpPose = (y: number, s: number) => `translateY(${y}px) scale(${1 / s}, ${s})`
+/** The loser's head sinks, by percent of its size, and tips away from the winner. */
+export const DEFEAT = { tilt: 17, sink: 8 } as const
+
+const standing = 'translateY(0%) scale(1, 1)'
+/** Height in percent of the head and squash (1 is at rest); the width makes up for it, so the volume stays. */
+const jumpPose = (y: number, s: number) => `translateY(${y}%) scale(${1 / s}, ${s})`
 
 /** Crouch, launch, hang, fall, hit the card, settle. */
 export const VICTORY_JUMP = {
   poses: [
     standing,
     jumpPose(0, 0.82),
-    jumpPose(-40, 1.1),
-    jumpPose(-48, 1),
+    jumpPose(-25, 1.1),
+    jumpPose(-30, 1),
     jumpPose(0, 1.1),
     jumpPose(0, 0.82),
     jumpPose(0, 1.04),

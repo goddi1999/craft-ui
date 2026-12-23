@@ -7,6 +7,7 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import { CurriculumHoursCard } from '@/components/ui/curriculum-hours-card'
+import { STAGE_BARS_MEASURES, type StageBarsMeasure } from '@/components/ui/stage-bars-card'
 
 import {
   SAMPLE_CURRICULA,
@@ -17,7 +18,13 @@ import {
 
 const DEFAULTS = {
   curriculum: 'Pflegefach (PflAPrV)' as SampleCurriculumName,
+  measure: 'value' as StageBarsMeasure,
   showProgress: true,
+}
+
+const MEASURE_NAMES: Record<StageBarsMeasure, string> = {
+  value: 'Hours per area',
+  done: 'Done and left',
 }
 
 const PROPS: DemoPropDoc[] = [
@@ -45,6 +52,13 @@ const PROPS: DemoPropDoc[] = [
       'The learner’s state per leaf item. Parents sum and average it. Leave it out to show planned hours only.',
   },
   {
+    name: 'measure',
+    type: "'value' | 'done'",
+    default: "'value'",
+    description:
+      'value compares the hours of the areas, each in its own colour. done keeps the colours, but only for what is done; the rest is grey.',
+  },
+  {
     name: 'kindLabels',
     type: 'Partial<Record<kind, { one; many }>>',
     default: 'Jahrgang / Bereich / Schwerpunkt',
@@ -66,7 +80,7 @@ const PROPS: DemoPropDoc[] = [
 
 export function CurriculumHoursCardPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { curriculum, showProgress } = settings.values
+  const { curriculum, measure, showProgress } = settings.values
   const sample: SampleCurriculum = SAMPLE_CURRICULA[curriculum]
 
   const usage = toUsageSnippet({
@@ -77,16 +91,17 @@ export function CurriculumHoursCardPage() {
       version: { expression: 'version' },
       items: { expression: 'items' },
       progress: showProgress ? { expression: 'progress' } : undefined,
+      measure: showProgress ? measure : undefined,
       kindLabels: { expression: 'kindLabels' },
     },
-    defaults: {},
+    defaults: { measure: DEFAULTS.measure },
   })
 
   return (
     <DemoPage
       eyebrow="ui / curriculum-hours-card"
       title="Curriculum Hours Card"
-      description="A nursing curriculum as teaching hours per competence area, the darker run of each bar the hours already done. Click an area to open its competences on a radar of five measures (hours, level, Simplicity, recall, stability); open a competence to compare it with the area average and read its hours, level 1 to 4 and the FSRS values behind its Simplicity."
+      description="A nursing curriculum as teaching hours per competence area, the darker run of each bar the hours already done, or coloured only as far as it is done, with the rest in grey. Click an area to open its competences on a radar of five measures (hours, level, Simplicity, recall, stability); open a competence to compare it with the area average and read its hours, level 1 to 4 and the FSRS values behind its Simplicity."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoControlGroup
@@ -95,6 +110,15 @@ export function CurriculumHoursCardPage() {
             value={curriculum}
             onChange={(next) => settings.set('curriculum', next)}
           />
+          {showProgress ? (
+            <DemoControlGroup
+              title="View"
+              options={STAGE_BARS_MEASURES}
+              value={measure}
+              onChange={(next) => settings.set('measure', next)}
+              format={(option) => MEASURE_NAMES[option]}
+            />
+          ) : null}
           <DemoSwitch
             label="Learner progress"
             checked={showProgress}
@@ -110,6 +134,7 @@ export function CurriculumHoursCardPage() {
         version={sample.version}
         items={sample.items}
         progress={showProgress ? sample.progress : undefined}
+        measure={measure}
         kindLabels={sample.kindLabels}
         className="max-w-4xl"
       />

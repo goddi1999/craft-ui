@@ -64,6 +64,13 @@ const PROPS: DemoPropDoc[] = [
   },
   { name: 'action', type: 'ReactNode', description: 'Top-right slot, e.g. a `ChartCardPeriod`.' },
   {
+    name: 'measure',
+    type: "'value' | 'done'",
+    default: "'value'",
+    description:
+      'done: every bar is the whole stage, in its own colour as far as its `done` part goes, grey after.',
+  },
+  {
     name: 'showShare',
     type: 'boolean',
     default: 'true',

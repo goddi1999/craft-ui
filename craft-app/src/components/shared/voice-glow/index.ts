@@ -1,0 +1,1 @@
+export { VoiceGlowPage } from './page'

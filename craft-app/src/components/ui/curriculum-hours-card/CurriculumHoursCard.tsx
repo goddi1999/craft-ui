@@ -63,7 +63,8 @@ function describeAxis(axis: number, summary: CurriculumSummary) {
 
 /**
  * A curriculum as hours per area, with a drill-down. The overview is a `StageBarsCard`: one bar
- * per top-level item, its darker run the hours already done. Clicking an item whose children are
+ * per top-level item, its darker run the hours already done, or with `measure="done"` coloured for
+ * what is done and grey for the rest. Clicking an item whose children are
  * leaves opens a `RadarChartCard` with five measures as axes and the children as rows beside it; opening
  * a row puts that competence on the radar against the area's average and shows its detail.
  */
@@ -72,6 +73,7 @@ export function CurriculumHoursCard({
   version,
   items,
   progress,
+  measure = 'value',
   kindLabels,
   defaultItemId = null,
   onItemChange,
@@ -98,6 +100,7 @@ export function CurriculumHoursCard({
 
   const labels = { ...DEFAULT_KIND_LABELS, ...kindLabels }
   const showProgress = progress !== undefined
+  const byDone = showProgress && measure === 'done'
   const byItem = useMemo(
     () => new Map((progress ?? []).map((entry) => [entry.item_id, entry])),
     [progress],
@@ -218,10 +221,11 @@ export function CurriculumHoursCard({
       <StageBarsCard
         title={current ? itemName(current) : qualification.title}
         stages={stages}
+        measure={byDone ? 'done' : 'value'}
         total={total.planned}
         format={formatHours}
         showTiles={false}
-        showShare={!compact}
+        showShare={byDone || !compact}
         delta={
           showProgress
             ? { label: `${formatPercent(hoursScore(total))} erledigt`, tone: 'neutral' }

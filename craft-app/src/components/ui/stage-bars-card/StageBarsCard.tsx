@@ -10,7 +10,7 @@ import {
   STAGE_BARS_STAGGER_MS,
   STAGE_BARS_TILE_COLUMNS,
 } from './stage-bars-card.constants'
-import type { StageBarsCardProps } from './stage-bars-card.types'
+import type { StageBarsCardProps, StageBarsStage } from './stage-bars-card.types'
 import { stageColor, stageShare } from './stage-bars-card.utils'
 
 const defaultFormat = (value: number) => Math.round(value).toLocaleString()
@@ -22,6 +22,7 @@ const defaultFormat = (value: number) => Math.round(value).toLocaleString()
  */
 export function StageBarsCard({
   stages,
+  measure = 'value',
   title = 'Pipeline',
   delta,
   action,
@@ -49,9 +50,15 @@ export function StageBarsCard({
   const top = stages[0]?.value ?? 0
   const widest = Math.max(0, ...stages.map((stage) => stage.value))
   const base = total ?? top
+  const byDone = measure === 'done'
+  const shareOf = (stage: StageBarsStage) =>
+    byDone ? stageShare(stage.done ?? 0, stage.value) : stageShare(stage.value, base)
   const describeShare =
     shareLabel ??
-    ((share: number) => `${share}% of ${total === undefined ? stages[0].label : 'total'}`)
+    ((share: number) =>
+      byDone
+        ? `${share}% done`
+        : `${share}% of ${total === undefined ? stages[0].label : 'total'}`)
   const active = hovered ?? focused
   const activeStage = active === null ? undefined : stages[active]
   const header = activeStage
@@ -59,7 +66,7 @@ export function StageBarsCard({
         label: activeStage.description ?? activeStage.label,
         value: activeStage.value,
         delta: {
-          label: describeShare(stageShare(activeStage.value, base), activeStage),
+          label: describeShare(shareOf(activeStage), activeStage),
           tone: 'neutral' as const,
         },
       }
@@ -92,11 +99,11 @@ export function StageBarsCard({
         onMouseLeave={() => setHovered(null)}
       >
         {stages.map((stage, index) => {
-          const share = stageShare(stage.value, base)
+          const share = shareOf(stage)
           const color = chartColor(stageColor(stage, index))
-          const visible = grown
-            ? `max(1.75rem, ${widest > 0 ? (stage.value / widest) * 100 : 0}%)`
-            : '0%'
+          const size = widest > 0 ? (stage.value / widest) * 100 : 0
+          // a stage always shows its colour; what is done may be nothing yet
+          const visible = !grown ? '0%' : byDone ? `${share}%` : `max(1.75rem, ${size}%)`
           const doneWidth =
             grown && stage.done && widest > 0
               ? `${(Math.min(stage.done, stage.value) / widest) * 100}%`
@@ -145,7 +152,7 @@ export function StageBarsCard({
                       transition: grow,
                     }}
                   >
-                    {stage.done === undefined ? null : (
+                    {stage.done === undefined || byDone ? null : (
                       <span
                         data-slot="stage-bars-done"
                         className="absolute inset-0 bg-black/22"

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="800" height="1000" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<rect width="400" height="500" fill="#f0f6ec"/>
+<rect y="370" width="400" height="130" fill="#bcd3e6"/><rect y="370" width="400" height="16" fill="#e4eef6"/><path d="M108 370 L330 370 L330 242 Z" fill="#1f8a8a"/><g transform="translate(182 246) rotate(-30)"><rect x="-118" y="-62" width="236" height="122" rx="60" fill="#eebfa6"/><ellipse cy="26" rx="34" ry="16" fill="#f5efe0" stroke="#d8ccb0" stroke-width="4"/><circle cx="-76" cy="4" r="15" fill="#f5efe0" stroke="#d8ccb0" stroke-width="4"/><circle cx="76" cy="4" r="15" fill="#f5efe0" stroke="#d8ccb0" stroke-width="4"/></g><text x="270" y="350" font-size="34" font-weight="700" text-anchor="middle" fill="#fff">30°</text><text x="200" y="430" font-size="26" font-weight="600" text-anchor="middle" fill="#2b2d42">Takes the weight off</text><text x="200" y="462" font-size="26" font-weight="600" text-anchor="middle" fill="#2b2d42">sacrum and hip</text>
+<text x="200" y="56" font-size="34" font-weight="700" text-anchor="middle" fill="#2b2d42">30° side position</text>
+<text x="200" y="88" font-size="22" font-weight="500" text-anchor="middle" fill="#2b2d42">Seen from the foot end</text>
+</svg>

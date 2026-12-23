@@ -2,6 +2,8 @@ import type { ComponentProps, ComponentType, ReactNode } from 'react'
 
 import type { ChartCardDelta, ChartColor } from '@/components/ui/chart-card'
 
+import type { STAGE_BARS_MEASURES } from './stage-bars-card.constants'
+
 /** One funnel stage, widest (top) first. */
 export type StageBarsStage = {
   label: string
@@ -16,7 +18,15 @@ export type StageBarsStage = {
   done?: number
 }
 
+export type StageBarsMeasure = (typeof STAGE_BARS_MEASURES)[number]
+
 export type StageBarsCardProps = Omit<ComponentProps<'section'>, 'title'> & {
+  /**
+   * `value` draws each stage's size in its own colour, with the done part darker. `done` makes
+   * every bar the whole stage: its own colour as far as it is done, grey for the rest, with the
+   * percentage done beside it. @default 'value'
+   */
+  measure?: StageBarsMeasure
   /** Top stage first; every bar's width is its share of the largest stage. */
   stages: StageBarsStage[]
   /**

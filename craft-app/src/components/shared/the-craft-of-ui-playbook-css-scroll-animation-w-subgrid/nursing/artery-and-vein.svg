@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="800" height="1000" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<rect width="400" height="500" fill="#eef2fa"/>
+<ellipse cx="130" cy="200" rx="86" ry="86" fill="#d64545"/><ellipse cx="130" cy="200" rx="61.8" ry="61.8" fill="#f0a09a"/><ellipse cx="130" cy="200" rx="42" ry="42" fill="#7d1d2b"/><text x="240" y="192" font-size="30" font-weight="700" text-anchor="start" fill="#d64545">Artery</text><text x="240" y="222" font-size="22" font-weight="500" text-anchor="start" fill="#2b2d42">Thick wall,</text><text x="240" y="248" font-size="22" font-weight="500" text-anchor="start" fill="#2b2d42">high pressure</text><ellipse cx="130" cy="385" rx="94" ry="62" fill="#3f6fb5"/><ellipse cx="130" cy="385" rx="86.3" ry="54.3" fill="#a9c3e8"/><ellipse cx="130" cy="385" rx="80" ry="48" fill="#7d1d2b"/><text x="240" y="377" font-size="30" font-weight="700" text-anchor="start" fill="#3f6fb5">Vein</text><text x="240" y="407" font-size="22" font-weight="500" text-anchor="start" fill="#2b2d42">Thin wall,</text><text x="240" y="433" font-size="22" font-weight="500" text-anchor="start" fill="#2b2d42">low pressure</text>
+<text x="200" y="56" font-size="34" font-weight="700" text-anchor="middle" fill="#2b2d42">Artery and vein</text>
+
+</svg>

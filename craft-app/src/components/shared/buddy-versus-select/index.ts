@@ -1,0 +1,1 @@
+export { BuddyVersusSelectPage } from './page'

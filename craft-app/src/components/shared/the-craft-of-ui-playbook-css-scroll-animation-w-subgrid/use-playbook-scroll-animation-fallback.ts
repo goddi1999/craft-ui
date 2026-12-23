@@ -22,13 +22,9 @@ export function usePlaybookScrollAnimationFallback(
       isScrollTriggerRegistered = true
     }
 
-    const scene = root.querySelector<HTMLElement>(
-      '.content-wrap > main section:first-of-type',
-    )
+    const scene = root.querySelector<HTMLElement>('.content-wrap > main section:first-of-type')
     const scalerImage = root.querySelector<HTMLImageElement>('.scaler img')
-    const layers = root.querySelectorAll<HTMLElement>(
-      '.grid > .layer',
-    )
+    const layers = root.querySelectorAll<HTMLElement>('.grid > .layer')
 
     if (!scene || !scalerImage || layers.length === 0) return
 

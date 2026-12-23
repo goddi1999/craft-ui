@@ -1,11 +1,10 @@
-import { MIN_FILL } from './charge-card.constants'
+import { FULL_KICK_CHANGE, MIN_FILL } from './charge-card.constants'
 import type { ChargeOrientation } from './charge-card.types'
 
 export const clampLevel = (level: number) => Math.min(100, Math.max(0, level))
 
-/** What stands under the status: the level, and the time left when it is known. */
-export const toSummary = (level: number, minutesLeft: number | undefined) =>
-  minutesLeft === undefined ? [`${level}%`] : [`${level}%`, `${minutesLeft} min left`]
+/** How hard a change hits the number, 0 to 1. */
+export const toKickStrength = (change: number) => Math.min(1, Math.abs(change) / FULL_KICK_CHANGE)
 
 /** How far the bar is uncovered, and how far its glow reaches. */
 export const toFill = (level: number, orientation: ChargeOrientation) => {

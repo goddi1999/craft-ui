@@ -1,7 +1,13 @@
+/* Ported from https://codepen.io/jh3y/pen/VYZwOwd, MIT License, Copyright (c) 2026 Jhey. */
 @layer playbook-scroll-animation-subgrid {
   [data-slot='playbook-scroll-animation-subgrid'] {
     color-scheme: light;
     color: canvasText;
+    font-family:
+      'SF Pro Text', 'SF Pro Icons', 'AOS Icons', 'Helvetica Neue', Helvetica, Arial, sans-serif,
+      system-ui;
+    line-height: 1.15;
+    --gutter: 2rem;
     overflow: clip;
     background: light-dark(#fff, #000);
     /* Own stacking context so the z-index: -1 footer sits behind the content
@@ -39,10 +45,10 @@
     width: 100vw;
     position: fixed;
     background:
-      linear-gradient(90deg, var(--line) 1px, transparent 1px var(--size)) 50%
-        50% / var(--size) var(--size),
-      linear-gradient(var(--line) 1px, transparent 1px var(--size)) 50% 50% /
-        var(--size) var(--size);
+      linear-gradient(90deg, var(--line) 1px, transparent 1px var(--size)) 50% 50% / var(--size)
+        var(--size),
+      linear-gradient(var(--line) 1px, transparent 1px var(--size)) 50% 50% / var(--size)
+        var(--size);
     mask: linear-gradient(-20deg, transparent 50%, white);
     top: 0;
     pointer-events: none;
@@ -53,23 +59,20 @@
     display: grid;
     margin: 0 auto;
     align-content: center;
-    max-width: calc(100% - (2 * var(--gutter, 2rem)));
+    max-width: calc(100% - (2 * var(--gutter)));
     padding-left: 48px;
     text-align: left;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] h1,
-  [data-slot='playbook-scroll-animation-subgrid'] h2 {
-    font-size: clamp(4rem, 14vw, 12rem);
+  [data-slot='playbook-scroll-animation-subgrid'] h1 {
+    --font-level: 8;
+    font-weight: 700;
     line-height: 0.6;
-    letter-spacing: -0.08em;
-    margin: 0;
-    text-transform: lowercase;
-    text-wrap: balance;
   }
 
   [data-slot='playbook-scroll-animation-subgrid'] h2 {
-    font-size: clamp(4rem, 10vw, 8rem);
+    --font-level: 4;
+    font-weight: 700;
   }
 
   [data-slot='playbook-scroll-animation-subgrid'] .fluid {
@@ -79,16 +82,10 @@
     --font-ratio-max: 1.33;
     --font-width-min: 375;
     --font-width-max: 1500;
-    --font-level: 8;
-    --fluid-min: calc(
-      var(--font-size-min) * pow(var(--font-ratio-min), var(--font-level, 0))
-    );
-    --fluid-max: calc(
-      var(--font-size-max) * pow(var(--font-ratio-max), var(--font-level, 0))
-    );
+    --fluid-min: calc(var(--font-size-min) * pow(var(--font-ratio-min), var(--font-level, 0)));
+    --fluid-max: calc(var(--font-size-max) * pow(var(--font-ratio-max), var(--font-level, 0)));
     --fluid-preferred: calc(
-      (var(--fluid-max) - var(--fluid-min)) /
-        (var(--font-width-max) - var(--font-width-min))
+      (var(--fluid-max) - var(--fluid-min)) / (var(--font-width-max) - var(--font-width-min))
     );
     --fluid-type: clamp(
       (var(--fluid-min) / 16) * 1rem,
@@ -132,7 +129,7 @@
   [data-slot='playbook-scroll-animation-subgrid'] .grid {
     --offset: 0;
     width: 1600px;
-    max-width: calc(100% - (2 * var(--gutter, 2rem)));
+    max-width: calc(100% - (2 * var(--gutter)));
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     grid-template-rows: repeat(3, auto);
@@ -161,11 +158,17 @@
     grid-column: -2;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer:nth-of-type(2) > div:nth-of-type(odd) {
+  [data-slot='playbook-scroll-animation-subgrid']
+    .grid
+    > .layer:nth-of-type(2)
+    > div:nth-of-type(odd) {
     grid-column: calc(2 + var(--offset));
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer:nth-of-type(2) > div:nth-of-type(even) {
+  [data-slot='playbook-scroll-animation-subgrid']
+    .grid
+    > .layer:nth-of-type(2)
+    > div:nth-of-type(even) {
     grid-column: calc(-3 - var(--offset));
   }
 
@@ -190,7 +193,20 @@
     aspect-ratio: 4 / 5;
     object-fit: cover;
     border-radius: 1rem;
-    display: block;
+    /* the app's reset holds images back to the width of their cell, but the centre one has
+       to start as large as the viewport */
+    max-width: none;
+    display: inline;
+    vertical-align: baseline;
+  }
+
+  /* a diagram stays whole, on a sheet of paper */
+  [data-slot='playbook-scroll-animation-subgrid'] .grid img[data-fit='contain'] {
+    object-fit: contain;
+    padding: 6%;
+    background: #fff;
+    outline: 1px solid rgb(0 0 0 / 0.12);
+    outline-offset: -1px;
   }
 
   [data-slot='playbook-scroll-animation-subgrid'] .scaler img {
@@ -209,21 +225,22 @@
     position: sticky;
     bottom: 0;
     background:
-      radial-gradient(hsl(0 0% 0% / 0.1) 2px, transparent 0) 50% 50% / 40px
-        40px,
+      radial-gradient(hsl(0 0% 0% / 0.1) 2px, transparent 0) 50% 50% / 40px 40px,
       canvasText;
     color: canvas;
     width: 100%;
     z-index: -1;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .arm,
-  [data-slot='playbook-scroll-animation-subgrid'] .spring,
   [data-slot='playbook-scroll-animation-subgrid'] .table {
     display: inline-block;
   }
 
   @media (max-width: 600px) {
+    [data-slot='playbook-scroll-animation-subgrid'] {
+      --gutter: 1rem;
+    }
+
     [data-slot='playbook-scroll-animation-subgrid'] .grid {
       grid-template-columns: repeat(3, 1fr);
       --offset: -1;
@@ -249,7 +266,7 @@
           animation-name: playbook-scale-x, playbook-scale-y;
           animation-fill-mode: both;
           animation-duration: 1ms;
-          animation-timing-function: linear, linear;
+          animation-timing-function: var(--playbook-power-2-out), var(--playbook-power-1-out);
           animation-timeline: --runner, --runner;
           animation-range: entry 100% exit -20%;
         }
@@ -261,6 +278,41 @@
           animation-timeline: --runner, --runner;
           animation-timing-function: var(--playbook-fade), var(--playbook-power-1-out);
           animation-range: entry 100% exit 0%;
+        }
+
+        /* The table flips once the end is reached. The original watches the root scroller; here
+           more of the page follows, so it is the end of the demo that counts. */
+        view-timeline: --playbook-page;
+
+        footer > span {
+          animation: playbook-flip 1ms both steps(1, end);
+          animation-timeline: --playbook-page;
+          animation-range: entry 0% exit -0.5%;
+        }
+
+        footer .arm {
+          opacity: var(--playbook-flip);
+        }
+
+        footer .table {
+          transform-origin: 0 50%;
+          rotate: calc((-180 + (var(--playbook-flip) * 180)) * 1deg);
+          translate: calc(16% + (var(--playbook-flip) * -16%)) calc(var(--playbook-flip) * -45%);
+          transform: translateY(calc(var(--playbook-flip) * 90%));
+          transition-property: translate, rotate, transform;
+          transition-duration: 0.2s, 0.24s, 0.5s;
+        }
+
+        .spring {
+          outline: 1px dashed red;
+          clip-path: inset(0);
+        }
+
+        .spring span {
+          display: inline-block;
+          rotate: calc(-180deg + (var(--playbook-flip) * 180deg));
+          transform-origin: 50% 150%;
+          transition: rotate 0.24s;
         }
 
         &[data-stagger='timing'] .grid .layer:nth-of-type(1) {
@@ -307,6 +359,27 @@
       0.9297 81.25%,
       0.9687 87.5%,
       0.9922 93.75%,
+      1 100%
+    );
+    --playbook-power-2-out: linear(
+      0 0%,
+      0.0036 9.62%,
+      0.0185 16.66%,
+      0.0489 23.03%,
+      0.0962 28.86%,
+      0.1705 34.93%,
+      0.269 40.66%,
+      0.3867 45.89%,
+      0.5833 52.95%,
+      0.683 57.05%,
+      0.7829 62.14%,
+      0.8621 67.46%,
+      0.8991 70.68%,
+      0.9299 74.03%,
+      0.9545 77.52%,
+      0.9735 81.21%,
+      0.9865 85%,
+      0.9949 89.15%,
       1 100%
     );
     --playbook-power-3-out: linear(
@@ -367,6 +440,18 @@
     );
   }
 
+  @property --playbook-flip {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes playbook-flip {
+    to {
+      --playbook-flip: 1;
+    }
+  }
+
   @keyframes playbook-fade {
     0%,
     55% {
@@ -384,14 +469,18 @@
   @keyframes playbook-scale-x {
     0%,
     10% {
-      width: calc(100vw - (2 * var(--gutter, 2rem)));
+      width: calc(100vw - (2 * var(--gutter)));
     }
   }
 
   @keyframes playbook-scale-y {
     0%,
     10% {
-      height: calc(100vh - (2 * var(--gutter, 2rem)));
+      height: calc(100vh - (2 * var(--gutter)));
     }
+  }
+
+  :root:has([data-slot='playbook-scroll-animation-subgrid']) {
+    scrollbar-color: red transparent;
   }
 }

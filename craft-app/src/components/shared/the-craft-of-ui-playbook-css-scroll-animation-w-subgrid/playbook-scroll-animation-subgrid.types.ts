@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 export type PlaybookScrollAnimationSubgridTheme = 'system' | 'light' | 'dark'
 export type PlaybookScrollAnimationSubgridStagger = 'range' | 'timing'
@@ -6,6 +6,8 @@ export type PlaybookScrollAnimationSubgridStagger = 'range' | 'timing'
 export type PlaybookScrollAnimationSubgridImage = {
   src: string
   alt: string
+  /** `contain` shows a diagram whole, on white, instead of cropping it. @default 'cover' */
+  fit?: 'cover' | 'contain'
 }
 
 export type PlaybookScrollAnimationSubgridProps = {
@@ -23,7 +25,10 @@ export type PlaybookScrollAnimationSubgridProps = {
   stagger?: PlaybookScrollAnimationSubgridStagger
   /** 15 photos: 6 outer, 6 middle, 2 inner, then the centre one. Short lists repeat. */
   images?: PlaybookScrollAnimationSubgridImage[]
+  /** The large words before the photos. */
+  title?: ReactNode
+  /** The word after them. */
+  ending?: ReactNode
   className?: string
   style?: CSSProperties
 }
-

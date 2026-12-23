@@ -22,3 +22,22 @@ export const MARKS = [0, 50, 100] as const
 export const MIN_FILL = 12
 
 export const INSTANT = { duration: 0 } as const
+
+/**
+ * The number's bounce. The change hits it, so both springs start at full speed; the stretch is
+ * the looser one and follows through after the lift.
+ */
+export const BOUNCE_LIFT = { type: 'spring', stiffness: 380, damping: 11 } as const
+export const BOUNCE_STRETCH = { type: 'spring', stiffness: 300, damping: 9 } as const
+
+/**
+ * Starting speeds for a full kick: font sizes and heights per second. Up is the softer one, there
+ * is a line of text right above.
+ */
+export const BOUNCE_KICKS = {
+  up: { lift: -7, stretch: 4 },
+  down: { lift: 11, stretch: -5.5 },
+} as const
+
+/** A change this big gets the full kick. Smaller ones get less, so a dragged slider stays calm. */
+export const FULL_KICK_CHANGE = 10
