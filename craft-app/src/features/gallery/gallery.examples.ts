@@ -11,6 +11,8 @@ import {
   VoiceGlowPage,
   WoodenStoolPage,
   HeadphonesPage,
+  GameControllerPage,
+  AlarmClockPage,
   BuddySitPage,
   WifiConnectPage,
   GlowProgressPage,
@@ -507,6 +509,26 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'Three.js · GLSL',
     categories: ['animation', 'effects'],
     page: BuddySitPage,
+  },
+  {
+    slug: 'alarm-clock',
+    addedAt: '2026-12-24T01:43',
+    title: 'Alarm Clock',
+    description:
+      'A twin-bell alarm clock built in three.js without a model file. Pick a finish, see it from the front, side or back or on one sheet, as paint, clay or mesh, then take it apart, let it tick or let it ring.',
+    tech: 'Three.js',
+    categories: ['media', 'animation'],
+    page: AlarmClockPage,
+  },
+  {
+    slug: 'game-controller',
+    addedAt: '2026-12-24T01:37',
+    title: 'Game Controller',
+    description:
+      'A game controller built in three.js without a model file. Pick a finish, see it from the front, side or back or on one sheet, as paint, clay or mesh, then take it apart, play a round or make it rumble.',
+    tech: 'Three.js',
+    categories: ['media', 'animation'],
+    page: GameControllerPage,
   },
   {
     slug: 'headphones',
