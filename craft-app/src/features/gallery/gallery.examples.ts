@@ -10,6 +10,7 @@ import {
   DropTabBarPage,
   VoiceGlowPage,
   WoodenStoolPage,
+  HeadphonesPage,
   BuddySitPage,
   WifiConnectPage,
   GlowProgressPage,
@@ -506,6 +507,16 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'Three.js · GLSL',
     categories: ['animation', 'effects'],
     page: BuddySitPage,
+  },
+  {
+    slug: 'headphones',
+    addedAt: '2026-12-24T00:46',
+    title: 'Headphones',
+    description:
+      'Over-ear headphones built in three.js without a model file. Pick a finish, see them from the front, side or back or on one sheet, as paint, clay or mesh, then fold them flat, take them apart or play a beat.',
+    tech: 'Three.js',
+    categories: ['media', 'animation'],
+    page: HeadphonesPage,
   },
   {
     slug: 'wooden-stool',
