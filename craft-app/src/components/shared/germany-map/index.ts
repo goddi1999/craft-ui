@@ -1,0 +1,1 @@
+export { GermanyMapPage } from './page'

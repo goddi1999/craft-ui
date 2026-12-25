@@ -15,6 +15,7 @@ import {
   AlarmClockPage,
   BuddySitPage,
   WifiConnectPage,
+  GermanyMapPage,
   GlowProgressPage,
   PhotoSplatPage,
   SnippetCardPage,
@@ -489,6 +490,16 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Motion · GSAP',
     categories: ['animation', 'layout'],
     page: NodeTreePage,
+  },
+  {
+    slug: 'germany-map',
+    addedAt: '2026-12-24T04:00',
+    title: 'Germany Map',
+    description:
+      'Germany as sixteen separate states, each with its own look, colour and animation: borders that draw themselves, travelling lights, marching dashes, a staggered build and a state that lifts on hover. A value per state shades the map.',
+    tech: 'React · Motion · SVG',
+    categories: ['animation', 'data', 'charts'],
+    page: GermanyMapPage,
   },
   {
     slug: 'wifi-connect',
