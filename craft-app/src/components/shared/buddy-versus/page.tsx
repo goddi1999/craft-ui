@@ -11,10 +11,12 @@ import { DemoPage } from '@/components/shared/demo-page'
 import {
   BuddyVersus,
   VERSUS_LABELS,
+  VERSUS_METERS,
   VERSUS_VARIANTS,
   type BuddyVersusActions,
   type VersusLabels,
   type VersusLevels,
+  type VersusMeterKind,
   type VersusPlayer,
   type VersusVariant,
 } from '@/components/ui/buddy-versus'
@@ -48,6 +50,7 @@ const DEFAULTS = {
   match: 'Mia vs Ben' as Match,
   points: -10 as Points,
   variant: 'card' as VersusVariant,
+  meter: 'battery' as VersusMeterKind,
   labels: 'all' as VersusLabels,
   orientation: 'horizontal' as ChargeOrientation,
   interactive: true,
@@ -56,10 +59,12 @@ const DEFAULTS = {
 const START: VersusLevels = [100, 100]
 
 const VARIANT_NAMES: Record<VersusVariant, string> = {
-  card: 'Card',
+  card: 'Two cards',
+  single: 'One card',
   compact: 'Compact',
   bar: 'Navigation bar',
 }
+const METER_NAMES: Record<VersusMeterKind, string> = { battery: 'Battery', liquid: 'Liquid' }
 const LABEL_NAMES: Record<VersusLabels, string> = {
   all: 'Name and level',
   level: 'Level',
@@ -111,24 +116,31 @@ const PROPS: DemoPropDoc[] = [
   },
   {
     name: 'variant',
-    type: "'card' | 'compact' | 'bar'",
+    type: "'card' | 'single' | 'compact' | 'bar'",
     default: "'card'",
     description:
-      'Two charge cards, two small cards for a sidebar or a list, or one line for a navigation bar.',
+      'Two charge cards, one card for both, two small cards for a sidebar or a list, or one line for a navigation bar.',
+  },
+  {
+    name: 'meter',
+    type: "'battery' | 'liquid'",
+    default: "'battery'",
+    description:
+      'The block of light, or liquid that pours to the new level and sways. In every variant.',
   },
   {
     name: 'labels',
     type: "'all' | 'level' | 'none'",
     default: "'all'",
     description:
-      'What stands next to a head in compact and bar: name and level, only the level, or nothing.',
+      'What stands next to a head, in every variant but card: name and level, only the level, or nothing.',
   },
   {
     name: 'orientation',
     type: "'horizontal' | 'vertical'",
     default: "'horizontal'",
     description:
-      'Whether the batteries of card lie down or stand up, and whether the cards of compact sit side by side or one above the other.',
+      'Whether the batteries of card lie down or stand up, and whether the players of single and compact sit side by side or one above the other.',
   },
   {
     name: 'hint',
@@ -140,7 +152,7 @@ const PROPS: DemoPropDoc[] = [
 
 export function BuddyVersusPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { match, points, variant, labels, orientation, interactive } = settings.values
+  const { match, points, variant, meter, labels, orientation, interactive } = settings.values
   // kept here, so the score stays the same from one variant to the next
   const [levels, setLevels] = useState(START)
   const versus = useRef<BuddyVersusActions>(null)
@@ -155,6 +167,7 @@ export function BuddyVersusPage() {
       actionsRef: { expression: 'versus' },
       points,
       variant,
+      meter,
       labels,
       orientation,
       interactive,
@@ -171,6 +184,7 @@ export function BuddyVersusPage() {
       levels={levels}
       onLevelsChange={setLevels}
       variant={variant}
+      meter={meter}
       labels={labels}
       orientation={orientation}
       interactive={interactive}
@@ -181,7 +195,7 @@ export function BuddyVersusPage() {
     <DemoPage
       eyebrow="ui / buddy-versus"
       title="Buddy Versus"
-      description="Two buddies against each other, each with a battery in its own colour: on big cards, on small ones, or in one line for a navigation bar. Points are lost or won by a click, or from outside by a button, a timer or an answer. The one that loses is knocked back while the other lunges; the one that gains hops while the other flinches. The faces know the score, and at 0 % one jumps for joy and the other tips over in tears."
+      description="Two buddies against each other, each with a battery or a glass of liquid in its own colour: on big cards, together on one, on small ones, or in one line for a navigation bar. Points are lost or won by a click, or from outside by a button, a timer or an answer. The one that loses is knocked back while the other lunges; the one that gains hops while the other flinches. The faces know the score, and at 0 % one jumps for joy and the other tips over in tears."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoControlGroup
@@ -199,6 +213,13 @@ export function BuddyVersusPage() {
             value={variant}
             onChange={(next) => settings.set('variant', next)}
             format={(option) => VARIANT_NAMES[option]}
+          />
+          <DemoControlGroup
+            title="Meter"
+            options={VERSUS_METERS}
+            value={meter}
+            onChange={(next) => settings.set('meter', next)}
+            format={(option) => METER_NAMES[option]}
           />
           {variant === 'card' ? null : (
             <DemoControlGroup

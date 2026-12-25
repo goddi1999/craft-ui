@@ -1,6 +1,8 @@
 import { CHARGE_COLORS, type ChargeColor } from '@/components/ui/charge-card'
 import { cn } from '@/lib/utils'
 
+import { VersusGlow } from './VersusGlow'
+
 type VersusMeterProps = {
   name: string
   color: ChargeColor
@@ -15,7 +17,6 @@ const MOTION =
 
 /** The battery of the charge card as a slim line, with the same light around it. */
 export function VersusMeter({ name, color, level, mirrored, className }: VersusMeterProps) {
-  const light = CHARGE_COLORS[color]
   return (
     <div
       role="meter"
@@ -26,19 +27,12 @@ export function VersusMeter({ name, color, level, mirrored, className }: VersusM
       aria-valuetext={`${level}%`}
       className={cn('relative w-full', className)}
     >
-      <div
-        className={cn(
-          'absolute -inset-0.5 rounded-full opacity-50 blur-[6px]',
-          mirrored ? 'origin-right' : 'origin-left',
-          MOTION,
-        )}
-        style={{ background: light, transform: `scaleX(${level / 100})` }}
-      />
+      <VersusGlow color={color} level={level} from={mirrored ? 'right' : 'left'} />
       <div className="absolute inset-0 overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--foreground)_18%,var(--background))]">
         <div
           className={cn('size-full rounded-full', MOTION)}
           style={{
-            background: light,
+            background: CHARGE_COLORS[color],
             transform: `translateX(${(mirrored ? 1 : -1) * (100 - level)}%)`,
           }}
         />

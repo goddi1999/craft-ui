@@ -14,8 +14,8 @@ import { VersusCorner } from './VersusCorner'
 import { VersusStrip } from './VersusStrip'
 
 /**
- * Two buddies against each other, each with a battery in its own colour: on big charge cards, on
- * small ones, or in one line for a navigation bar. Points come and go by a click, by `actionsRef`
+ * Two buddies against each other, each with a battery or a glass of liquid in its own colour: on
+ * big charge cards, together on one, on small ones, or in one line for a navigation bar. Points come and go by a click, by `actionsRef`
  * or by new `levels`; the faces show the shock, the joy, who is ahead, and in the end who won.
  */
 export function BuddyVersus({
@@ -28,6 +28,7 @@ export function BuddyVersus({
   actionsRef,
   interactive = true,
   variant = 'card',
+  meter = 'battery',
   labels = 'all',
   orientation = 'horizontal',
   hint,
@@ -61,6 +62,7 @@ export function BuddyVersus({
     player: players[side],
     side,
     level: levels[side],
+    meter,
     points,
     expression: faceOf(side),
     outcome: outcomeOf(levels[side], levels[otherSide(side)]),
@@ -76,12 +78,14 @@ export function BuddyVersus({
     ref: root,
     'data-slot': 'buddy-versus',
     'data-variant': variant,
+    'data-meter': meter,
     'data-orientation': orientation,
     ...props,
   }
 
   if (variant !== 'card') {
     const bar = variant === 'bar'
+    const single = variant === 'single'
     const stacked = !bar && orientation === 'vertical'
     const strip = { size: variant, labels, reacting, stacked }
     return (
@@ -90,7 +94,8 @@ export function BuddyVersus({
         {...rootProps}
         className={cn(
           'dark @container w-full text-foreground',
-          stacked ? 'max-w-64' : bar ? 'max-w-md' : 'max-w-lg',
+          stacked ? (single ? 'max-w-sm' : 'max-w-64') : bar ? 'max-w-md' : 'max-w-lg',
+          single && 'rounded-[2rem] bg-card p-1 ring-1 ring-foreground/8',
           bar && 'rounded-full bg-background px-2 ring-1 ring-foreground/10',
           className,
         )}
@@ -107,7 +112,7 @@ export function BuddyVersus({
                 className={cn(
                   'text-xs font-semibold tracking-wide',
                   // between the cards it stands on the page, not on the dark
-                  bar ? 'text-muted-foreground' : 'text-[#737373]',
+                  variant === 'compact' ? 'text-[#737373]' : 'text-muted-foreground',
                 )}
               >
                 VS

@@ -1,14 +1,50 @@
 import { BounceNumber } from '@/components/ui/charge-card'
 import { cn } from '@/lib/utils'
 
-import type { VersusLabels, VersusSideProps } from './buddy-versus.types'
+import type { VersusLabels, VersusSideProps, VersusVariant } from './buddy-versus.types'
 import { toClickLabel } from './buddy-versus.utils'
 import { PointsPop } from './PointsPop'
 import { VersusHead } from './VersusHead'
+import { VersusLiquid } from './VersusLiquid'
 import { VersusMeter } from './VersusMeter'
 
+type StripSize = Exclude<VersusVariant, 'card'>
+
+type StripClasses = {
+  root: string
+  head: string
+  text: string
+  battery: string
+  /** Only a tallest height: on a narrow one the pill gets slimmer, so its ends stay round. */
+  liquid: string
+}
+
+const SIZES: Record<StripSize, StripClasses> = {
+  single: {
+    root: 'gap-3 p-3 @md:p-4',
+    head: 'size-20 @md:size-28',
+    text: 'text-base @md:text-lg',
+    battery: 'h-5',
+    liquid: 'max-h-14',
+  },
+  compact: {
+    root: 'h-20 gap-2 rounded-3xl bg-background px-3 ring-1 ring-foreground/10 @md:gap-3 @md:px-4',
+    head: 'size-12 @md:size-16',
+    text: 'text-sm @md:text-base',
+    battery: 'h-3',
+    liquid: 'max-h-7',
+  },
+  bar: {
+    root: 'h-14 gap-2',
+    head: 'size-11',
+    text: 'text-sm',
+    battery: 'h-2',
+    liquid: 'max-h-5',
+  },
+}
+
 type VersusStripProps = VersusSideProps & {
-  size: 'compact' | 'bar'
+  size: StripSize
   labels: VersusLabels
   /** One above the other: both read from the left, and there is always room for the name. */
   stacked: boolean
@@ -16,11 +52,15 @@ type VersusStripProps = VersusSideProps & {
   reacting: boolean
 }
 
-/** One player in a single line: the head, and next to it name, level and a slim battery. */
+/**
+ * One player without a card of its own: the head, and name, level and a slim meter next to it.
+ * On a shared card with room for it, the head stands above them.
+ */
 export function VersusStrip({
   player,
   side,
   level,
+  meter,
   points,
   expression,
   outcome,
@@ -34,10 +74,14 @@ export function VersusStrip({
   stacked,
   reacting,
 }: VersusStripProps) {
-  const compact = size === 'compact'
+  const classes = SIZES[size]
+  const headOnTop = size === 'single' && !stacked
+  // beside a head, half a phone is too narrow for a name
+  const nameNeedsRoom = !stacked && !headOnTop
   // side by side, the right player faces the left one
   const mirrored = side === 1 && !stacked
   const row = mirrored && 'flex-row-reverse'
+  const meterProps = { name: player.name, color: player.color, level, mirrored }
   const showsPoints = reacting && change.points[side] !== null
 
   return (
@@ -49,10 +93,8 @@ export function VersusStrip({
       <div
         className={cn(
           'flex items-center transition-[scale] duration-150 ease-out has-[+button:active]:scale-[0.97] motion-reduce:transition-none',
-          compact
-            ? 'h-20 gap-2 rounded-3xl bg-background px-3 ring-1 ring-foreground/10 @md:gap-3 @md:px-4'
-            : 'h-14 gap-2',
-          row,
+          classes.root,
+          headOnTop ? 'flex-col' : row,
         )}
       >
         <VersusHead
@@ -62,11 +104,12 @@ export function VersusStrip({
           outcome={outcome}
           change={change}
           reduced={reduced}
-          className={cn('shrink-0', compact ? 'size-12 @md:size-16' : 'size-11')}
+          className={cn('shrink-0', classes.head)}
         />
         <div
           className={cn(
             'flex min-w-0 flex-1 flex-col gap-1.5 transition-opacity duration-300',
+            headOnTop && 'w-full',
             outcome === 'lost' && 'opacity-50',
           )}
         >
@@ -74,14 +117,14 @@ export function VersusStrip({
             <div
               className={cn(
                 'relative flex items-baseline justify-between gap-2 leading-5',
-                compact ? 'text-sm @md:text-base' : 'text-sm',
+                classes.text,
                 row,
               )}
             >
               <span
                 className={cn(
                   'min-w-0 truncate text-muted-foreground transition-opacity duration-200',
-                  !stacked && '@max-2xs:hidden',
+                  nameNeedsRoom && '@max-xs:hidden',
                   showsPoints && 'opacity-0',
                 )}
               >
@@ -98,17 +141,15 @@ export function VersusStrip({
                 side={side}
                 align={mirrored ? 'right' : 'left'}
                 reduced={reduced}
-                className={cn('px-1.5 text-xs leading-5', !stacked && '@max-2xs:hidden')}
+                className={cn('px-1.5 text-xs leading-5', nameNeedsRoom && '@max-xs:hidden')}
               />
             </div>
           )}
-          <VersusMeter
-            name={player.name}
-            color={player.color}
-            level={level}
-            mirrored={mirrored}
-            className={compact ? 'h-3' : 'h-2'}
-          />
+          {meter === 'liquid' ? (
+            <VersusLiquid {...meterProps} className={cn('aspect-[3.2]', classes.liquid)} />
+          ) : (
+            <VersusMeter {...meterProps} className={classes.battery} />
+          )}
         </div>
       </div>
       {interactive ? (

@@ -606,7 +606,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-23T19:00',
     title: 'Buddy Versus',
     description:
-      'Two buddy heads on charge cards in their own colours: points are lost or won by a click or from outside, with shock on one face, joy on the other, and a jump or tears at the end. As big cards, small ones, or one line for a navigation bar.',
+      'Two buddy heads on charge cards in their own colours: points are lost or won by a click or from outside, with shock on one face, joy on the other, and a jump or tears at the end. On two cards, together on one, on small ones, or in one line for a navigation bar, with batteries or with liquid that pours.',
     tech: 'React · Motion · three.js',
     categories: ['animation', 'effects'],
     page: BuddyVersusPage,

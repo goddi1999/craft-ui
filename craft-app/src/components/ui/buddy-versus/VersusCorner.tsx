@@ -5,6 +5,7 @@ import type { VersusSideProps } from './buddy-versus.types'
 import { toClickLabel } from './buddy-versus.utils'
 import { PointsPop } from './PointsPop'
 import { VersusHead } from './VersusHead'
+import { VersusLiquid } from './VersusLiquid'
 
 type VersusCornerProps = VersusSideProps & { orientation: ChargeOrientation }
 
@@ -13,6 +14,7 @@ export function VersusCorner({
   player,
   side,
   level,
+  meter,
   points,
   orientation,
   expression,
@@ -71,6 +73,19 @@ export function VersusCorner({
         orientation={orientation}
         charging={!lost}
         fallEase="back.out(1.7)"
+        bar={
+          meter === 'liquid' ? (
+            <VersusLiquid
+              key={orientation}
+              name={player.name}
+              color={player.color}
+              level={level}
+              upright={upright}
+              glowClassName="-inset-1 blur-xl"
+              className={upright ? 'min-h-0 flex-1' : 'aspect-[3.2]'}
+            />
+          ) : undefined
+        }
         className={cn(
           'aspect-auto w-full gap-6 rounded-[2rem] p-4 supports-[corner-shape:squircle]:rounded-[3.5rem] @lg:p-8',
           upright ? 'h-84 max-w-52 @lg:h-104' : 'max-w-72 @lg:gap-10',

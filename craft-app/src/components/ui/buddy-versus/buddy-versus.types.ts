@@ -3,9 +3,10 @@ import type { ComponentProps, ReactNode, Ref } from 'react'
 import type { ChargeColor, ChargeOrientation } from '@/components/ui/charge-card'
 import type { BuddyColor, BuddyExpression, BuddySkin } from '@/components/ui/mushroom-buddy'
 
-import type { VERSUS_LABELS, VERSUS_VARIANTS } from './buddy-versus.constants'
+import type { VERSUS_LABELS, VERSUS_METERS, VERSUS_VARIANTS } from './buddy-versus.constants'
 
 export type VersusVariant = (typeof VERSUS_VARIANTS)[number]
+export type VersusMeterKind = (typeof VERSUS_METERS)[number]
 export type VersusLabels = (typeof VERSUS_LABELS)[number]
 
 export type VersusPlayer = {
@@ -37,6 +38,7 @@ export type VersusSideProps = {
   player: VersusPlayer
   side: Side
   level: number
+  meter: VersusMeterKind
   /** What a click is worth. */
   points: number
   expression: BuddyExpression
@@ -72,15 +74,17 @@ export type BuddyVersusProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** Off, a click on a buddy does nothing: only `levels` or `actionsRef` play. @default true */
   interactive?: boolean
   /**
-   * `card` is the big one, `compact` fits a sidebar or a list, `bar` a navigation bar.
+   * `card` is the big one with a card each, `single` puts both on one card, `compact` fits a sidebar or a list, `bar` a navigation bar.
    * @default 'card'
    */
   variant?: VersusVariant
-  /** What stands next to a head in `compact` and `bar`. @default 'all' */
+  /** The block of light of the charge card, or liquid that pours and sways. @default 'battery' */
+  meter?: VersusMeterKind
+  /** What stands next to a head, in every variant but `card`. @default 'all' */
   labels?: VersusLabels
   /**
-   * Whether the batteries of `card` lie down or stand up, and whether the two cards of `compact`
-   * sit side by side or one above the other. `bar` is always one line. @default 'horizontal'
+   * Whether the batteries of `card` lie down or stand up, and whether the two players of `single`
+   * and `compact` sit side by side or one above the other. `bar` is always one line. @default 'horizontal'
    */
   orientation?: ChargeOrientation
   /** The line under the cards, in `card` only. Left out, it says what a click does. */

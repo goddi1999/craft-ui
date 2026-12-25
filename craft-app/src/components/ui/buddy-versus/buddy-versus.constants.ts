@@ -2,10 +2,15 @@ export const FULL = 100
 export const START = [FULL, FULL] as const
 export const DEFAULT_POINTS = -10
 
-/** Two charge cards, two small cards, or one line for a navigation bar. */
-export const VERSUS_VARIANTS = ['card', 'compact', 'bar'] as const
-/** What the small variants write next to a head: name and level, the level, or nothing. */
+/** Two charge cards, one card for both, two small cards, or one line for a navigation bar. */
+export const VERSUS_VARIANTS = ['card', 'single', 'compact', 'bar'] as const
+/** What shows a level: the block of light of the charge card, or liquid in a glass. */
+export const VERSUS_METERS = ['battery', 'liquid'] as const
+/** What every variant but `card` writes next to a head: name and level, the level, or nothing. */
 export const VERSUS_LABELS = ['all', 'level', 'none'] as const
+
+/** Quicker than a liquid fill on its own: it has to keep up with the clicks. */
+export const LIQUID_SECONDS = 1.2
 
 /** How long the shock, or the joy, stays on a face before the mood returns. */
 export const REACTION_MS = 650

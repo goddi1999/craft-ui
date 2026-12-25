@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 import type { LevelScale } from '@/lib/rating-scale'
 
@@ -27,6 +27,8 @@ export type ChargeCardProps = Omit<ComponentProps<'div'>, 'children' | 'color'> 
    * Again, Hard, Good and Easy above the bar and lights up the one the level is in. @default 'percent'
    */
   scale?: LevelScale
+  /** Another meter in place of the block of light. It brings its own size, name and value. */
+  bar?: ReactNode
   /** GSAP ease when the level goes up, e.g. from Hard to Easy. @default 'power4.out' */
   riseEase?: ChargeEase
   /** GSAP ease when the level goes down, e.g. from Easy to Hard. @default 'power4.out' */

@@ -24,6 +24,7 @@ export function ChargeCard({
   color = 'white',
   orientation = 'horizontal',
   scale = 'percent',
+  bar,
   riseEase = 'power4.out',
   fallEase = 'power4.out',
   className,
@@ -94,14 +95,16 @@ export function ChargeCard({
       </div>
 
       {/* a new axis is a new bar: it must not morph from one into the other */}
-      <ChargeBar
-        key={orientation}
-        level={target}
-        status={status}
-        charging={charging}
-        orientation={orientation}
-        scale={scale}
-      />
+      {bar ?? (
+        <ChargeBar
+          key={orientation}
+          level={target}
+          status={status}
+          charging={charging}
+          orientation={orientation}
+          scale={scale}
+        />
+      )}
     </div>
   )
 }
