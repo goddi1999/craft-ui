@@ -7,21 +7,28 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 
-import { PlaybookScrollAnimationSubgrid } from './PlaybookScrollAnimationSubgrid'
-import { PLAYBOOK_NURSING_DRAWINGS } from './playbook-scroll-animation-subgrid.nursing'
+import { ScrollImageGrid } from './ScrollImageGrid'
+import {
+  SCROLL_IMAGE_GRID_NURSING_DRAWINGS,
+  SCROLL_IMAGE_GRID_NURSING_IMAGES,
+} from './scroll-image-grid.nursing'
 import type {
-  PlaybookScrollAnimationSubgridImage,
-  PlaybookScrollAnimationSubgridProps,
-  PlaybookScrollAnimationSubgridStagger,
-  PlaybookScrollAnimationSubgridTheme,
-} from './playbook-scroll-animation-subgrid.types'
+  ScrollImageGridImage,
+  ScrollImageGridProps,
+  ScrollImageGridStagger,
+  ScrollImageGridTheme,
+} from './scroll-image-grid.types'
 
-const THEMES: PlaybookScrollAnimationSubgridTheme[] = ['system', 'light', 'dark']
-const STAGGERS: PlaybookScrollAnimationSubgridStagger[] = ['range', 'timing']
+const THEMES: ScrollImageGridTheme[] = ['system', 'light', 'dark']
+const STAGGERS: ScrollImageGridStagger[] = ['range', 'timing']
+
+const PICTURES = ['chosen', 'drawings'] as const
+type Pictures = (typeof PICTURES)[number]
 
 const DEFAULTS = {
-  theme: 'system' as PlaybookScrollAnimationSubgridTheme,
-  stagger: 'range' as PlaybookScrollAnimationSubgridStagger,
+  pictures: 'chosen' as Pictures,
+  theme: 'system' as ScrollImageGridTheme,
+  stagger: 'range' as ScrollImageGridStagger,
   enhanced: true,
   stick: true,
   center: true,
@@ -31,8 +38,8 @@ const DEFAULTS = {
 const PROPS: DemoPropDoc[] = [
   {
     name: 'images',
-    type: 'PlaybookScrollAnimationSubgridImage[]',
-    default: 'PLAYBOOK_DEFAULT_IMAGES',
+    type: 'ScrollImageGridImage[]',
+    default: 'SCROLL_IMAGE_GRID_DEFAULT_IMAGES',
     description:
       '15 photos: 6 outer, 6 middle, 2 inner, then the centre one. Short lists repeat. fit: contain keeps a diagram whole.',
   },
@@ -91,24 +98,25 @@ const PROPS: DemoPropDoc[] = [
   },
 ]
 
-type PlaybookDemoProps = {
+type ScrollImageGridDemoProps = {
   eyebrow: string
   heading: string
   /** What the demo puts into the component; left out, it shows the original. */
-  content?: Pick<PlaybookScrollAnimationSubgridProps, 'title' | 'ending'>
-  /** The photos, with their name in code; left out, it shows the original ones. */
-  imageSet?: { images: PlaybookScrollAnimationSubgridImage[]; name: string }
+  content?: Pick<ScrollImageGridProps, 'title' | 'ending'>
+  /** Two sets of photos to choose from, each with its name in code. */
+  imageSets?: Record<Pictures, { images: ScrollImageGridImage[]; name: string }>
   /** The same content as code. */
   contentUsage?: Record<string, string | { expression: string }>
 }
 
-function PlaybookDemo({ eyebrow, heading, content, contentUsage, imageSet }: PlaybookDemoProps) {
+function ScrollImageGridDemo({ eyebrow, heading, content, contentUsage, imageSets }: ScrollImageGridDemoProps) {
   const settings = useDemoSettings(DEFAULTS)
-  const { theme, stagger, enhanced, stick, center, layers } = settings.values
+  const { theme, stagger, enhanced, stick, center, layers, pictures } = settings.values
+  const imageSet = imageSets?.[pictures]
 
   const usage = toUsageSnippet({
-    component: 'PlaybookScrollAnimationSubgrid',
-    from: '@/components/shared/the-craft-of-ui-playbook-css-scroll-animation-w-subgrid',
+    component: 'ScrollImageGrid',
+    from: '@/components/shared/scroll-image-grid',
     props: {
       ...(imageSet && { images: { expression: imageSet.name } }),
       ...contentUsage,
@@ -140,6 +148,14 @@ function PlaybookDemo({ eyebrow, heading, content, contentUsage, imageSet }: Pla
       layout="fullscreen"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          {imageSets ? (
+            <DemoControlGroup
+              title="Pictures"
+              options={PICTURES}
+              value={pictures}
+              onChange={(value) => settings.set('pictures', value)}
+            />
+          ) : null}
           <DemoControlGroup
             title="Theme"
             options={THEMES}
@@ -175,12 +191,12 @@ function PlaybookDemo({ eyebrow, heading, content, contentUsage, imageSet }: Pla
         </DemoSettings>
       }
       docs={{
-        paths: ['src/components/shared/the-craft-of-ui-playbook-css-scroll-animation-w-subgrid/'],
+        paths: ['src/components/shared/scroll-image-grid/'],
         usage,
         props: PROPS,
       }}
     >
-      <PlaybookScrollAnimationSubgrid
+      <ScrollImageGrid
         theme={theme}
         stagger={stagger}
         enhanced={enhanced}
@@ -195,18 +211,18 @@ function PlaybookDemo({ eyebrow, heading, content, contentUsage, imageSet }: Pla
 }
 
 /** The original, with its own photos. */
-export function TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage() {
+export function ScrollImageGridPage() {
   return (
-    <PlaybookDemo
-      eyebrow="shared / the-craft-of-ui-playbook-css-scroll-animation-w-subgrid"
-      heading="Playbook Scroll Animation"
+    <ScrollImageGridDemo
+      eyebrow="shared / scroll-image-grid"
+      heading="Scroll Image Grid"
     />
   )
 }
 
-const NURSING_IMAGE_SET = {
-  images: PLAYBOOK_NURSING_DRAWINGS,
-  name: 'PLAYBOOK_NURSING_DRAWINGS',
+const NURSING_IMAGE_SETS = {
+  chosen: { images: SCROLL_IMAGE_GRID_NURSING_IMAGES, name: 'SCROLL_IMAGE_GRID_NURSING_IMAGES' },
+  drawings: { images: SCROLL_IMAGE_GRID_NURSING_DRAWINGS, name: 'SCROLL_IMAGE_GRID_NURSING_DRAWINGS' },
 }
 
 const NURSING_CONTENT = {
@@ -221,13 +237,13 @@ const NURSING_CONTENT = {
 }
 
 /** The same scroll as the opening of a nursing lesson. */
-export function PlaybookScrollAnimationNursingPage() {
+export function ScrollImageGridNursingPage() {
   return (
-    <PlaybookDemo
-      eyebrow="shared / the-craft-of-ui-playbook-css-scroll-animation-w-subgrid"
-      heading="Playbook Scroll, Nursing"
+    <ScrollImageGridDemo
+      eyebrow="shared / scroll-image-grid"
+      heading="Scroll Image Grid, Nursing"
       content={NURSING_CONTENT}
-      imageSet={NURSING_IMAGE_SET}
+      imageSets={NURSING_IMAGE_SETS}
       contentUsage={{
         title: { expression: '<>skin<br />deep.</>' },
         ending: NURSING_CONTENT.ending,

@@ -9,10 +9,10 @@ import punchBiopsy from './nursing/punch-biopsy.svg'
 import skinLayers from './nursing/skin-layers.svg'
 import tilt from './nursing/tilt-30-degrees.svg'
 import venousValve from './nursing/venous-valve.svg'
-import type { PlaybookScrollAnimationSubgridImage } from './playbook-scroll-animation-subgrid.types'
+import type { ScrollImageGridImage } from './scroll-image-grid.types'
 
 /** The same subjects as our own drawings, with photos from Unsplash. */
-export const PLAYBOOK_NURSING_DRAWINGS: PlaybookScrollAnimationSubgridImage[] = [
+export const SCROLL_IMAGE_GRID_NURSING_DRAWINGS: ScrollImageGridImage[] = [
   {
     src: skinLayers,
     alt: 'Layers of the skin: epidermis, dermis, subcutis and muscle',
@@ -74,3 +74,7 @@ export const PLAYBOOK_NURSING_DRAWINGS: PlaybookScrollAnimationSubgridImage[] = 
     alt: 'Two people holding hands',
   },
 ]
+
+/** The pictures the demo shows first. Here they are the drawings. */
+export const SCROLL_IMAGE_GRID_NURSING_IMAGES: ScrollImageGridImage[] =
+  SCROLL_IMAGE_GRID_NURSING_DRAWINGS

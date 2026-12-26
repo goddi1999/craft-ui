@@ -9,7 +9,7 @@ const HAS_SCROLL_TIMELINE_SUPPORT = CSS.supports(
   '(animation-timeline: view()) and (animation-range: 0 100%)',
 )
 
-export function usePlaybookScrollAnimationFallback(
+export function useScrollImageGridFallback(
   rootRef: RefObject<HTMLElement | null>,
   enabled: boolean,
 ) {

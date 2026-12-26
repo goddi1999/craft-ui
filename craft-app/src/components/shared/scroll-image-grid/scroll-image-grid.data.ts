@@ -1,7 +1,7 @@
-import type { PlaybookScrollAnimationSubgridImage } from './playbook-scroll-animation-subgrid.types'
+import type { ScrollImageGridImage } from './scroll-image-grid.types'
 
 /** Six photos for the outer layer, six for the middle, two for the inner one, then the centre photo that scales down. */
-export const PLAYBOOK_DEFAULT_IMAGES: PlaybookScrollAnimationSubgridImage[] = [
+export const SCROLL_IMAGE_GRID_DEFAULT_IMAGES: ScrollImageGridImage[] = [
   {
     src: 'https://images.unsplash.com/photo-1463100099107-aa0980c362e6?w=800&auto=format&fit=crop&q=60&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MjZ8fGZhc2hpb258ZW58MHx8MHx8fDA%3D',
     alt: 'Fashion portrait',

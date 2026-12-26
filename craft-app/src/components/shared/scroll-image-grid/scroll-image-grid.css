@@ -1,6 +1,6 @@
 /* Ported from https://codepen.io/jh3y/pen/VYZwOwd, MIT License, Copyright (c) 2026 Jhey. */
-@layer playbook-scroll-animation-subgrid {
-  [data-slot='playbook-scroll-animation-subgrid'] {
+@layer scroll-image-grid {
+  [data-slot='scroll-image-grid'] {
     color-scheme: light;
     color: canvasText;
     font-family:
@@ -18,18 +18,18 @@
   }
 
   /* `system` follows the page's `.dark` class, as shadcn themes do. */
-  :where(.dark) [data-slot='playbook-scroll-animation-subgrid'][data-theme='system'],
-  [data-slot='playbook-scroll-animation-subgrid'][data-theme='dark'] {
+  :where(.dark) [data-slot='scroll-image-grid'][data-theme='system'],
+  [data-slot='scroll-image-grid'][data-theme='dark'] {
     color-scheme: dark;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'][data-theme='light'] {
+  [data-slot='scroll-image-grid'][data-theme='light'] {
     color-scheme: light;
   }
 
   /* clip-path (unlike overflow) also clips the fixed grid backdrop, so it
      stays inside the demo instead of covering the whole page. */
-  [data-slot='playbook-scroll-animation-subgrid'] .content-wrap {
+  [data-slot='scroll-image-grid'] .content-wrap {
     clip-path: inset(0);
     overflow: clip;
     background: light-dark(#fff, #000);
@@ -37,7 +37,7 @@
     position: relative;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .content-wrap::before {
+  [data-slot='scroll-image-grid'] .content-wrap::before {
     --size: 45px;
     --line: color-mix(in lch, canvasText, transparent 70%);
     content: '';
@@ -54,7 +54,7 @@
     pointer-events: none;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] header {
+  [data-slot='scroll-image-grid'] header {
     min-height: 100vh;
     display: grid;
     margin: 0 auto;
@@ -64,18 +64,18 @@
     text-align: left;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] h1 {
+  [data-slot='scroll-image-grid'] h1 {
     --font-level: 8;
     font-weight: 700;
     line-height: 0.6;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] h2 {
+  [data-slot='scroll-image-grid'] h2 {
     --font-level: 4;
     font-weight: 700;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .fluid {
+  [data-slot='scroll-image-grid'] .fluid {
     --font-size-min: 16;
     --font-size-max: 20;
     --font-ratio-min: 1.2;
@@ -97,16 +97,16 @@
     font-size: var(--fluid-type);
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] main,
-  [data-slot='playbook-scroll-animation-subgrid'] section {
+  [data-slot='scroll-image-grid'] main,
+  [data-slot='scroll-image-grid'] section {
     max-width: 100%;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] section {
+  [data-slot='scroll-image-grid'] section {
     min-height: 100vh;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .content {
+  [data-slot='scroll-image-grid'] .content {
     min-height: 100vh;
     width: 100vw;
     display: flex;
@@ -117,16 +117,16 @@
     overflow: hidden;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'][data-stick='false'] .content {
+  [data-slot='scroll-image-grid'][data-stick='false'] .content {
     position: relative;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] main section:last-of-type {
+  [data-slot='scroll-image-grid'] main section:last-of-type {
     display: grid;
     place-items: center;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid {
+  [data-slot='scroll-image-grid'] .grid {
     --offset: 0;
     width: 1600px;
     max-width: calc(100% - (2 * var(--gutter)));
@@ -142,7 +142,7 @@
     translate: -50% -50%;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer {
+  [data-slot='scroll-image-grid'] .grid > .layer {
     display: grid;
     grid-column: 1 / -1;
     grid-row: 1 / -1;
@@ -150,37 +150,37 @@
     grid-template-rows: subgrid;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer > div:nth-of-type(odd) {
+  [data-slot='scroll-image-grid'] .grid > .layer > div:nth-of-type(odd) {
     grid-column: 1;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer > div:nth-of-type(even) {
+  [data-slot='scroll-image-grid'] .grid > .layer > div:nth-of-type(even) {
     grid-column: -2;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid']
+  [data-slot='scroll-image-grid']
     .grid
     > .layer:nth-of-type(2)
     > div:nth-of-type(odd) {
     grid-column: calc(2 + var(--offset));
   }
 
-  [data-slot='playbook-scroll-animation-subgrid']
+  [data-slot='scroll-image-grid']
     .grid
     > .layer:nth-of-type(2)
     > div:nth-of-type(even) {
     grid-column: calc(-3 - var(--offset));
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer:nth-of-type(3) > div {
+  [data-slot='scroll-image-grid'] .grid > .layer:nth-of-type(3) > div {
     grid-column: calc(3 + var(--offset));
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer:nth-of-type(3) > div:last-of-type {
+  [data-slot='scroll-image-grid'] .grid > .layer:nth-of-type(3) > div:last-of-type {
     grid-row: -1;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid .scaler {
+  [data-slot='scroll-image-grid'] .grid .scaler {
     position: relative;
     grid-area: 2 / calc(3 + var(--offset));
     z-index: 2;
@@ -188,7 +188,7 @@
     height: 100%;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .grid img {
+  [data-slot='scroll-image-grid'] .grid img {
     width: 100%;
     aspect-ratio: 4 / 5;
     object-fit: cover;
@@ -201,7 +201,7 @@
   }
 
   /* a diagram stays whole, on a sheet of paper */
-  [data-slot='playbook-scroll-animation-subgrid'] .grid img[data-fit='contain'] {
+  [data-slot='scroll-image-grid'] .grid img[data-fit='contain'] {
     object-fit: contain;
     padding: 6%;
     background: #fff;
@@ -209,7 +209,7 @@
     outline-offset: -1px;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .scaler img {
+  [data-slot='scroll-image-grid'] .scaler img {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -219,7 +219,7 @@
     border-radius: 1rem;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] footer {
+  [data-slot='scroll-image-grid'] footer {
     padding: 4rem 2rem;
     text-align: center;
     position: sticky;
@@ -232,27 +232,27 @@
     z-index: -1;
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] .table {
+  [data-slot='scroll-image-grid'] .table {
     display: inline-block;
   }
 
   @media (max-width: 600px) {
-    [data-slot='playbook-scroll-animation-subgrid'] {
+    [data-slot='scroll-image-grid'] {
       --gutter: 1rem;
     }
 
-    [data-slot='playbook-scroll-animation-subgrid'] .grid {
+    [data-slot='scroll-image-grid'] .grid {
       grid-template-columns: repeat(3, 1fr);
       --offset: -1;
     }
 
-    [data-slot='playbook-scroll-animation-subgrid'] .grid > .layer:nth-of-type(1) {
+    [data-slot='scroll-image-grid'] .grid > .layer:nth-of-type(1) {
       display: none;
     }
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    [data-slot='playbook-scroll-animation-subgrid'][data-enhanced='true'] {
+    [data-slot='scroll-image-grid'][data-enhanced='true'] {
       .content-wrap > main section:first-of-type {
         min-height: 240vh;
       }
@@ -263,42 +263,42 @@
         }
 
         &[data-center='true'] .scaler img {
-          animation-name: playbook-scale-x, playbook-scale-y;
+          animation-name: scroll-image-grid-scale-x, scroll-image-grid-scale-y;
           animation-fill-mode: both;
           animation-duration: 1ms;
-          animation-timing-function: var(--playbook-power-2-out), var(--playbook-power-1-out);
+          animation-timing-function: var(--scroll-image-grid-power-2-out), var(--scroll-image-grid-power-1-out);
           animation-timeline: --runner, --runner;
           animation-range: entry 100% exit -20%;
         }
 
         &[data-layers='true'] .grid .layer {
-          animation-name: playbook-fade, playbook-reveal;
+          animation-name: scroll-image-grid-fade, scroll-image-grid-reveal;
           animation-fill-mode: both;
           animation-duration: 1ms;
           animation-timeline: --runner, --runner;
-          animation-timing-function: var(--playbook-fade), var(--playbook-power-1-out);
+          animation-timing-function: var(--scroll-image-grid-fade), var(--scroll-image-grid-power-1-out);
           animation-range: entry 100% exit 0%;
         }
 
         /* The table flips once the end is reached. The original watches the root scroller; here
            more of the page follows, so it is the end of the demo that counts. */
-        view-timeline: --playbook-page;
+        view-timeline: --scroll-image-grid-page;
 
         footer > span {
-          animation: playbook-flip 1ms both steps(1, end);
-          animation-timeline: --playbook-page;
+          animation: scroll-image-grid-flip 1ms both steps(1, end);
+          animation-timeline: --scroll-image-grid-page;
           animation-range: entry 0% exit -0.5%;
         }
 
         footer .arm {
-          opacity: var(--playbook-flip);
+          opacity: var(--scroll-image-grid-flip);
         }
 
         footer .table {
           transform-origin: 0 50%;
-          rotate: calc((-180 + (var(--playbook-flip) * 180)) * 1deg);
-          translate: calc(16% + (var(--playbook-flip) * -16%)) calc(var(--playbook-flip) * -45%);
-          transform: translateY(calc(var(--playbook-flip) * 90%));
+          rotate: calc((-180 + (var(--scroll-image-grid-flip) * 180)) * 1deg);
+          translate: calc(16% + (var(--scroll-image-grid-flip) * -16%)) calc(var(--scroll-image-grid-flip) * -45%);
+          transform: translateY(calc(var(--scroll-image-grid-flip) * 90%));
           transition-property: translate, rotate, transform;
           transition-duration: 0.2s, 0.24s, 0.5s;
         }
@@ -310,21 +310,21 @@
 
         .spring span {
           display: inline-block;
-          rotate: calc(-180deg + (var(--playbook-flip) * 180deg));
+          rotate: calc(-180deg + (var(--scroll-image-grid-flip) * 180deg));
           transform-origin: 50% 150%;
           transition: rotate 0.24s;
         }
 
         &[data-stagger='timing'] .grid .layer:nth-of-type(1) {
-          animation-timing-function: var(--playbook-fade), var(--playbook-power-1-out);
+          animation-timing-function: var(--scroll-image-grid-fade), var(--scroll-image-grid-power-1-out);
         }
 
         &[data-stagger='timing'] .grid .layer:nth-of-type(2) {
-          animation-timing-function: var(--playbook-fade), var(--playbook-power-3-out);
+          animation-timing-function: var(--scroll-image-grid-fade), var(--scroll-image-grid-power-3-out);
         }
 
         &[data-stagger='timing'] .grid .layer:nth-of-type(3) {
-          animation-timing-function: var(--playbook-fade), var(--playbook-power-4-out);
+          animation-timing-function: var(--scroll-image-grid-fade), var(--scroll-image-grid-power-4-out);
         }
 
         &[data-stagger='range'] .grid .layer:nth-of-type(1) {
@@ -342,8 +342,8 @@
     }
   }
 
-  [data-slot='playbook-scroll-animation-subgrid'] {
-    --playbook-power-1-out: linear(
+  [data-slot='scroll-image-grid'] {
+    --scroll-image-grid-power-1-out: linear(
       0 0%,
       0.0027 3.64%,
       0.0106 7.29%,
@@ -361,7 +361,7 @@
       0.9922 93.75%,
       1 100%
     );
-    --playbook-power-2-out: linear(
+    --scroll-image-grid-power-2-out: linear(
       0 0%,
       0.0036 9.62%,
       0.0185 16.66%,
@@ -382,7 +382,7 @@
       0.9949 89.15%,
       1 100%
     );
-    --playbook-power-3-out: linear(
+    --scroll-image-grid-power-3-out: linear(
       0 0%,
       0.0029 13.8%,
       0.0184 21.9%,
@@ -403,7 +403,7 @@
       0.998 87.5%,
       1 100%
     );
-    --playbook-power-4-out: linear(
+    --scroll-image-grid-power-4-out: linear(
       0 0%,
       0.0012 14.95%,
       0.0089 22.36%,
@@ -424,7 +424,7 @@
       0.9982 83.73%,
       1 100%
     );
-    --playbook-fade: linear(
+    --scroll-image-grid-fade: linear(
       0 0%,
       0.2861 18.47%,
       0.4829 32.08%,
@@ -440,47 +440,47 @@
     );
   }
 
-  @property --playbook-flip {
+  @property --scroll-image-grid-flip {
     syntax: '<number>';
     inherits: true;
     initial-value: 0;
   }
 
-  @keyframes playbook-flip {
+  @keyframes scroll-image-grid-flip {
     to {
-      --playbook-flip: 1;
+      --scroll-image-grid-flip: 1;
     }
   }
 
-  @keyframes playbook-fade {
+  @keyframes scroll-image-grid-fade {
     0%,
     55% {
       opacity: 0;
     }
   }
 
-  @keyframes playbook-reveal {
+  @keyframes scroll-image-grid-reveal {
     0%,
     30% {
       scale: 0;
     }
   }
 
-  @keyframes playbook-scale-x {
+  @keyframes scroll-image-grid-scale-x {
     0%,
     10% {
       width: calc(100vw - (2 * var(--gutter)));
     }
   }
 
-  @keyframes playbook-scale-y {
+  @keyframes scroll-image-grid-scale-y {
     0%,
     10% {
       height: calc(100vh - (2 * var(--gutter)));
     }
   }
 
-  :root:has([data-slot='playbook-scroll-animation-subgrid']) {
+  :root:has([data-slot='scroll-image-grid']) {
     scrollbar-color: red transparent;
   }
 }

@@ -965,8 +965,8 @@
           "categories": ["scroll", "media"]
         },
         {
-          "slug": "the-craft-of-ui-playbook-css-scroll-animation-w-subgrid",
-          "title": "Playbook Scroll Animation",
+          "slug": "scroll-image-grid",
+          "title": "Scroll Image Grid",
           "description": "A layered scroll demo that uses subgrid and scroll-linked animation to build a cinematic composition.",
           "categories": ["scroll", "layout"]
         }

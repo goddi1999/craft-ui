@@ -65,15 +65,15 @@ export type {
   FauxPipVideoSize,
 } from './faux-pip-video'
 export {
-  PlaybookScrollAnimationNursingPage,
-  PlaybookScrollAnimationSubgrid,
-  TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage,
-} from './the-craft-of-ui-playbook-css-scroll-animation-w-subgrid'
+  ScrollImageGridNursingPage,
+  ScrollImageGrid,
+  ScrollImageGridPage,
+} from './scroll-image-grid'
 export type {
-  PlaybookScrollAnimationSubgridProps,
-  PlaybookScrollAnimationSubgridStagger,
-  PlaybookScrollAnimationSubgridTheme,
-} from './the-craft-of-ui-playbook-css-scroll-animation-w-subgrid'
+  ScrollImageGridProps,
+  ScrollImageGridStagger,
+  ScrollImageGridTheme,
+} from './scroll-image-grid'
 export { StyleableSelect, StyleableSelectPage } from './styleable-select'
 export type { StyleableSelectProps, StyleableSelectTheme } from './styleable-select'
 export { YouCanScroll, YouCanScrollPage, youCanScrollVariants } from './you-can-scroll'
@@ -719,3 +719,5 @@ export { BuddyVersusPage } from './buddy-versus'
 export { BuddyVersusSelectPage } from './buddy-versus-select'
 export { GermanyMapPage } from './germany-map'
 export { CardFallPage } from './card-fall'
+export { StretchWordPage } from './stretch-word'
+export { BuddyLipSyncPage } from './buddy-lip-sync'

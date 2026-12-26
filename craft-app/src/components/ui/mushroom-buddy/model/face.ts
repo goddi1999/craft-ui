@@ -31,6 +31,11 @@ export type MouthShape = {
   /** Size of the bill around it. */
   billWidth: number
   billHeight: number
+  /** How much further the upper lip is raised and the lower lip dropped, as for bared teeth. */
+  lift?: number
+  drop?: number
+  /** How far the mouth has moved to the right inside the bill. */
+  shift?: number
 }
 
 const EYE = { x: 0.45, y: 0.13 } as const
@@ -86,8 +91,10 @@ const billAt = (angle: number, t: number, mouth: MouthShape): [number, number, n
   const middle = mouth.curve * (across ** 2 - 0.5) + mouth.skew * across
   // the lips open no further than the room inside the bill, or they would pass its rim
   const room = mouth.billHeight / 2 - BILL.rim
-  const gap = Math.min(MOUTH_LINE + mouth.open * (up > 0 ? 0.35 : 0.65), room)
-  const x = MathUtils.lerp((across * mouth.width) / 2, (across * mouth.billWidth) / 2, t)
+  const own = (up > 0 ? mouth.lift : mouth.drop) ?? 0
+  const gap = Math.min(MOUTH_LINE + mouth.open * (up > 0 ? 0.35 : 0.65) + own * Math.abs(up), room)
+  const shift = mouth.shift ?? 0
+  const x = MathUtils.lerp((across * mouth.width) / 2 + shift, (across * mouth.billWidth) / 2, t)
   const y = MathUtils.lerp(middle + up * gap, (up * mouth.billHeight) / 2, t)
 
   const reach = Math.min(Math.hypot((x * 2) / mouth.billWidth, (y * 2) / mouth.billHeight), 1)
@@ -102,6 +109,7 @@ const billAt = (angle: number, t: number, mouth: MouthShape): [number, number, n
 /** Mouths this close to each other look the same, so they share one shape. */
 const mouthKey = (mouth: MouthShape) =>
   [mouth.width, mouth.curve, mouth.skew, mouth.open, mouth.billWidth, mouth.billHeight]
+    .concat(mouth.lift ?? 0, mouth.drop ?? 0, mouth.shift ?? 0)
     .map((value) => Math.round(value * 1000))
     .join()
 

@@ -2,14 +2,14 @@ import { useRef } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import './playbook-scroll-animation-subgrid.css'
+import './scroll-image-grid.css'
 
-import { PLAYBOOK_DEFAULT_IMAGES } from './playbook-scroll-animation-subgrid.data'
+import { SCROLL_IMAGE_GRID_DEFAULT_IMAGES } from './scroll-image-grid.data'
 import type {
-  PlaybookScrollAnimationSubgridImage,
-  PlaybookScrollAnimationSubgridProps,
-} from './playbook-scroll-animation-subgrid.types'
-import { usePlaybookScrollAnimationFallback } from './use-playbook-scroll-animation-fallback'
+  ScrollImageGridImage,
+  ScrollImageGridProps,
+} from './scroll-image-grid.types'
+import { useScrollImageGridFallback } from './use-scroll-image-grid-fallback'
 
 /** Photos per layer, outermost first; the next one is the centre photo. */
 const LAYER_SIZES = [6, 6, 2]
@@ -23,27 +23,27 @@ const DEFAULT_TITLE = (
   </>
 )
 
-type PhotoProps = { photo: PlaybookScrollAnimationSubgridImage; loading: 'lazy' | 'eager' }
+type PhotoProps = { photo: ScrollImageGridImage; loading: 'lazy' | 'eager' }
 
 function Photo({ photo: { src, alt, fit }, loading }: PhotoProps) {
   return <img src={src} alt={alt} data-fit={fit} loading={loading} />
 }
 
-export function PlaybookScrollAnimationSubgrid({
+export function ScrollImageGrid({
   theme = 'system',
   enhanced = true,
   stick = true,
   center = true,
   layers = true,
   stagger = 'range',
-  images = PLAYBOOK_DEFAULT_IMAGES,
+  images = SCROLL_IMAGE_GRID_DEFAULT_IMAGES,
   title = DEFAULT_TITLE,
   ending = 'fin.',
   className,
   style,
-}: PlaybookScrollAnimationSubgridProps) {
+}: ScrollImageGridProps) {
   const rootRef = useRef<HTMLDivElement>(null)
-  usePlaybookScrollAnimationFallback(rootRef, enhanced)
+  useScrollImageGridFallback(rootRef, enhanced)
 
   // Cycle through the given photos so a short list still fills every slot.
   const slots = Array.from({ length: IMAGE_SLOTS }, (_, index) => images[index % images.length])
@@ -56,7 +56,7 @@ export function PlaybookScrollAnimationSubgrid({
   return (
     <div
       ref={rootRef}
-      data-slot="playbook-scroll-animation-subgrid"
+      data-slot="scroll-image-grid"
       data-theme={theme}
       data-enhanced={enhanced ? 'true' : 'false'}
       data-stick={stick ? 'true' : 'false'}

@@ -1,0 +1,1 @@
+export { BuddyLipSyncPage } from './page'

@@ -58,6 +58,7 @@ export function createHead(materials: BuddyMaterials, hatDetail?: { coarse: bool
     hat,
     fuzz,
     bill,
+    mouth,
     eyes,
     setFace: (pose: Pick<RigPose, 'eyes' | 'mouth' | 'hat' | 'extras'>) => {
       brim.rotation.set(rad(HAT.tilt + pose.hat.pitch), 0, rad(-pose.hat.roll))

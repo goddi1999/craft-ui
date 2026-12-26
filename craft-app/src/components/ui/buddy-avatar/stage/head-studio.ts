@@ -17,7 +17,8 @@ import {
   type BuddyPalette,
 } from '@/components/ui/mushroom-buddy/stage'
 
-import type { AvatarMotion, GazePoint } from '../buddy-avatar.types'
+import { AVATAR_TURNS } from '../buddy-avatar.constants'
+import type { AvatarAngle, AvatarMotion, GazePoint } from '../buddy-avatar.types'
 import { gazeAt, trackPointer } from './gaze'
 
 export type HeadLook = {
@@ -26,6 +27,8 @@ export type HeadLook = {
   skin: BuddySkin
   eyeColor: BuddyEyeColor
   motion: AvatarMotion
+  /** Left out, it is seen from the front. */
+  angle?: AvatarAngle
   /** Where `follow` looks instead of at the mouse. */
   lookAt?: GazePoint
   /** Takes a new look at once, without easing over to it. */
@@ -99,7 +102,12 @@ function createHeadStudio() {
   const render = ({ canvas, look, rig, palette }: Portrait, x: number, y: number, size: number) => {
     const { body, ...face } = rig.pose(look.motion !== 'still')
     const turn = (degrees: number) => THREE.MathUtils.degToRad(degrees * CALM)
-    neck.rotation.set(turn(body.headPitch), turn(body.headYaw), turn(-body.headRoll - body.roll))
+    const side = THREE.MathUtils.degToRad(AVATAR_TURNS[look.angle ?? 'front'])
+    neck.rotation.set(
+      turn(body.headPitch),
+      turn(body.headYaw) + side,
+      turn(-body.headRoll - body.roll),
+    )
     neck.position.y = NECK + body.lift * 0.3
     head.setFace(face)
     // loose fibres are one pixel thin, which is too thick on a small picture

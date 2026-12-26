@@ -8,10 +8,11 @@ import type {
   BuddySkin,
 } from '@/components/ui/mushroom-buddy'
 
-import type { AVATAR_MOTIONS } from './buddy-avatar.constants'
+import type { AVATAR_ANGLES, AVATAR_MOTIONS } from './buddy-avatar.constants'
 import type { buddyAvatarVariants } from './buddy-avatar.variants'
 
 export type AvatarMotion = (typeof AVATAR_MOTIONS)[number]
+export type AvatarAngle = (typeof AVATAR_ANGLES)[number]
 
 /** A place in the window, in px, as in `clientX` and `clientY`. */
 export type GazePoint = { x: number; y: number }
@@ -28,6 +29,8 @@ export type BuddyAvatarProps = Omit<ComponentProps<'span'>, 'children' | 'color'
     skin?: BuddySkin
     /** `auto` is black on a light head and white on a dark one. @default 'auto' */
     eyeColor?: BuddyEyeColor
+    /** Seen from the front, half turned, or from the side. @default 'front' */
+    angle?: AvatarAngle
     /** Who this is, for screen readers. Pass '' when the name is written next to it. */
     label?: string
     /**

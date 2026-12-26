@@ -1,10 +1,12 @@
 import {
+  BuddyLipSyncPage,
   AccordionPage,
   CardFallPage,
+  StretchWordPage,
   BuddyJourneyPage,
   NodeTreePage,
   LiquidFillPage,
-  PlaybookScrollAnimationNursingPage,
+  ScrollImageGridNursingPage,
   BuddyVersusPage,
   BuddyVersusSelectPage,
   IslandNavPage,
@@ -246,7 +248,7 @@ RadarChartPage,
   TaskEditingHeatmapPage,
   TaskSubmissionScatterPage,
   TextRevealPage,
-  TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage,
+  ScrollImageGridPage,
   ThemeSwitch3DPage,
   TreemapPage,
   TreeMenuPage,
@@ -393,6 +395,26 @@ import { sortNewestFirst } from './gallery.utils'
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   {
+    slug: 'buddy-lip-sync',
+    addedAt: '2026-12-26T04:00',
+    title: 'Buddy Lip Sync',
+    description:
+      'The mushroom buddy says any text you paste: a mouth blended from twelve sliders for every sound, on a timeline with a playhead and live percentages. Seen from three angles, or taken apart into hat, head, eyes, bill and mouth.',
+    tech: 'React · Motion · three.js',
+    categories: ['animation', 'effects'],
+    page: BuddyLipSyncPage,
+  },
+  {
+    slug: 'stretch-word',
+    addedAt: '2026-12-26T03:00',
+    title: 'Stretch Word',
+    description:
+      'A highlighted word in a headline that keeps changing: the next one cuts in at the old width, letters squeezed or pulled, and springs to its own while the line follows.',
+    tech: 'React · Motion',
+    categories: ['animation', 'effects'],
+    page: StretchWordPage,
+  },
+  {
     slug: 'card-fall',
     addedAt: '2026-12-26T02:00',
     title: 'Card Fall',
@@ -473,14 +495,14 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     page: QuestionTourPage,
   },
   {
-    slug: 'playbook-scroll-animation-nursing',
+    slug: 'scroll-image-grid-nursing',
     addedAt: '2026-12-23T23:00',
-    title: 'Playbook Scroll, Nursing',
+    title: 'Scroll Image Grid, Nursing',
     description:
       'The playbook scroll as the opening of a nursing lesson: two held hands fill the screen, then shrink into a grid of skin, pressure ulcer, vessel and biopsy pictures.',
     tech: 'CSS · Subgrid',
     categories: ['scroll', 'layout'],
-    page: PlaybookScrollAnimationNursingPage,
+    page: ScrollImageGridNursingPage,
   },
   {
     slug: 'liquid-fill',
@@ -1101,14 +1123,14 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     page: FauxPipVideoPage,
   },
   {
-    slug: 'the-craft-of-ui-playbook-css-scroll-animation-w-subgrid',
+    slug: 'scroll-image-grid',
     addedAt: '2026-05-20T18:46',
-    title: 'Playbook Scroll Animation',
+    title: 'Scroll Image Grid',
     description:
       'A layered scroll demo that uses subgrid and scroll-linked animation to build a cinematic composition.',
     tech: 'CSS · Subgrid',
     categories: ['scroll', 'layout'],
-    page: TheCraftOfUiPlaybookCssScrollAnimationWSubgridPage,
+    page: ScrollImageGridPage,
   },
   {
     slug: 'you-can-select-things-styleable-select',
