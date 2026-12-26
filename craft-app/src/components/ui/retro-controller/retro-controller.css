@@ -1,0 +1,165 @@
+/*
+ * Colours of the retro controller and its landing card, scoped to the two components.
+ * Ramps first (one per hue, 50 to 950, in OKLCH), then roles that point at a step.
+ * Components use roles only. Contrast of every text pair is at least 4.5:1, see the demo docs.
+ */
+:where([data-slot='retro-controller'], [data-slot='retro-landing']) {
+  --retro-neutral-50: oklch(0.97 0.001 270);
+  --retro-neutral-100: oklch(0.94 0.001 270);
+  --retro-neutral-200: oklch(0.87 0.001 270);
+  --retro-neutral-300: oklch(0.79 0.001 270);
+  --retro-neutral-400: oklch(0.7 0.001 270);
+  --retro-neutral-500: oklch(0.62 0.001 270);
+  --retro-neutral-600: oklch(0.53 0.001 270);
+  --retro-neutral-700: oklch(0.45 0.001 270);
+  --retro-neutral-800: oklch(0.37 0.001 270);
+  --retro-neutral-900: oklch(0.28 0.001 270);
+  --retro-neutral-950: oklch(0.2 0.001 270);
+
+  --retro-blue-50: oklch(0.97 0.014 268);
+  --retro-blue-100: oklch(0.94 0.028 268);
+  --retro-blue-200: oklch(0.87 0.062 268);
+  --retro-blue-300: oklch(0.79 0.104 268);
+  --retro-blue-400: oklch(0.7 0.156 268);
+  --retro-blue-500: oklch(0.62 0.2 268);
+  --retro-blue-600: oklch(0.53 0.19 268);
+  --retro-blue-700: oklch(0.45 0.17 268);
+  --retro-blue-800: oklch(0.37 0.14 268);
+  --retro-blue-900: oklch(0.28 0.11 268);
+  --retro-blue-950: oklch(0.2 0.08 268);
+
+  --retro-red-50: oklch(0.97 0.013 27);
+  --retro-red-100: oklch(0.94 0.029 27);
+  --retro-red-200: oklch(0.87 0.069 27);
+  --retro-red-300: oklch(0.79 0.12 27);
+  --retro-red-400: oklch(0.7 0.189 27);
+  --retro-red-500: oklch(0.62 0.21 27);
+  --retro-red-600: oklch(0.53 0.199 27);
+  --retro-red-700: oklch(0.45 0.179 27);
+  --retro-red-800: oklch(0.37 0.147 27);
+  --retro-red-900: oklch(0.28 0.116 27);
+  --retro-red-950: oklch(0.2 0.084 27);
+
+  --retro-yellow-50: oklch(0.97 0.035 88);
+  --retro-yellow-100: oklch(0.94 0.069 88);
+  --retro-yellow-200: oklch(0.87 0.136 88);
+  --retro-yellow-300: oklch(0.79 0.162 88);
+  --retro-yellow-400: oklch(0.7 0.142 88);
+  --retro-yellow-500: oklch(0.62 0.125 88);
+  --retro-yellow-600: oklch(0.53 0.108 88);
+  --retro-yellow-700: oklch(0.45 0.091 88);
+  --retro-yellow-800: oklch(0.37 0.075 88);
+  --retro-yellow-900: oklch(0.28 0.059 88);
+  --retro-yellow-950: oklch(0.2 0.044 88);
+
+  --retro-green-50: oklch(0.97 0.043 160);
+  --retro-green-100: oklch(0.94 0.083 160);
+  --retro-green-200: oklch(0.87 0.12 160);
+  --retro-green-300: oklch(0.79 0.143 160);
+  --retro-green-400: oklch(0.7 0.15 160);
+  --retro-green-500: oklch(0.62 0.141 160);
+  --retro-green-600: oklch(0.53 0.12 160);
+  --retro-green-700: oklch(0.45 0.1 160);
+  --retro-green-800: oklch(0.37 0.083 160);
+  --retro-green-900: oklch(0.28 0.063 160);
+  --retro-green-950: oklch(0.2 0.048 160);
+
+  /* page */
+  --retro-page: var(--retro-neutral-100);
+  --retro-page-foreground: var(--retro-neutral-950);
+  --retro-muted-foreground: var(--retro-neutral-700);
+  --retro-nav: var(--retro-neutral-200);
+  --retro-nav-foreground: var(--retro-neutral-900);
+  --retro-action: var(--retro-neutral-50);
+  --retro-action-foreground: var(--retro-neutral-950);
+  --retro-border: var(--retro-neutral-300);
+  --retro-dot: var(--retro-neutral-300);
+  --retro-ring: var(--retro-blue-600);
+
+  /* controller: bone */
+  --retro-pad-body: var(--retro-neutral-200);
+  --retro-pad-ink: var(--retro-neutral-700);
+  --retro-pad-control: var(--retro-neutral-900);
+  --retro-pad-control-mark: var(--retro-neutral-700);
+  --retro-pad-face: var(--retro-neutral-800);
+  --retro-pad-face-ink: var(--retro-neutral-100);
+  --retro-pad-plate: var(--retro-neutral-200);
+
+  /* buttons: classic */
+  --retro-pad-x: var(--retro-blue-700);
+  --retro-pad-a: var(--retro-red-600);
+  --retro-pad-b: var(--retro-yellow-300);
+  --retro-pad-y: var(--retro-green-500);
+
+  /* states come from their base: darker on light, lighter on dark */
+  --retro-state: -1;
+  --retro-nav-hover: oklch(from var(--retro-nav) calc(l + 0.04 * var(--retro-state)) c h);
+  --retro-action-hover: oklch(from var(--retro-action) calc(l + 0.04 * var(--retro-state)) c h);
+}
+
+.dark :where([data-slot='retro-controller'], [data-slot='retro-landing']) {
+  --retro-page: var(--retro-neutral-900);
+  --retro-page-foreground: var(--retro-neutral-50);
+  --retro-muted-foreground: var(--retro-neutral-300);
+  --retro-nav: var(--retro-neutral-800);
+  --retro-nav-foreground: var(--retro-neutral-100);
+  --retro-action: var(--retro-neutral-800);
+  --retro-action-foreground: var(--retro-neutral-50);
+  --retro-border: var(--retro-neutral-700);
+  --retro-dot: var(--retro-neutral-800);
+  --retro-ring: var(--retro-blue-400);
+  --retro-state: 1;
+
+  --retro-pad-body: var(--retro-neutral-300);
+  --retro-pad-ink: var(--retro-neutral-800);
+  --retro-pad-plate: var(--retro-neutral-300);
+}
+
+:where([data-slot='retro-controller'], [data-slot='retro-landing'])[data-body='stone'] {
+  --retro-pad-body: var(--retro-neutral-400);
+  --retro-pad-ink: var(--retro-neutral-900);
+  --retro-pad-plate: var(--retro-neutral-300);
+}
+
+:where([data-slot='retro-controller'], [data-slot='retro-landing'])[data-body='graphite'] {
+  --retro-pad-body: var(--retro-neutral-800);
+  --retro-pad-ink: var(--retro-neutral-300);
+  --retro-pad-control: var(--retro-neutral-950);
+  --retro-pad-control-mark: var(--retro-neutral-700);
+  --retro-pad-face: var(--retro-neutral-900);
+  --retro-pad-face-ink: var(--retro-neutral-300);
+  --retro-pad-plate: var(--retro-neutral-700);
+}
+
+:where([data-slot='retro-controller'], [data-slot='retro-landing'])[data-buttons='soft'] {
+  --retro-pad-x: var(--retro-blue-400);
+  --retro-pad-a: var(--retro-red-400);
+  --retro-pad-b: var(--retro-yellow-200);
+  --retro-pad-y: var(--retro-green-300);
+}
+
+:where([data-slot='retro-controller'], [data-slot='retro-landing'])[data-buttons='mono'] {
+  --retro-pad-x: var(--retro-neutral-500);
+  --retro-pad-a: var(--retro-neutral-400);
+  --retro-pad-b: var(--retro-neutral-300);
+  --retro-pad-y: var(--retro-neutral-600);
+}
+
+/* The landing's blocks come in one after the other, once. Without motion they only fade. */
+[data-slot='retro-landing'][data-animated='true'] .retro-enter {
+  animation: retro-enter 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  animation-delay: calc(var(--retro-step, 0) * 60ms);
+}
+
+@keyframes retro-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='retro-landing'] .retro-enter {
+    animation: none;
+  }
+}

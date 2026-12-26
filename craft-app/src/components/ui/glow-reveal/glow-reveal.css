@@ -1,0 +1,110 @@
+/* The light over one block. `--glow` is the bright tone, `--glow-haze` the deeper one
+   around it, and `--glow-beam` the beam's width. */
+.glow-light {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glow-mist,
+.glow-outline,
+.glow-pane,
+.glow-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.glow-mist {
+  opacity: 0;
+  box-shadow:
+    0 0 32px 6px color-mix(in srgb, var(--glow-haze) 44%, transparent),
+    inset 0 0 28px 3px color-mix(in srgb, var(--glow-haze) 34%, transparent);
+}
+
+.glow-outline {
+  opacity: 0;
+  background: color-mix(in srgb, var(--glow-haze) 7%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--glow) 88%, transparent),
+    0 0 7px 1px color-mix(in srgb, var(--glow) 60%, transparent),
+    0 0 20px color-mix(in srgb, var(--glow-haze) 40%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--glow) 80%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--glow) 28%, transparent),
+    inset 0 0 44px color-mix(in srgb, var(--glow-haze) 18%, transparent);
+}
+
+.glow-pane {
+  overflow: hidden;
+}
+
+/* Only the edge of the box is painted: the inside is cut out of the mask. */
+.glow-ring {
+  inset: -1px;
+  padding: 2px;
+  overflow: hidden;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+.glow-beam {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--glow-beam, clamp(90px, 56cqw, 380px));
+  transform: translateX(-200%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--glow) 7%, transparent) 20%,
+    color-mix(in srgb, var(--glow) 24%, transparent) 38%,
+    color-mix(in srgb, var(--glow) 31%, transparent) 50%,
+    color-mix(in srgb, var(--glow) 24%, transparent) 62%,
+    color-mix(in srgb, var(--glow) 7%, transparent) 80%,
+    transparent
+  );
+}
+
+.glow-ring .glow-beam {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--glow) 80%, #fff) 50%,
+    transparent
+  );
+}
+
+.glow-ring[data-trace] {
+  opacity: 0;
+}
+
+.glow-bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  filter: blur(7px);
+}
+
+.glow-bloom .glow-ring {
+  inset: -6px;
+  padding: 12px;
+}
+
+.glow-comet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150cqmax;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    transparent 55%,
+    color-mix(in srgb, var(--glow) 35%, transparent) 78%,
+    var(--glow) 94%,
+    color-mix(in srgb, var(--glow) 55%, #fff) 99.6%,
+    transparent
+  );
+}

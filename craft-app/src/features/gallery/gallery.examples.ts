@@ -1,6 +1,12 @@
 import {
+  GlowDashboardPage,
+  SwarmDashboardPage,
+  LipTubePage,
+  HillScenePage,
+  RetroControllerPage,
   BuddyLipSyncPage,
   AccordionPage,
+  BuddyMarkPage,
   CardFallPage,
   StretchWordPage,
   BuddyJourneyPage,
@@ -395,6 +401,66 @@ import { sortNewestFirst } from './gallery.utils'
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   {
+    slug: 'swarm-dashboard',
+    addedAt: '2026-12-26T13:00',
+    title: 'Swarm Dashboard',
+    description:
+      'A dashboard that a crew of multiplayer cursors builds in front of you. They drag out the cards, type the text, snap it to a guide and copy finished cards before they correct them.',
+    tech: 'Canvas',
+    categories: ['effects', 'animation'],
+    page: SwarmDashboardPage,
+  },
+  {
+    slug: 'hill-scene',
+    addedAt: '2026-12-26T13:30',
+    title: 'Hill Scene',
+    description:
+      'Felt hills, knitted trees and cotton clouds, modelled in three.js to stand behind your content. Every hill, tree and cloud is an asset of its own, six themes recolour it, and on load the whole scene bounces up from back to front.',
+    tech: 'Three.js',
+    categories: ['media', 'effects', 'animation'],
+    page: HillScenePage,
+  },
+  {
+    slug: 'glow-dashboard',
+    addedAt: '2026-12-26T12:30',
+    title: 'Glow Dashboard',
+    description:
+      'An analytics dashboard that builds itself out of light. Every block glows, sharpens into its outline and is crossed by a beam while its content is wiped in: card by card, around the edges, or as one wave over the page.',
+    tech: 'WAAPI',
+    categories: ['effects', 'animation'],
+    page: GlowDashboardPage,
+  },
+  {
+    slug: 'lip-tube',
+    addedAt: '2026-12-26T02:30',
+    title: 'Lip Tube',
+    description:
+      'A lip gloss squeeze tube built in three.js from the numbers on its drawing. Pick a finish, see it from every side or on one sheet, as paint, clay or mesh, then twist it out of its cap, squeeze it or press it flat. Its bevelled tip drips, and the gloss is drawn out as a smear.',
+    tech: 'Three.js',
+    categories: ['media', 'animation'],
+    page: LipTubePage,
+  },
+  {
+    slug: 'retro-controller',
+    addedAt: '2026-12-26T02:20',
+    title: 'Retro Controller',
+    description:
+      'A 16-bit-style game pad in matt clay, built in three.js part by part, and a landing page that uses it as its navigation. Press the cross pad, the pills and the four buttons, see it tilted or taken apart; every colour is a CSS token.',
+    tech: 'Three.js',
+    categories: ['media', 'navigation', 'animation'],
+    page: RetroControllerPage,
+  },
+  {
+    slug: 'buddy-mark',
+    addedAt: '2026-12-26T04:00',
+    title: 'Buddy Mark',
+    description:
+      'The head of the mushroom buddy as a flat, matt mark in SVG: the same colours and seventeen faces as the toy, sharp at any size, and in one colour a logo.',
+    tech: 'React · SVG',
+    categories: ['media'],
+    page: BuddyMarkPage,
+  },
+  {
     slug: 'buddy-lip-sync',
     addedAt: '2026-12-26T04:00',
     title: 'Buddy Lip Sync',
@@ -639,7 +705,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-23T19:00',
     title: 'Buddy Versus',
     description:
-      'Two buddy heads on charge cards in their own colours: points are lost or won by a click or from outside, with shock on one face, joy on the other, and a jump or tears at the end. On two cards, together on one, on small ones, or in one line for a navigation bar, with batteries or with liquid that pours.',
+      'Two mushroom buddies against each other, on charge cards, in a navigation bar or on a scoreboard with a clock. Points by a click or from outside, one round or best of several.',
     tech: 'React · Motion · three.js',
     categories: ['animation', 'effects'],
     page: BuddyVersusPage,

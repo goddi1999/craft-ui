@@ -1,0 +1,35 @@
+/*
+ * The finished page is always in the DOM. A part that is not built yet only loses its paint, so
+ * nothing moves when it arrives, and screen readers can read the page from the start.
+ */
+[data-swarm-state='open'] {
+  pointer-events: none;
+}
+
+[data-swarm='box'][data-swarm-state] {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+[data-swarm='box'][data-swarm-state='open'] {
+  border-color: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+[data-swarm='text'][data-swarm-state='open'],
+[data-swarm='line'][data-swarm-state='open'] {
+  clip-path: inset(0 100% 0 0);
+}
+
+[data-swarm='media'][data-swarm-state='open'] {
+  clip-path: inset(0 0 100% 0);
+}
+
+[data-swarm='media'][data-swarm-state='built'] {
+  clip-path: inset(0);
+  transition: clip-path 600ms cubic-bezier(0.2, 0.75, 0.2, 1);
+}

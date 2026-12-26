@@ -1,0 +1,1 @@
+export { SwarmDashboardPage } from './page'

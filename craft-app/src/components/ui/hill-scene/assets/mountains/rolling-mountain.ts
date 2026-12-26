@@ -1,0 +1,51 @@
+import type { Paint } from '../paint'
+import { createMountain } from './create-mountain'
+
+/** The hill of the product sheet: a high round peak, a shoulder and a cream band over its front. */
+export const createRollingMountain = (paint: Paint) =>
+  createMountain(paint, {
+    name: 'mountain-rolling',
+    width: 220,
+    depth: 110,
+    ridge: [
+      [-110, 0],
+      [-102, 20],
+      [-85, 56],
+      [-67, 90],
+      [-47, 114],
+      [-22, 125],
+      [2, 121],
+      [24, 102],
+      [44, 80],
+      [62, 68],
+      [80, 58],
+      [97, 37],
+      [106, 17],
+      [110, 0],
+    ],
+    band: [
+      [-104, -8],
+      [-95, 14],
+      [-80, 46],
+      [-62, 76],
+      [-42, 94],
+      [-18, 97],
+      [4, 84],
+      [26, 62],
+      [48, 51],
+      [68, 46],
+      [86, 31],
+      [101, -8],
+      [84, -8],
+      [76, 15],
+      [60, 26],
+      [38, 29],
+      [18, 40],
+      [-2, 59],
+      [-24, 70],
+      [-44, 64],
+      [-62, 42],
+      [-74, 16],
+      [-82, -8],
+    ],
+  })

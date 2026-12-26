@@ -1,0 +1,1 @@
+export { BuddyMarkPage } from './page'
