@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import type { VersusSideProps } from './buddy-versus.types'
 import { toClickLabel } from './buddy-versus.utils'
 import { PointsPop } from './PointsPop'
+import { RoundPips } from './RoundPips'
 import { VersusHead } from './VersusHead'
 import { VersusLiquid } from './VersusLiquid'
 
@@ -19,6 +20,7 @@ export function VersusCorner({
   orientation,
   expression,
   outcome,
+  rounds,
   change,
   interactive,
   disabled,
@@ -94,6 +96,15 @@ export function VersusCorner({
           lost && '*:opacity-50',
         )}
       />
+      {rounds ? (
+        <RoundPips
+          rounds={rounds}
+          name={player.name}
+          color={player.color}
+          mirrored={side === 1}
+          className="mt-4"
+        />
+      ) : null}
       {interactive ? (
         <button
           type="button"

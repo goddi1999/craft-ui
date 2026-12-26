@@ -1,6 +1,7 @@
 import { DemoControlLabel } from '@/components/shared/demo-controls'
 import {
   SPEECH_BUBBLE_TONES,
+  speechBubbleToneStyle,
   speechBubbleVariants,
   type SpeechBubbleTone,
 } from '@/components/ui/speech-bubble'
@@ -26,6 +27,7 @@ export function ToneSwatches({ value, onChange }: ToneSwatchesProps) {
             aria-label={tone}
             title={tone}
             onClick={() => onChange(tone)}
+            style={speechBubbleToneStyle(tone)}
             className={cn(
               speechBubbleVariants({ tone }),
               'size-6 rounded-full bg-(--speech-bubble-bg) ring-1 ring-black/10 ring-inset transition-transform duration-150 ease-out outline-none active:scale-90 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:active:scale-100',

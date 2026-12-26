@@ -1,10 +1,12 @@
 import * as THREE from 'three'
 
 import type { RigPose } from '../motion/rig'
+import type { PopPose } from '../motion/shock-take'
 import type { BuddyMaterials } from '../stage/materials'
 import { HAT, headGeometry, hatGeometry } from './body'
 import { createExtras } from './extras'
 import { createBill, createEye, createMouth, type Side } from './face'
+import { createPopEyes } from './pop-eyes'
 
 const rad = THREE.MathUtils.degToRad
 const turned = new THREE.Quaternion()
@@ -52,6 +54,8 @@ export function createHead(materials: BuddyMaterials, hatDetail?: { coarse: bool
   object.add(bill)
   const extras = createExtras(materials)
   object.add(extras.object)
+  const popEyes = createPopEyes(materials, SIDES)
+  object.add(popEyes.object)
 
   return {
     object,
@@ -60,8 +64,11 @@ export function createHead(materials: BuddyMaterials, hatDetail?: { coarse: bool
     bill,
     mouth,
     eyes,
-    setFace: (pose: Pick<RigPose, 'eyes' | 'mouth' | 'hat' | 'extras'>) => {
+    setFace: (pose: Pick<RigPose, 'eyes' | 'mouth' | 'hat' | 'extras'> & { pop?: PopPose }) => {
       brim.rotation.set(rad(HAT.tilt + pose.hat.pitch), 0, rad(-pose.hat.roll))
+      // in a shock take the hat leaves the head and the eyes come out on stalks
+      brim.position.y = HAT.y + (pose.pop?.hatLift ?? 0)
+      popEyes.set(pose.pop)
       eyes.forEach(({ shape }, i) => shape(pose.eyes[i]))
       billShape.shape(pose.mouth)
       mouthShape.shape(pose.mouth)

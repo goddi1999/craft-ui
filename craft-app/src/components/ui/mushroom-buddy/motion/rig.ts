@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import type { EyeShape } from '../model/face'
 import type { BuddyExpression, BuddyWalk } from '../mushroom-buddy.types'
 import { moodOf, type BodyPose, type BuddyPose, type Effects, type Motion } from './expressions'
+import { createShockTake } from './shock-take'
 import { walkOf } from './walks'
 
 /** The body is a soft toy: it overshoots a little. The face only eases. */
@@ -79,6 +80,8 @@ export function createRig(first: BuddyExpression) {
   let walking = 0
   /** A performance: a body that is shown as it is, instead of the mood's and the walk's. */
   let act: BodyPose | null = null
+  /** The shock take, played over whatever else it does. */
+  const take = createShockTake()
 
   const advanceWalk = (delta: number) => {
     if (walk !== 'none' && !shares.has(walk)) {
@@ -126,6 +129,13 @@ export function createRig(first: BuddyExpression) {
       // a new mood starts its movement from the beginning, eyes open
       seconds = 0
       blinkClock = BLINK.length + Math.random() * (BLINK.every / 2)
+      take.cancel()
+    },
+    /** Plays the shock take from its start; `done` is called when it has played to its end. */
+    shock: (done?: () => void) => {
+      // no blink until it is over
+      blinkClock = BLINK.length
+      take.play(done)
     },
     setWalk: (next: BuddyWalk, speed = 1) => {
       walk = next
@@ -139,6 +149,7 @@ export function createRig(first: BuddyExpression) {
     settle: () => {
       Object.assign(current, structuredClone(mood.pose))
       for (const key of keysOf(speed)) speed[key] = 0
+      take.stop()
       shares.clear()
       walking = 0
       if (walk === 'sit' || walk === 'lie') {
@@ -156,7 +167,7 @@ export function createRig(first: BuddyExpression) {
       seconds += delta
       blinkClock += delta
       const { body: extra = {}, mouth: lips = {}, look = [0, 0] } = movement ?? mood.motion(seconds)
-      let gap = 0
+      let gap = take.step(delta) ? 1 : 0
 
       for (const key of keysOf(current.body)) {
         const target = mood.pose.body[key] + (extra[key] ?? 0)
@@ -199,13 +210,13 @@ export function createRig(first: BuddyExpression) {
       const breath = alive
         ? Math.sin((seconds / BREATH.period) * Math.PI * 2) * BREATH.depth * (act ? 0 : 1 - walking)
         : 0
-      return {
+      return take.apply({
         body: { ...shown, squash: shown.squash + breath },
         eyes: current.eyes.map((eye) => shut(eye, blink)) as [EyeShape, EyeShape],
         mouth: current.mouth,
         hat,
         extras: { ...current.effects, seconds },
-      }
+      })
     },
   }
 }

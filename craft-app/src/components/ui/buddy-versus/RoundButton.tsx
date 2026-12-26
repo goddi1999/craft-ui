@@ -1,18 +1,27 @@
-import { RotateCcw } from 'lucide-react'
+import { ArrowRight, RotateCcw } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-type RematchButtonProps = {
+const KINDS = {
+  next: { label: 'Next round', Icon: ArrowRight },
+  rematch: { label: 'Rematch', Icon: RotateCcw },
+} as const
+
+type RoundButtonProps = {
+  /** On to the next round, or the whole match again. */
+  kind: keyof typeof KINDS
   /** Round, for the small variants; it can be hit a little outside its edge as well. */
   iconOnly?: boolean
   onClick: () => void
 }
 
-export function RematchButton({ iconOnly = false, onClick }: RematchButtonProps) {
+export function RoundButton({ kind, iconOnly = false, onClick }: RoundButtonProps) {
+  const { label, Icon } = KINDS[kind]
+
   return (
     <button
       type="button"
-      aria-label="Rematch"
+      aria-label={label}
       onClick={onClick}
       className={cn(
         'relative z-20 inline-flex items-center justify-center gap-2 rounded-full bg-foreground text-sm font-medium text-background',
@@ -20,8 +29,8 @@ export function RematchButton({ iconOnly = false, onClick }: RematchButtonProps)
         iconOnly ? 'size-9 ring-1 ring-background/20 after:absolute after:-inset-1' : 'h-10 px-4',
       )}
     >
-      <RotateCcw aria-hidden className="size-4" />
-      {iconOnly ? null : 'Rematch'}
+      <Icon aria-hidden className="size-4" />
+      {iconOnly ? null : label}
     </button>
   )
 }

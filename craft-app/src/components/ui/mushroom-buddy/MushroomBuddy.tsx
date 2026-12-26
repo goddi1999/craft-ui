@@ -38,12 +38,14 @@ const PAPER = [100, 20]
 
 /**
  * A vinyl toy in a round woollen hat, modelled in three.js from a handful of simple shapes. It has
- * sixteen moods, walks on the spot in five ways, sits or lies down, and can turn into the
- * blueprint of those shapes.
+ * seventeen moods, one of them a shock take, walks on the spot in five ways, sits or lies down,
+ * and can turn into the blueprint of those shapes.
  * Drag it, or use the arrow keys, to turn it.
  */
 export function MushroomBuddy({
   expression = 'happy',
+  replay,
+  onShockEnd,
   walk = 'none',
   pace = 1,
   color = 'amber',
@@ -105,6 +107,11 @@ export function MushroomBuddy({
   useEffect(() => stage?.setColors(color, skin, eyeColor), [stage, color, skin, eyeColor])
   useEffect(() => stage?.setAnimated(alive), [stage, alive])
   useEffect(() => stage?.setExpression(expression), [stage, expression])
+  const ended = useEffectEvent(() => onShockEnd?.())
+  useEffect(() => {
+    // not the buddy that arrives shocked: only a change sets the take off
+    if (expression === 'shocked' && settled.current === stage) stage?.shock(() => ended())
+  }, [stage, expression, replay])
   useEffect(() => stage?.setWalk(walk, pace), [stage, walk, pace])
   useEffect(() => stage?.setTheme(theme), [stage, theme])
   useEffect(() => stage?.setBlueprint(look === 'blueprint', over(SWEEP)), [stage, look])

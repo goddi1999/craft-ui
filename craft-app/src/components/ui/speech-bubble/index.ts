@@ -13,6 +13,7 @@ export type {
 } from './speech-bubble.types'
 export {
   SPEECH_BUBBLE_TONES,
+  speechBubbleToneStyle,
   speechBubbleVariants,
   type SpeechBubbleTone,
 } from './speech-bubble-variants'

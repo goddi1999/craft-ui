@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 
+import { MARK_INKS, SURFACE_DARKS } from '@/lib/colors'
+
 import { BUDDY_ACCENT, BUDDY_SKINS } from '../mushroom-buddy.constants'
 import type { BuddyColor, BuddyEyeColor, BuddySkin } from '../mushroom-buddy.types'
 import { createFuzz, createWool } from './wool'
@@ -38,12 +40,11 @@ const readHex = (into: THREE.Vector3, hex: string) => {
 /** True black swallows every shadow, so as surfaces the darkest colours are lighter. */
 const SURFACES: Record<BuddySkin, string> = {
   ...BUDDY_SKINS,
-  ink: '#3b3b3f',
-  charcoal: '#57575f',
+  ...SURFACE_DARKS,
 }
 const surfaceColor = (color: BuddySkin) => new THREE.Color(SURFACES[color])
 
-const EYES = { white: '#ffffff', black: '#1c1c1f' } as const
+const EYES = MARK_INKS
 
 const brightness = ({ r, g, b }: THREE.Color) => r * 0.2126 + g * 0.7152 + b * 0.0722
 

@@ -1,7 +1,22 @@
 import type { BuddyExpression } from '@/components/ui/mushroom-buddy'
 
-import { FULL, type KICKS } from './buddy-versus.constants'
-import type { Outcome, Side, VersusChange, VersusLevels } from './buddy-versus.types'
+import { FULL, VERSUS_BOARDS, type KICKS } from './buddy-versus.constants'
+import type {
+  Outcome,
+  RoundResult,
+  Side,
+  VersusBoardVariant,
+  VersusChange,
+  VersusLevels,
+  VersusVariant,
+} from './buddy-versus.types'
+
+export const isBoard = (variant: VersusVariant): variant is VersusBoardVariant =>
+  (VERSUS_BOARDS as readonly string[]).includes(variant)
+
+/** Seconds as on a scoreboard: 75 is "01:15". */
+export const toClock = (seconds: number) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 
 export const otherSide = (side: Side): Side => (side === 0 ? 1 : 0)
 
@@ -29,9 +44,28 @@ export const toPointsLabel = (points: number) => `${points < 0 ? '−' : '+'}${M
 export const toClickLabel = (name: string, points: number) =>
   `${name}, ${points < 0 ? 'minus' : 'plus'} ${Math.abs(points)} percent`
 
-export const outcomeOf = (own: number, other: number): Outcome => {
-  if (own === 0) return 'lost'
-  return other === 0 ? 'won' : 'open'
+/** At 0 % a player has lost the round. Once the time is up, the one that is ahead has won it. */
+export function roundResultOf([left, right]: VersusLevels, timeUp: boolean): RoundResult {
+  if (left !== 0 && right !== 0 && !timeUp) return null
+  if (left === right) return 'draw'
+  return left > right ? 0 : 1
+}
+
+/** How many of `rounds` win the match: two of three. */
+export const winsNeeded = (rounds: number) => Math.floor(rounds / 2) + 1
+
+/**
+ * Where the match stands after the rounds before and the current one. It ends as soon as one
+ * player cannot be caught up with, or after the last round, which can leave a draw.
+ */
+export function standingOf(past: readonly RoundResult[], current: RoundResult, rounds: number) {
+  const results = current === null ? past : [...past, current]
+  const wins = [0, 1].map((side) => results.filter((result) => result === side).length)
+  const [left, right] = wins
+  const over =
+    current !== null && (Math.max(left, right) >= winsNeeded(rounds) || results.length >= rounds)
+  const winner: RoundResult = !over ? null : left === right ? 'draw' : left > right ? 0 : 1
+  return { results, wins, over, winner }
 }
 
 /** The face right after a change: the own one counts first, then what happened to the other. */
@@ -48,10 +82,10 @@ export function kickOf(own: number | null, other: number | null): keyof typeof K
   return null
 }
 
-/** The face between two changes: it knows the score. */
-export function moodOf(own: number, other: number): BuddyExpression {
-  if (own === 0) return 'teary'
-  if (other === 0) return 'laugh'
+/** The face between two changes: it knows the score, and how the match ended. */
+export function moodOf(own: number, other: number, outcome: Outcome): BuddyExpression {
+  if (outcome === 'lost') return 'teary'
+  if (outcome === 'won') return 'laugh'
   if (own <= 30 && own <= other) return 'pleading'
   if (own < other) return 'angry'
   return own > other ? 'smug' : 'happy'

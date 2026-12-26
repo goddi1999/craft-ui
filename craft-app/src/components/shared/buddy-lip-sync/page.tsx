@@ -10,11 +10,15 @@ import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   LIP_SYNC_ANGLES,
+  LIP_SYNC_BUBBLE_CONTENTS,
+  LIP_SYNC_BUBBLE_SIZES,
   LIP_SYNC_BUBBLES,
   LIP_SYNC_PARTS,
   LipSyncEditor,
   type LipSyncAngle,
+  type LipSyncBubbleContent,
   type LipSyncBubbleKind,
+  type LipSyncBubbleSize,
   type LipSyncPart,
 } from '@/components/ui/buddy-lip-sync'
 import {
@@ -24,6 +28,7 @@ import {
   type BuddyExpression,
   type BuddySkin,
 } from '@/components/ui/mushroom-buddy'
+import type { SpeechBubbleTone } from '@/components/ui/speech-bubble'
 
 const STAGES = {
   yellow: '#f6c92f',
@@ -53,7 +58,17 @@ const BUBBLE_NAMES: Record<LipSyncBubbleKind, string> = {
   words: 'Words',
   morph: 'Morphing',
 }
-const BUBBLE_SIDES = ['left', 'right'] as const
+/** Some of the bubble's tones, as the dots of the panel. */
+const BUBBLE_COLORS = {
+  blue: '#3b93f0',
+  purple: '#8b5cf6',
+  pink: '#e152b0',
+  red: '#e8483f',
+  green: '#3ecf8e',
+  ink: '#0a0a0c',
+} as const satisfies Partial<Record<SpeechBubbleTone, string>>
+const BUBBLE_SIDES = ['auto', 'left', 'right'] as const
+const BUBBLE_SIZES = Object.keys(LIP_SYNC_BUBBLE_SIZES) as LipSyncBubbleSize[]
 
 const PART_NAMES: Record<LipSyncPart, string> = {
   hat: 'Hat',
@@ -66,7 +81,11 @@ const PART_NAMES: Record<LipSyncPart, string> = {
 const DEFAULTS = {
   angle: 'front' as LipSyncAngle,
   bubble: 'words' as LipSyncBubbleKind,
-  bubbleSide: 'right' as (typeof BUBBLE_SIDES)[number],
+  bubbleSide: 'auto' as (typeof BUBBLE_SIDES)[number],
+  bubbleTone: 'blue' as keyof typeof BUBBLE_COLORS,
+  bubbleSize: 'md' as LipSyncBubbleSize,
+  bubbleContent: 'line' as LipSyncBubbleContent,
+  controls: true,
   apart: false,
   hat: true,
   head: true,
@@ -116,10 +135,35 @@ const PROPS: DemoPropDoc[] = [
       'LipSyncEditor: a speech bubble with the line being said. words marks the current word; morph springs to the size of each new line. LipSyncBubble is the same bubble on its own.',
   },
   {
-    name: 'bubbleSide / bubbleTone',
-    type: "'left' | 'right' / SpeechBubbleTone",
-    default: "'right' / 'default'",
-    description: 'LipSyncEditor: the side of the head the bubble is on, and its colour.',
+    name: 'bubbleSide',
+    type: "'auto' | 'left' | 'right'",
+    default: "'auto'",
+    description:
+      'LipSyncEditor: the side of the mouth the bubble hangs on. auto takes the side the face looks to.',
+  },
+  {
+    name: 'bubbleTone',
+    type: 'SpeechBubbleTone',
+    default: "'blue'",
+    description: 'LipSyncEditor: the background colour of the bubble; the text stays readable.',
+  },
+  {
+    name: 'bubbleSize / bubbleContent',
+    type: "'sm' | 'md' | 'lg' / 'line' | 'word'",
+    default: "'md' / 'line'",
+    description: 'LipSyncEditor: how big the text is, and whether it shows the line or one word.',
+  },
+  {
+    name: 'controls',
+    type: 'boolean',
+    default: 'true',
+    description:
+      'LipSyncEditor: the words, timeline and sliders. Without them a press on the stage plays and pauses.',
+  },
+  {
+    name: 'onMouthMove',
+    type: '(spot: MouthSpot) => void',
+    description: 'BuddyLipSync: where the mouth is in the picture, for things that follow it.',
   },
   {
     name: 'angle',
@@ -201,6 +245,10 @@ export function BuddyLipSyncPage() {
     props: {
       bubble: values.bubble,
       bubbleSide: values.bubbleSide,
+      bubbleTone: values.bubbleTone,
+      bubbleSize: values.bubbleSize,
+      bubbleContent: values.bubbleContent,
+      controls: values.controls,
       angle: values.angle,
       apart: values.apart,
       speed: values.speed,
@@ -238,13 +286,38 @@ export function BuddyLipSyncPage() {
             format={(option) => BUBBLE_NAMES[option]}
           />
           {values.bubble === 'none' ? null : (
-            <DemoControlGroup
-              title="Bubble side"
-              options={BUBBLE_SIDES}
-              value={values.bubbleSide}
-              onChange={(next) => settings.set('bubbleSide', next)}
-            />
+            <>
+              <DemoControlGroup
+                title="Bubble side"
+                options={BUBBLE_SIDES}
+                value={values.bubbleSide}
+                onChange={(next) => settings.set('bubbleSide', next)}
+              />
+              <DemoControlGroup
+                title="Bubble size"
+                options={BUBBLE_SIZES}
+                value={values.bubbleSize}
+                onChange={(next) => settings.set('bubbleSize', next)}
+              />
+              <DemoControlGroup
+                title="Bubble text"
+                options={LIP_SYNC_BUBBLE_CONTENTS}
+                value={values.bubbleContent}
+                onChange={(next) => settings.set('bubbleContent', next)}
+              />
+              <DemoSwatches
+                label="Bubble colour"
+                colors={BUBBLE_COLORS}
+                value={values.bubbleTone}
+                onChange={(next) => settings.set('bubbleTone', next)}
+              />
+            </>
           )}
+          <DemoSwitch
+            label="Studio controls"
+            checked={values.controls}
+            onCheckedChange={(next) => settings.set('controls', next)}
+          />
           <DemoSwitch
             label="Take apart"
             checked={values.apart}
@@ -317,6 +390,10 @@ export function BuddyLipSyncPage() {
       <LipSyncEditor
         bubble={values.bubble}
         bubbleSide={values.bubbleSide}
+        bubbleTone={values.bubbleTone}
+        bubbleSize={values.bubbleSize}
+        bubbleContent={values.bubbleContent}
+        controls={values.controls}
         angle={values.angle}
         onAngleChange={(next) => settings.set('angle', next)}
         apart={values.apart}

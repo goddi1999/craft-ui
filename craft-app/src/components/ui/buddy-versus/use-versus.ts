@@ -1,13 +1,21 @@
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState } from 'react'
 
 import { REACTION_MS, START } from './buddy-versus.constants'
-import type { BuddyVersusProps, Side, VersusChange } from './buddy-versus.types'
+import type {
+  BuddyVersusProps,
+  Outcome,
+  RoundResult,
+  Side,
+  VersusChange,
+  VersusPhase,
+} from './buddy-versus.types'
+import { useMatchClock } from './use-match-clock'
 import {
   isOver,
-  otherSide,
-  outcomeOf,
   pointsBetween,
+  roundResultOf,
   sameLevels,
+  standingOf,
   withPoints,
 } from './buddy-versus.utils'
 
@@ -16,7 +24,14 @@ const NO_CHANGE: VersusChange = { count: 0, points: [null, null] }
 
 type UseVersusOptions = Pick<
   BuddyVersusProps,
-  'players' | 'levels' | 'defaultLevels' | 'onLevelsChange' | 'onWin' | 'actionsRef'
+  | 'players'
+  | 'levels'
+  | 'defaultLevels'
+  | 'onLevelsChange'
+  | 'onWin'
+  | 'actionsRef'
+  | 'duration'
+  | 'rounds'
 >
 
 /**
@@ -30,19 +45,39 @@ export function useVersus({
   onLevelsChange,
   onWin,
   actionsRef,
+  duration,
+  rounds = 1,
 }: UseVersusOptions) {
   const [ownLevels, setOwnLevels] = useState(defaultLevels)
   const levels = levelsProp ?? ownLevels
 
+  // the clock waits for the first point, and starts again with every start of a round
+  const [started, setStarted] = useState(false)
+  const [starts, setStarts] = useState(0)
+  const seconds = useMatchClock(duration, started && !isOver(levels), starts)
+  const timeUp = seconds === 0
+
+  // the rounds before this one; the running one follows from the levels and the clock
+  const [past, setPast] = useState<readonly RoundResult[]>([])
+  const [asked, setAsked] = useState<'next' | 'rematch' | null>(null)
+
   const [seen, setSeen] = useState(levels)
   const [change, setChange] = useState(NO_CHANGE)
-  if (!sameLevels(seen, levels)) {
-    const fresh = isOver(seen) && sameLevels(levels, defaultLevels)
+  const atStart = sameLevels(levels, defaultLevels)
+  const changed = !sameLevels(seen, levels)
+  // a parent that sets the levels back after the end starts a round as well
+  if (atStart && (asked !== null || (changed && (isOver(seen) || timeUp)))) {
+    const before = standingOf(past, roundResultOf(seen, timeUp), rounds)
+    setPast(asked === 'rematch' || before.over ? [] : before.results)
+    setAsked(null)
+    setStarted(false)
+    setStarts(starts + 1)
     setSeen(levels)
-    setChange({
-      count: change.count + 1,
-      points: fresh ? NO_CHANGE.points : pointsBetween(seen, levels),
-    })
+    setChange({ count: change.count + 1, points: NO_CHANGE.points })
+  } else if (changed) {
+    setSeen(levels)
+    setStarted(true)
+    setChange({ count: change.count + 1, points: pointsBetween(seen, levels) })
   }
 
   const [settled, setSettled] = useState(change.count)
@@ -66,7 +101,7 @@ export function useVersus({
 
   const changeBy = (side: Side, points: number) => {
     const from = latest.current
-    if (points === 0 || (isOver(from) && points < 0)) return
+    if (points === 0 || timeUp || (isOver(from) && points < 0)) return
     const next = withPoints(from, side, points)
     if (sameLevels(from, next)) {
       // full already: nothing to add, but the buddy still answers
@@ -76,32 +111,52 @@ export function useVersus({
     commit(next)
   }
 
-  const rematch = () => commit(defaultLevels)
+  const result = roundResultOf(levels, timeUp)
+  const standing = standingOf(past, result, rounds)
+  const phase: VersusPhase = standing.over ? 'over' : result === null ? 'running' : 'round-over'
+
+  const start = (kind: 'next' | 'rematch') => {
+    setAsked(kind)
+    commit(defaultLevels)
+  }
+  const rematch = () => start('rematch')
+  const nextRound = () => {
+    if (phase === 'round-over') start('next')
+  }
 
   useImperativeHandle(actionsRef, () => ({
     change: (playerId, points) => {
       const side = SIDES.find((index) => players[index].id === playerId)
       if (side !== undefined) changeBy(side, points)
     },
+    nextRound,
     rematch,
   }))
 
-  const winnerSide = SIDES.find(
-    (side) => outcomeOf(levels[side], levels[otherSide(side)]) === 'won',
-  )
-  const winner = winnerSide === undefined ? null : players[winnerSide]
+  const winner = typeof standing.winner === 'number' ? players[standing.winner] : null
   const announce = useEffectEvent(() => {
     if (winner) onWin?.(winner)
   })
   useEffect(() => announce(), [winner?.id])
 
+  // in the end the faces are about the match, not about its last round
+  const decided = standing.over ? standing.winner : result
+  const outcomeOf = (side: Side): Outcome =>
+    typeof decided !== 'number' ? 'open' : decided === side ? 'won' : 'lost'
+
   return {
     levels,
     change,
     reacting: settled !== change.count,
-    over: isOver(levels),
-    winner,
+    phase,
+    round: phase === 'running' ? past.length + 1 : standing.results.length,
+    wins: standing.wins,
+    seconds,
+    /** Who won what just ended, null for a draw or while it runs. */
+    decidedBy: typeof decided === 'number' ? players[decided] : null,
+    outcomeOf,
     changeBy,
+    nextRound,
     rematch,
   }
 }

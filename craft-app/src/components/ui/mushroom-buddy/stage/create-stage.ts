@@ -24,6 +24,8 @@ const FRAME = { middle: 2.3, height: 5.6, width: 4.4, sheetWidth: 4.4 } as const
 const DRAG = 0.4
 const GLIDE = 0.93
 const MAX_STEP = 1 / 30
+/** Seconds the calm face of a shock is shown where nothing may move. */
+const CALM_SHOCK = 1.2
 
 type Angle = { turn: number; lift: number }
 const ANGLES: Record<Exclude<BuddyView, 'sheet'>, Angle> = {
@@ -199,6 +201,7 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
 
   // --- dragging --------------------------------------------------------------------------------
   let drag: { id: number; x: number; y: number } | null = null
+  let calm = 0
   let throwing = { x: 0, y: 0 }
   let glideFrame = 0
   const turnBy = (dx: number, dy: number) => {
@@ -240,8 +243,16 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
   return {
     turnBy,
     setExpression: (next: BuddyExpression) => {
+      window.clearTimeout(calm)
       rig.setExpression(next)
       if (!alive) rig.settle()
+      invalidate()
+    },
+    /** Plays the shock take; where nothing may move, the stunned face is all there is. */
+    shock: (done: () => void) => {
+      window.clearTimeout(calm)
+      if (alive) rig.shock(done)
+      else calm = window.setTimeout(done, CALM_SHOCK * 1000)
       invalidate()
     },
     setWalk: (walk: BuddyWalk, pace: number) => {
@@ -294,6 +305,7 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
       })
     },
     dispose: () => {
+      window.clearTimeout(calm)
       cancelAnimationFrame(frame)
       cancelAnimationFrame(glideFrame)
       Object.values(running).forEach((item) => item.stop())

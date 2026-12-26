@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/mushroom-buddy/stage'
 
 import { ANGLE_TURNS } from '../buddy-lip-sync.constants'
-import type { LipSyncAngle, LipSyncPart, MouthValues } from '../buddy-lip-sync.types'
+import type { LipSyncAngle, LipSyncPart, MouthSpot, MouthValues } from '../buddy-lip-sync.types'
 import { eyeWith, headWith, mouthOf } from './mouth'
 
 const FIELD_OF_VIEW = 16
@@ -54,6 +54,7 @@ type StageOptions = {
   /** The mouth to draw now; asked for once a picture. */
   read: () => MouthValues
   onFrame: (values: MouthValues) => void
+  onMouthMove: (spot: MouthSpot) => void
 }
 
 export type LipSyncStage = ReturnType<typeof createLipSyncStage>
@@ -62,7 +63,14 @@ export type LipSyncStage = ReturnType<typeof createLipSyncStage>
  * The head of the mushroom buddy with a mouth that is set from outside. Animated and on screen it
  * draws every frame, otherwise only after `invalidate`. Throws when the browser has no WebGL.
  */
-export function createLipSyncStage({ host, expression, angle, read, onFrame }: StageOptions) {
+export function createLipSyncStage({
+  host,
+  expression,
+  angle,
+  read,
+  onFrame,
+  onMouthMove,
+}: StageOptions) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -130,6 +138,23 @@ export function createLipSyncStage({ host, expression, angle, read, onFrame }: S
     )
   }
 
+  const box = new THREE.Box3()
+  const point = new THREE.Vector3()
+  const toPicture = (x: number, y: number, z: number) => {
+    point.set(x, y, z).project(camera)
+    return { x: ((point.x + 1) / 2) * size.width, y: ((1 - point.y) / 2) * size.height }
+  }
+  /** The bill and the mouth on it, as they stand in the picture just drawn. */
+  const locate = (): MouthSpot => {
+    const { min, max } = box.setFromObject(head.bill)
+    const corners = [min.x, max.x].flatMap((x) =>
+      [min.y, max.y].flatMap((y) => [min.z, max.z].map((z) => toPicture(x, y, z).x)),
+    )
+    const middle = box.setFromObject(head.mouth).getCenter(point)
+    const { y } = toPicture(middle.x, middle.y, middle.z)
+    return { left: Math.min(...corners), right: Math.max(...corners), y, ...size }
+  }
+
   const draw = (said: MouthValues) => {
     if (!size.width || !size.height) return
     const values = apart > 0 ? { ...said, jaw: Math.max(said.jaw, APART_JAW * apart) } : said
@@ -146,6 +171,7 @@ export function createLipSyncStage({ host, expression, angle, read, onFrame }: S
     aim()
     renderer.render(scene, camera)
     onFrame(said)
+    onMouthMove(locate())
   }
 
   let frame = 0

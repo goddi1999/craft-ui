@@ -1,14 +1,18 @@
 import { BounceNumber } from '@/components/ui/charge-card'
 import { cn } from '@/lib/utils'
 
-import type { VersusLabels, VersusSideProps, VersusVariant } from './buddy-versus.types'
+import type {
+  VersusBoardVariant,
+  VersusLabels,
+  VersusSideProps,
+  VersusVariant,
+} from './buddy-versus.types'
 import { toClickLabel } from './buddy-versus.utils'
+import { MeterRow } from './MeterRow'
 import { PointsPop } from './PointsPop'
 import { VersusHead } from './VersusHead'
-import { VersusLiquid } from './VersusLiquid'
-import { VersusMeter } from './VersusMeter'
 
-type StripSize = Exclude<VersusVariant, 'card'>
+type StripSize = Exclude<VersusVariant, 'card' | VersusBoardVariant>
 
 type StripClasses = {
   root: string
@@ -64,6 +68,7 @@ export function VersusStrip({
   points,
   expression,
   outcome,
+  rounds,
   change,
   interactive,
   disabled,
@@ -81,7 +86,6 @@ export function VersusStrip({
   // side by side, the right player faces the left one
   const mirrored = side === 1 && !stacked
   const row = mirrored && 'flex-row-reverse'
-  const meterProps = { name: player.name, color: player.color, level, mirrored }
   const showsPoints = reacting && change.points[side] !== null
 
   return (
@@ -145,11 +149,15 @@ export function VersusStrip({
               />
             </div>
           )}
-          {meter === 'liquid' ? (
-            <VersusLiquid {...meterProps} className={cn('aspect-[3.2]', classes.liquid)} />
-          ) : (
-            <VersusMeter {...meterProps} className={classes.battery} />
-          )}
+          <MeterRow
+            player={player}
+            level={level}
+            meter={meter}
+            rounds={rounds}
+            mirrored={mirrored}
+            batteryClassName={classes.battery}
+            liquidClassName={classes.liquid}
+          />
         </div>
       </div>
       {interactive ? (

@@ -180,6 +180,18 @@ const MOODS: Record<BuddyExpression, Mood> = {
     mouth: { width: 0.25, curve: 0, open: 0.32, billWidth: 0.66, billHeight: 0.68 },
     motion: (t) => ({ body: { headRoll: wave(t, 0.16) * now(t, 3.4, 0.2) * 2 } }),
   },
+  // stunned: tall eyes, the mouth fallen open, leaning away. The take itself is in shock.ts
+  shocked: {
+    body: { headPitch: -4, lean: -6, leftArm: 58, rightArm: 58, leftArmFront: 12, rightArmFront: 12 },
+    eyes: { width: 0.34, height: 0.66 },
+    mouth: { width: 0.3, curve: -0.04, open: 0.4, billWidth: 0.72, billHeight: 0.78 },
+    motion: (t) => {
+      const shiver = now(t, 3, 0.25)
+      return {
+        body: { headRoll: wave(t, 0.14) * shiver * 1.5, leftArm: wave(t, 0.14) * shiver * 3 },
+      }
+    },
+  },
   confused: {
     body: { headRoll: 13, rightArm: 108, rightArmFront: 24, headYaw: 6 },
     eyes: [

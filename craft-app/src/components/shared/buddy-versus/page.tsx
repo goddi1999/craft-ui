@@ -10,6 +10,7 @@ import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   BuddyVersus,
+  VERSUS_BOARDS,
   VERSUS_LABELS,
   VERSUS_METERS,
   VERSUS_VARIANTS,
@@ -43,6 +44,12 @@ const MATCHES = {
 type Match = keyof typeof MATCHES
 const MATCH_NAMES = Object.keys(MATCHES) as Match[]
 
+const DURATIONS = [0, 30, 60, 90] as const
+type Duration = (typeof DURATIONS)[number]
+
+const ROUNDS = [1, 3, 5] as const
+type Rounds = (typeof ROUNDS)[number]
+
 const POINTS = [-50, -20, -10, 10, 20, 50] as const
 type Points = (typeof POINTS)[number]
 
@@ -54,6 +61,10 @@ const DEFAULTS = {
   labels: 'all' as VersusLabels,
   orientation: 'horizontal' as ChargeOrientation,
   interactive: true,
+  rounds: 1 as Rounds,
+  duration: 60 as Duration,
+  clock: true,
+  badge: true,
 }
 
 const START: VersusLevels = [100, 100]
@@ -63,6 +74,9 @@ const VARIANT_NAMES: Record<VersusVariant, string> = {
   single: 'One card',
   compact: 'Compact',
   bar: 'Navigation bar',
+  scorebug: 'Scorebug',
+  scoreboard: 'Scoreboard',
+  scorecard: 'Scorecard',
 }
 const METER_NAMES: Record<VersusMeterKind, string> = { battery: 'Battery', liquid: 'Liquid' }
 const LABEL_NAMES: Record<VersusLabels, string> = {
@@ -90,7 +104,7 @@ const PROPS: DemoPropDoc[] = [
     name: 'actionsRef',
     type: 'Ref<BuddyVersusActions>',
     description:
-      'Plays the animation from outside: change(playerId, points) and rematch(). Calls in one handler add up.',
+      'Plays the animation from outside: change(playerId, points), nextRound() and rematch(). Calls in one handler add up.',
   },
   {
     name: 'levels',
@@ -116,10 +130,37 @@ const PROPS: DemoPropDoc[] = [
   },
   {
     name: 'variant',
-    type: "'card' | 'single' | 'compact' | 'bar'",
+    type: "'card' | 'single' | 'compact' | 'bar' | 'scorebug' | 'scoreboard' | 'scorecard'",
     default: "'card'",
     description:
-      'Two charge cards, one card for both, two small cards for a sidebar or a list, or one line for a navigation bar.',
+      'Two charge cards, one card for both, two small cards for a sidebar or a list, one line for a navigation bar, or a scoreboard on one soft card: stacked for a corner, one wide line, or two big numbers.',
+  },
+  {
+    name: 'rounds',
+    type: 'number',
+    default: '1',
+    description:
+      'Best of this many rounds: 3 needs two wins. Each player shows a dot per win it needs, in every variant.',
+  },
+  {
+    name: 'duration',
+    type: 'number',
+    description:
+      'Seconds a round lasts. The clock starts with the first point and shows in the tab of the scoreboards; at 0 the one that is ahead wins, in every variant.',
+  },
+  {
+    name: 'clock',
+    type: 'boolean',
+    default: 'true',
+    description:
+      'The tab of the scoreboards with the round and the time. Off, duration still counts, but unseen.',
+  },
+  {
+    name: 'badge',
+    type: 'boolean',
+    default: 'true',
+    description:
+      '"VS" between the players, in every variant but card. Off, the button for the next round floats over the middle.',
   },
   {
     name: 'meter',
@@ -147,12 +188,20 @@ const PROPS: DemoPropDoc[] = [
     type: 'ReactNode',
     description: 'The line under the cards, in card only. Left out, it says what a click does.',
   },
-  { name: 'onWin', type: '(winner) => void', description: 'When the other one is at 0 %.' },
+  {
+    name: 'onWin',
+    type: '(winner) => void',
+    description: 'When the match is won, after the last round.',
+  },
 ]
 
 export function BuddyVersusPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { match, points, variant, meter, labels, orientation, interactive } = settings.values
+  const { match, points, variant, meter, labels, orientation, interactive, rounds, clock, badge } =
+    settings.values
+  const board = (VERSUS_BOARDS as readonly string[]).includes(variant)
+  // the other variants have no place for a clock, so they play without one
+  const duration = board && settings.values.duration > 0 ? settings.values.duration : undefined
   // kept here, so the score stays the same from one variant to the next
   const [levels, setLevels] = useState(START)
   const versus = useRef<BuddyVersusActions>(null)
@@ -171,8 +220,13 @@ export function BuddyVersusPage() {
       labels,
       orientation,
       interactive,
+      rounds,
+      duration,
+      clock,
+      badge,
     },
-    defaults: DEFAULTS,
+    // a match has no duration of its own, so the one of the demo is written out
+    defaults: { ...DEFAULTS, duration: undefined },
   })
 
   const versusElement = (
@@ -188,6 +242,10 @@ export function BuddyVersusPage() {
       labels={labels}
       orientation={orientation}
       interactive={interactive}
+      rounds={rounds}
+      duration={duration}
+      clock={clock}
+      badge={badge}
     />
   )
 
@@ -195,7 +253,7 @@ export function BuddyVersusPage() {
     <DemoPage
       eyebrow="ui / buddy-versus"
       title="Buddy Versus"
-      description="Two buddies against each other, each with a battery or a glass of liquid in its own colour: on big cards, together on one, on small ones, or in one line for a navigation bar. Points are lost or won by a click, or from outside by a button, a timer or an answer. The one that loses is knocked back while the other lunges; the one that gains hops while the other flinches. The faces know the score, and at 0 % one jumps for joy and the other tips over in tears."
+      description="Two buddies against each other, each with a battery or a glass of liquid in its own colour: on big cards, together on one, on small ones, in one line for a navigation bar, or on a scoreboard with a clock. Points are lost or won by a click, or from outside by a button, a timer or an answer. The one that loses is knocked back while the other lunges; the one that gains hops while the other flinches. The faces know the score, and at 0 %, or when the time is up, one jumps for joy and the other tips over in tears. A match can take several rounds."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoControlGroup
@@ -230,7 +288,37 @@ export function BuddyVersusPage() {
               format={(option) => LABEL_NAMES[option]}
             />
           )}
-          {variant === 'bar' ? null : (
+          <DemoControlGroup
+            title="Rounds"
+            options={ROUNDS}
+            value={rounds}
+            onChange={(next) => settings.set('rounds', next)}
+            format={(option) => (option === 1 ? 'One' : `Best of ${option}`)}
+          />
+          {board ? (
+            <>
+              <DemoControlGroup
+                title="Time per round"
+                options={DURATIONS}
+                value={settings.values.duration}
+                onChange={(next) => settings.set('duration', next)}
+                format={(option) => (option === 0 ? 'No limit' : `${option} s`)}
+              />
+              <DemoSwitch
+                label="Clock"
+                checked={clock}
+                onCheckedChange={(next) => settings.set('clock', next)}
+              />
+            </>
+          ) : null}
+          {variant === 'card' ? null : (
+            <DemoSwitch
+              label="VS badge"
+              checked={badge}
+              onCheckedChange={(next) => settings.set('badge', next)}
+            />
+          )}
+          {variant === 'bar' || board ? null : (
             <DemoControlGroup
               title="Orientation"
               options={CHARGE_ORIENTATIONS}

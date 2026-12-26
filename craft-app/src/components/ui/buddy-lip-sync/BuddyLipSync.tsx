@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 
 import { APART_TIME, LIP_SYNC_PARTS, TURN_TIME } from './buddy-lip-sync.constants'
-import type { BuddyLipSyncProps } from './buddy-lip-sync.types'
+import type { BuddyLipSyncProps, MouthSpot } from './buddy-lip-sync.types'
 import { restValues, sampleTrack, toValues } from './speech/track'
 import type { LipSyncStage } from './stage/create-stage'
 
@@ -27,6 +27,7 @@ export function BuddyLipSync({
   intensity = 1,
   animated = true,
   onFrame,
+  onMouthMove,
   className,
   ...props
 }: BuddyLipSyncProps) {
@@ -42,6 +43,7 @@ export function BuddyLipSync({
     return sampleTrack(track, isMotionValue(time) ? time.get() : time)
   })
   const report = useEffectEvent((values: ReturnType<typeof read>) => onFrame?.(values))
+  const locate = useEffectEvent((spot: MouthSpot) => onMouthMove?.(spot))
   const first = useEffectEvent(() => ({ expression, angle }))
 
   useEffect(() => {
@@ -51,7 +53,13 @@ export function BuddyLipSync({
     import('./stage/create-stage')
       .then(({ createLipSyncStage }) => {
         if (!mounted || !host.current) return
-        created = createLipSyncStage({ host: host.current, ...first(), read, onFrame: report })
+        created = createLipSyncStage({
+          host: host.current,
+          ...first(),
+          read,
+          onFrame: report,
+          onMouthMove: locate,
+        })
         setStage(created)
       })
       .catch(() => mounted && setFailed(true))

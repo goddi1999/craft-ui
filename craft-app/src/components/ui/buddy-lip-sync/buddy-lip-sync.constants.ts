@@ -26,6 +26,16 @@ export const LIP_SYNC_PARTS = ['hat', 'head', 'eyes', 'bill', 'mouth'] as const
 /** `words` marks the word being said; `morph` springs to the size of each new line. */
 export const LIP_SYNC_BUBBLES = ['none', 'words', 'morph'] as const
 
+/** `line` shows the line being said, `word` only the word at the playhead. */
+export const LIP_SYNC_BUBBLE_CONTENTS = ['line', 'word'] as const
+
+/** Text size of the bubble and the longest line in px before the words wrap. */
+export const LIP_SYNC_BUBBLE_SIZES = {
+  sm: { maxWidth: 180, text: 'text-[11px] md:text-[11px] lg:text-[11px]' },
+  md: { maxWidth: 230, text: 'text-[13px] md:text-[13px] lg:text-[13px]' },
+  lg: { maxWidth: 260, text: 'text-lg md:text-lg lg:text-lg' },
+} as const
+
 /** Sounds a second, about: 4 is calm speech, 7 fast rap, 10 a tongue twister at full speed. */
 export const DEFAULT_SPEED = 6.5
 

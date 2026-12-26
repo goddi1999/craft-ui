@@ -7,10 +7,12 @@ import {
 } from '@/components/ui/speech-bubble'
 import { cn } from '@/lib/utils'
 
+import { LIP_SYNC_BUBBLE_SIZES } from './buddy-lip-sync.constants'
 import type { LipSyncBubbleProps } from './buddy-lip-sync.types'
 
-/** Longest line in px before the words wrap. */
-const MAX_WIDTH = 230
+/** Turns the tail of the bubble to its upper edge. */
+const TAIL_ON_TOP =
+  '[&_[data-slot=speech-bubble-tail]]:top-[-8px] [&_[data-slot=speech-bubble-tail]]:bottom-auto [&_[data-slot=speech-bubble-tail]]:-scale-y-100'
 
 /**
  * What the buddy is saying, in a speech bubble: the line of the word at the playhead. `words`
@@ -21,17 +23,24 @@ export function LipSyncBubble({
   current,
   kind = 'words',
   side = 'right',
-  tone = 'default',
+  tail: edge = 'bottom',
+  tone = 'blue',
+  size = 'md',
+  content = 'line',
   className,
 }: LipSyncBubbleProps) {
   // before the first word the first line is already there to read
   const line = words[Math.max(current, 0)]?.line ?? 0
   const spoken = words
     .map((word, index) => ({ ...word, index }))
-    .filter((word) => word.line === line)
+    .filter((word) =>
+      content === 'word' ? word.index === Math.max(current, 0) : word.line === line,
+    )
   if (spoken.length === 0) return null
   // the tail is on the side of the head: a bubble on the right has it on its left
   const tail = side === 'right' ? 'left' : 'right'
+  const { maxWidth, text: textSize } = LIP_SYNC_BUBBLE_SIZES[size]
+  const turned = edge === 'top' && TAIL_ON_TOP
 
   if (kind === 'morph')
     return (
@@ -40,19 +49,19 @@ export function LipSyncBubble({
         name="Buddy"
         // the big head next to it is the speaker
         avatar={<span hidden />}
-        size="sm"
+        size={size === 'lg' ? 'md' : 'sm'}
         side={tail}
         tone={tone}
-        maxWidth={MAX_WIDTH}
-        className={cn('gap-0', className)}
+        maxWidth={maxWidth}
+        className={cn('gap-0', turned, className)}
       />
     )
 
   return (
-    <SpeechBubbleRoot tone={tone} className={cn('mr-0', className)}>
+    <SpeechBubbleRoot tone={tone} className={cn('mr-0', turned, className)}>
       <SpeechBubbleBody
         className="rounded-[18px] px-3.5 py-2 lg:px-3.5 lg:py-2"
-        style={{ maxWidth: MAX_WIDTH }}
+        style={{ maxWidth }}
       >
         <SpeechBubbleTail
           side={tail}
@@ -63,7 +72,9 @@ export function LipSyncBubble({
               : 'right-[-10px] md:right-[-10px] lg:right-[-10px]',
           )}
         />
-        <SpeechBubbleText className="text-[13px] leading-[1.35] font-medium tracking-normal text-pretty md:text-[13px] lg:text-[13px]">
+        <SpeechBubbleText
+          className={cn('leading-[1.35] font-medium tracking-normal text-pretty', textSize)}
+        >
           {spoken.map(({ text, index }) => (
             <span key={index}>
               <span
@@ -72,7 +83,8 @@ export function LipSyncBubble({
                   'rounded-[3px] transition-opacity duration-100',
                   index > current && 'opacity-55',
                   // the ring widens the mark without moving the words
-                  index === current &&
+                  content === 'line' &&
+                    index === current &&
                     'bg-(--speech-bubble-fg) text-(--speech-bubble-bg) shadow-[0_0_0_2px_var(--speech-bubble-fg)]',
                 )}
               >

@@ -1,5 +1,8 @@
+import { useRef, useState } from 'react'
+
 import { BuddyPresetPicker } from '@/components/shared/buddy-avatar'
 import {
+  DemoAction,
   DemoControlGroup,
   DemoSettings,
   DemoSlider,
@@ -53,6 +56,17 @@ const PROPS: DemoPropDoc[] = [
     default: "'happy'",
     description:
       'Changes the eyes, the bill and how the whole body stands and moves. Laughing throws tears, sleep and a yawn let Zs go, and a teary one wells up.',
+  },
+  {
+    name: 'replay',
+    type: 'number',
+    description:
+      'Plays the movement of the mood again when it changes: a shocked buddy takes its shock again.',
+  },
+  {
+    name: 'onShockEnd',
+    type: '() => void',
+    description: 'Called when a shock take has played to its end, not when it is cut short.',
   },
   {
     name: 'walk',
@@ -121,6 +135,23 @@ const PROPS: DemoPropDoc[] = [
 export function MushroomBuddyPage() {
   const settings = useDemoSettings(DEFAULTS)
   const { values, set } = settings
+  const [replay, setReplay] = useState(0)
+  /** The mood to go back to after a shock that the button set off. */
+  const before = useRef<BuddyExpression | null>(null)
+
+  const handleShock = () => {
+    if (values.expression !== 'shocked') before.current = values.expression
+    set('expression', 'shocked')
+    setReplay((count) => count + 1)
+  }
+  const handleShockEnd = () => {
+    if (before.current) set('expression', before.current)
+    before.current = null
+  }
+  const handleExpression = (next: BuddyExpression) => {
+    before.current = null
+    set('expression', next)
+  }
 
   const handlePick = ({
     color,
@@ -137,16 +168,17 @@ export function MushroomBuddyPage() {
     <DemoPage
       eyebrow="ui / mushroom-buddy"
       title="Mushroom Buddy"
-      description="A vinyl toy in a ribbed wool hat, built in three.js, with sixteen moods, from happy to asleep, five walks on the spot, and a way to sit and to lie down. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
+      description="A vinyl toy in a ribbed wool hat, built in three.js, with seventeen moods, from happy to asleep, one of them a shock take, five walks on the spot, and a way to sit and to lie down. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
       align="stretch"
       bleed
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoAction onClick={handleShock}>Shocked</DemoAction>
           <DemoControlGroup
             title="Expression"
             options={BUDDY_EXPRESSIONS}
             value={values.expression}
-            onChange={(next) => set('expression', next)}
+            onChange={handleExpression}
           />
           <DemoControlGroup
             title="Walk or rest"
@@ -235,7 +267,12 @@ export function MushroomBuddyPage() {
       }}
     >
       <div className="w-full">
-        <MushroomBuddy {...values} className="max-sm:aspect-[4/5]" />
+        <MushroomBuddy
+          {...values}
+          replay={replay}
+          onShockEnd={handleShockEnd}
+          className="max-sm:aspect-[4/5]"
+        />
         <div className="p-4">
           <BuddyPresetPicker look={values} onPick={handlePick} />
         </div>

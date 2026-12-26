@@ -8,13 +8,14 @@ import type {
   SpeechBubbleRootProps,
   SpeechBubbleTailProps,
 } from './speech-bubble.types'
-import { speechBubbleVariants } from './speech-bubble-variants'
+import { speechBubbleToneStyle, speechBubbleVariants } from './speech-bubble-variants'
 
-export function SpeechBubbleRoot({ className, tone, ...props }: SpeechBubbleRootProps) {
+export function SpeechBubbleRoot({ className, style, tone, ...props }: SpeechBubbleRootProps) {
   return (
     <div
       data-slot="speech-bubble"
       className={cn(speechBubbleVariants({ tone }), 'mr-12', className)}
+      style={{ ...speechBubbleToneStyle(tone), ...style }}
       {...props}
     />
   )

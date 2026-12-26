@@ -2,8 +2,10 @@ export const FULL = 100
 export const START = [FULL, FULL] as const
 export const DEFAULT_POINTS = -10
 
-/** Two charge cards, one card for both, two small cards, or one line for a navigation bar. */
-export const VERSUS_VARIANTS = ['card', 'single', 'compact', 'bar'] as const
+/** Scoreboards on one soft card: stacked for a corner, one wide line, or two big numbers. */
+export const VERSUS_BOARDS = ['scorebug', 'scoreboard', 'scorecard'] as const
+/** Two charge cards, one card for both, two small cards, one line for a navigation bar, or a scoreboard. */
+export const VERSUS_VARIANTS = ['card', 'single', 'compact', 'bar', ...VERSUS_BOARDS] as const
 /** What shows a level: the block of light of the charge card, or liquid in a glass. */
 export const VERSUS_METERS = ['battery', 'liquid'] as const
 /** What every variant but `card` writes next to a head: name and level, the level, or nothing. */
@@ -11,6 +13,12 @@ export const VERSUS_LABELS = ['all', 'level', 'none'] as const
 
 /** Quicker than a liquid fill on its own: it has to keep up with the clicks. */
 export const LIQUID_SECONDS = 1.2
+
+/** From here on the clock of a scoreboard turns red. */
+export const URGENT_SECONDS = 10
+/** The tab finds its new width without overshoot; the text cross-fades through a little blur. */
+export const TAB_SPRING = { type: 'spring', duration: 0.4, bounce: 0 } as const
+export const TAB_FADE = { duration: 0.2, ease: [0.23, 1, 0.32, 1] } as const
 
 /** How long the shock, or the joy, stays on a face before the mood returns. */
 export const REACTION_MS = 650

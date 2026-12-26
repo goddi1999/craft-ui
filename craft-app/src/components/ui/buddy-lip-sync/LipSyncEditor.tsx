@@ -22,6 +22,7 @@ import { ShapePanel, type ShapePanelHandle } from './ShapePanel'
 import { restValues, textToTrack, withKeys, wordAt } from './speech/track'
 import { loudnessAt, useAudioFile } from './use-audio-file'
 import { useLipSyncPlayer } from './use-lip-sync-player'
+import { useMouthBubble } from './use-mouth-bubble'
 
 /** The yellow of a photo studio backdrop. */
 const STAGE_COLOR = '#f6c92f'
@@ -48,8 +49,11 @@ export function LipSyncEditor({
   intensity,
   animated,
   bubble = 'none',
-  bubbleSide = 'right',
+  bubbleSide = 'auto',
   bubbleTone,
+  bubbleSize,
+  bubbleContent,
+  controls = true,
   stageColor = STAGE_COLOR,
   className,
   style,
@@ -93,6 +97,8 @@ export function LipSyncEditor({
     play()
   })
 
+  const { ref: bubbleRef, follow, side: hangs } = useMouthBubble(bubbleSide)
+
   const panel = useRef<ShapePanelHandle>(null)
   const live = useRef(restValues())
   const handleFrame = (values: MouthValues) => {
@@ -133,24 +139,12 @@ export function LipSyncEditor({
       style={{ '--lip-accent': BUDDY_COLORS[color], ...style } as CSSProperties}
       {...props}
     >
-      <div data-slot="lip-sync-stage" className="relative" style={{ backgroundColor: stageColor }}>
-        {bubble !== 'none' && (
-          // above the head where the stage is narrow, beside it where there is room
-          <div
-            className={cn(
-              'pointer-events-none z-10 flex min-h-20 items-end px-4 pt-3 lg:absolute lg:top-8 lg:min-h-0 lg:p-0',
-              bubbleSide === 'right' ? 'justify-end lg:right-8' : 'justify-start lg:left-8',
-            )}
-          >
-            <LipSyncBubble
-              words={track.words}
-              current={current}
-              kind={bubble}
-              side={bubbleSide}
-              tone={bubbleTone}
-            />
-          </div>
-        )}
+      <div
+        data-slot="lip-sync-stage"
+        // where the stage is narrow the bubble needs room of its own under the mouth
+        className={cn('relative', bubble !== 'none' && 'pb-16 sm:pb-10 lg:pb-0')}
+        style={{ backgroundColor: stageColor }}
+      >
         <BuddyLipSync
           track={track}
           time={time}
@@ -165,81 +159,111 @@ export function LipSyncEditor({
           intensity={intensity}
           animated={animated}
           onFrame={handleFrame}
+          onMouthMove={follow}
           className="mx-auto aspect-[4/3] max-h-[26rem] sm:aspect-[16/9]"
         />
-      </div>
-      <div className="dark grid gap-4 bg-background p-3 text-foreground sm:p-4 md:grid-cols-[minmax(0,1fr)_14rem]">
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex items-start gap-3">
-            <AnglePicker
-              value={angle}
-              onChange={(next) => {
-                setOwnAngle(next)
-                onAngleChange?.(next)
-              }}
-              color={color}
-              skin={skin}
-              eyeColor={eyeColor}
-              className="shrink-0"
+        {!controls && (
+          <button
+            type="button"
+            aria-label={player.playing ? 'Pause' : 'Play'}
+            onClick={handleToggle}
+            className="absolute inset-0 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+          />
+        )}
+        {bubble !== 'none' && !apart && (
+          // hangs under the mouth, so it never covers the eyes; `useMouthBubble` moves it along
+          <div
+            ref={bubbleRef}
+            data-slot="lip-sync-mouth-bubble"
+            className="pointer-events-none absolute top-0 left-0 z-10 w-max transition-[translate] duration-200 ease-out motion-reduce:transition-none"
+          >
+            <LipSyncBubble
+              words={track.words}
+              current={current}
+              kind={bubble}
+              side={hangs}
+              tail="top"
+              tone={bubbleTone}
+              size={bubbleSize}
+              content={bubbleContent}
             />
-            <p className="hidden pt-1 text-xs text-pretty text-muted-foreground sm:block">
-              {manual
-                ? 'A pose set by hand. Add key keeps it at the playhead; Play lets it go.'
-                : 'Drag a slider to pose the mouth by hand, or the timeline to move through the words.'}
-            </p>
           </div>
-          {editing ? (
-            <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
-              Any words. The mouths are read off the letters; a sound file stays on this device.
-              <textarea
-                value={text}
-                rows={4}
-                spellCheck={false}
-                onChange={(event) => handleTextChange(event.target.value)}
-                className="resize-y rounded-lg border bg-muted/40 p-2.5 text-base leading-snug text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
-              />
-            </label>
-          ) : (
-            <LipSyncWords words={track.words} current={current} onSeek={handleSeek} />
-          )}
-          {sound.failed && (
-            <p role="alert" className="text-xs text-destructive">
-              This file could not be read as sound.
-            </p>
-          )}
-          <LipSyncTransport
-            time={time}
-            duration={track.duration}
-            playing={player.playing}
-            onToggle={handleToggle}
-            onRestart={() => handleSeek(0)}
-            canAddKey={manual !== null}
-            onAddKey={handleAddKey}
-            keyCount={keys.length}
-            onClearKeys={() => setKeys([])}
-            editing={editing}
-            onEditingChange={setEditing}
-            sound={sound.file?.name}
-            onSoundPick={(file) => {
-              pause()
-              seek(0)
-              void sound.load(file)
-            }}
-            onSoundClear={() => {
-              pause()
-              sound.clear()
-              seek(0)
-            }}
-          />
-          <LipSyncTimeline
-            track={track}
-            time={time}
-            onSeek={handleSeek}
-            levels={sound.file?.levels}
-          />
-        </div>
-        <ShapePanel handleRef={panel} onChange={handleShapeChange} />
+        )}
       </div>
+      {controls && (
+        <div className="dark grid gap-4 bg-background p-3 text-foreground sm:p-4 md:grid-cols-[minmax(0,1fr)_14rem]">
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex items-start gap-3">
+              <AnglePicker
+                value={angle}
+                onChange={(next) => {
+                  setOwnAngle(next)
+                  onAngleChange?.(next)
+                }}
+                color={color}
+                skin={skin}
+                eyeColor={eyeColor}
+                className="shrink-0"
+              />
+              <p className="hidden pt-1 text-xs text-pretty text-muted-foreground sm:block">
+                {manual
+                  ? 'A pose set by hand. Add key keeps it at the playhead; Play lets it go.'
+                  : 'Drag a slider to pose the mouth by hand, or the timeline to move through the words.'}
+              </p>
+            </div>
+            {editing ? (
+              <label className="flex flex-col gap-1.5 text-xs text-muted-foreground">
+                Any words. The mouths are read off the letters; a sound file stays on this device.
+                <textarea
+                  value={text}
+                  rows={4}
+                  spellCheck={false}
+                  onChange={(event) => handleTextChange(event.target.value)}
+                  className="resize-y rounded-lg border bg-muted/40 p-2.5 text-base leading-snug text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
+                />
+              </label>
+            ) : (
+              <LipSyncWords words={track.words} current={current} onSeek={handleSeek} />
+            )}
+            {sound.failed && (
+              <p role="alert" className="text-xs text-destructive">
+                This file could not be read as sound.
+              </p>
+            )}
+            <LipSyncTransport
+              time={time}
+              duration={track.duration}
+              playing={player.playing}
+              onToggle={handleToggle}
+              onRestart={() => handleSeek(0)}
+              canAddKey={manual !== null}
+              onAddKey={handleAddKey}
+              keyCount={keys.length}
+              onClearKeys={() => setKeys([])}
+              editing={editing}
+              onEditingChange={setEditing}
+              sound={sound.file?.name}
+              onSoundPick={(file) => {
+                pause()
+                seek(0)
+                void sound.load(file)
+              }}
+              onSoundClear={() => {
+                pause()
+                sound.clear()
+                seek(0)
+              }}
+            />
+            <LipSyncTimeline
+              track={track}
+              time={time}
+              onSeek={handleSeek}
+              levels={sound.file?.levels}
+            />
+          </div>
+          <ShapePanel handleRef={panel} onChange={handleShapeChange} />
+        </div>
+      )}
     </div>
   )
 }

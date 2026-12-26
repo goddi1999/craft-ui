@@ -24,6 +24,10 @@ export type BuddyLook = 'solid' | 'blueprint'
 export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color'> & {
   /** Changes the eyes, the bill and how the whole body stands and moves. @default 'happy' */
   expression?: BuddyExpression
+  /** Plays the movement of the mood again when it changes: a `shocked` buddy takes its shock again. */
+  replay?: number
+  /** Called when a shock take has played to its end, not when it is cut short. */
+  onShockEnd?: () => void
   /** Walks or runs on the spot, sits down or lies on its back, and keeps the face of its mood. @default 'none' */
   walk?: BuddyWalk
   /** How fast it walks or stirs: 1 as drawn, 2 twice as fast. @default 1 */
