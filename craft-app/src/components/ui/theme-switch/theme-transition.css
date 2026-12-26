@@ -1,0 +1,6 @@
+/* The new page is clipped in over the old one, so the default cross-fade is switched off. */
+:root[data-theme-transition]::view-transition-old(root),
+:root[data-theme-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

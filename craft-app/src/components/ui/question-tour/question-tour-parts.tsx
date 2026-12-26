@@ -23,7 +23,11 @@ export function Press({ className, transition, ...props }: ComponentProps<typeof
       type="button"
       whileTap={reduce ? undefined : { scale: PRESS_SCALE, transition: PRESS }}
       transition={transition ?? PRESS}
-      className={cn('cursor-pointer disabled:cursor-default', className)}
+      // a control, not text: no waiting for a double tap, and a long press selects nothing
+      className={cn(
+        'cursor-pointer touch-manipulation select-none disabled:cursor-default',
+        className,
+      )}
       {...props}
     />
   )
@@ -68,6 +72,24 @@ export function DeckCard({ children, className }: { children: ReactNode; classNa
         </span>
       ))}
       <GrowIn className={cn('relative', CARD_HEIGHT, className)}>{children}</GrowIn>
+    </div>
+  )
+}
+
+/**
+ * The picture along the bottom. The space it takes is as tall as the picture, so it ends just
+ * under the buttons and no text ever stands on it.
+ */
+export function Backdrop({ children }: { children: ReactNode }) {
+  return (
+    <div
+      aria-hidden
+      data-slot="question-tour-backdrop"
+      className="pointer-events-none h-44 sm:h-52"
+    >
+      <div className="absolute inset-x-0 bottom-0 -z-10 h-48 overflow-hidden opacity-80 sm:h-60 dark:opacity-55">
+        {children}
+      </div>
     </div>
   )
 }

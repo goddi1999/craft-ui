@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 
 export type Grade = 'Nochmal' | 'Schwer' | 'Gut' | 'Leicht'
 
@@ -58,6 +58,12 @@ export type QuestionTourProps = Omit<ComponentProps<'div'>, 'children'> & {
    * stands out, and turns into this one when it is checked. @default 'bold'
    */
   weight?: QuestionWeight
+  /**
+   * A picture along the bottom, under the buttons, so that no text ever stands on it.
+   * It fills its box: pass something with `className="absolute inset-0"`. With it the tour takes
+   * the full width of its place, and the questions stay in the middle.
+   */
+  backdrop?: ReactNode
 }
 
 export type QuestionWeight = 'bold' | 'regular'

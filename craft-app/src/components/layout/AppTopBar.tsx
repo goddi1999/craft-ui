@@ -1,8 +1,14 @@
 import { ArrowLeft } from 'lucide-react'
+import { useTheme } from 'next-themes'
 import { Link } from 'react-router-dom'
 
-import { SwitchMode } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import {
+  runThemeTransition,
+  ThemeSwitch,
+  type ThemeSwitchTheme,
+  type ThemeSwitchVariant,
+} from '@/components/ui/theme-switch'
 import { cn } from '@/lib/utils'
 
 type AppTopBarProps = {
@@ -14,13 +20,21 @@ type AppTopBarProps = {
 
 /**
  * Fixed chrome on every page: an icon-only back button on the left, the
- * light/dark switch on the right. Blurred so it reads over any demo stage.
+ * light/dark switch on the right, from which the new theme opens over the page.
  */
 export function AppTopBar({
   backTo,
   backLabel = 'All examples',
   className,
 }: AppTopBarProps) {
+  const { resolvedTheme, setTheme } = useTheme()
+  const theme: ThemeSwitchTheme = resolvedTheme === 'dark' ? 'dark' : 'light'
+  const switchTheme = (
+    next: ThemeSwitchTheme,
+    variant: ThemeSwitchVariant,
+    trigger: HTMLElement,
+  ) => runThemeTransition(() => setTheme(next), variant, next, trigger)
+
   return (
     <div
       data-slot="app-top-bar"
@@ -43,9 +57,10 @@ export function AppTopBar({
       ) : (
         <span />
       )}
-      <SwitchMode
-        size="xs"
-        className="pointer-events-auto shadow-sm backdrop-blur-xl"
+      <ThemeSwitch
+        theme={theme}
+        onThemeChange={switchTheme}
+        className="pointer-events-auto shadow-sm"
       />
     </div>
   )

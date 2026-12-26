@@ -19,7 +19,7 @@ import {
 
 import { cn } from '@/lib/utils'
 
-import { GRADES } from './question-tour.constants'
+import { GRADES, SOFT_TEXT } from './question-tour.constants'
 import type { Grade, GradeDirection } from './question-tour.types'
 
 type GradeOption = (typeof GRADES)[number]
@@ -227,10 +227,10 @@ export function FlashCard({
         </span>
       ) : null}
       {label}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 overflow-y-auto overscroll-contain">
         {revealed ? back : front}
       </div>
-      <span className="text-sm text-muted-foreground">
+      <span className={cn('text-sm', SOFT_TEXT)}>
         {revealed ? 'Ziehen oder unten wählen' : 'Tippen zum Aufdecken'}
       </span>
     </motion.div>

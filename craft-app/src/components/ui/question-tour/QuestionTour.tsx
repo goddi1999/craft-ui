@@ -12,7 +12,7 @@ import {
 import { cn } from '@/lib/utils'
 
 import { BLOOM_LABELS, CORRECT_COLOR, STEPS, WRONG_COLOR } from './question-tour.constants'
-import { Press } from './question-tour-parts'
+import { Backdrop, Press } from './question-tour-parts'
 import type {
   QuestionComponent,
   QuestionTourProps,
@@ -40,6 +40,7 @@ export function QuestionTour({
   correctColor = CORRECT_COLOR,
   wrongColor = WRONG_COLOR,
   weight = 'bold',
+  backdrop,
   className,
   ...props
 }: QuestionTourProps) {
@@ -60,7 +61,12 @@ export function QuestionTour({
   return (
     <div
       data-slot="question-tour"
-      className={cn('flex w-full max-w-xl flex-col gap-8', className)}
+      className={cn(
+        'flex w-full flex-col gap-5 [-webkit-tap-highlight-color:transparent] sm:gap-8',
+        // the picture runs from edge to edge, the padding keeps the questions as wide as without it
+        backdrop ? 'relative isolate px-[max(1.5rem,calc(50%-18rem))] pt-6 sm:pt-12' : 'max-w-xl',
+        className,
+      )}
       {...props}
     >
       <header className="flex flex-wrap items-center gap-2 text-xs">
@@ -74,14 +80,14 @@ export function QuestionTour({
         ))}
       </header>
 
-      <Stepper value={step} onValueChange={go} className="flex flex-col gap-8">
+      <Stepper value={step} onValueChange={go} className="flex flex-col gap-5 sm:gap-8">
         {showStepper ? (
           <StepperNav className="gap-3">
             {components.map((component, i) => {
               const result = results[component]
               return (
                 <StepperItem key={component} step={i + 1} className="relative flex-1 items-start">
-                  <StepperTrigger className="flex grow cursor-pointer flex-col items-start gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <StepperTrigger className="flex min-h-11 grow cursor-pointer touch-manipulation flex-col items-start gap-2 rounded-md select-none outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <StepperIndicator
                       style={
                         result
@@ -133,7 +139,7 @@ export function QuestionTour({
         <Press
           disabled={step === 1}
           onClick={() => go(step - 1)}
-          className="inline-flex h-10 items-center gap-1 rounded-full px-4 text-sm font-medium transition-[background-color,opacity] duration-150 hover:bg-muted disabled:pointer-events-none disabled:opacity-30"
+          className="inline-flex h-11 items-center gap-1 rounded-full px-4 text-sm font-medium transition-[background-color,opacity] duration-150 hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
         >
           <ChevronLeft aria-hidden className="size-4" /> Zurück
         </Press>
@@ -143,11 +149,13 @@ export function QuestionTour({
         <Press
           disabled={step === components.length}
           onClick={() => go(step + 1)}
-          className="inline-flex h-10 items-center gap-1 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-opacity duration-150 disabled:pointer-events-none disabled:opacity-30"
+          className="inline-flex h-11 items-center gap-1 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-opacity duration-150 disabled:pointer-events-none disabled:opacity-50"
         >
           Weiter <ChevronRight aria-hidden className="size-4" />
         </Press>
       </footer>
+
+      {backdrop ? <Backdrop>{backdrop}</Backdrop> : null}
     </div>
   )
 }

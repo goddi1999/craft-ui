@@ -1,5 +1,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, type LucideIcon } from 'lucide-react'
 
+import { PALETTE } from '@/lib/colors'
+
 import type {
   Grade,
   GradeDirection,
@@ -96,8 +98,8 @@ export const GRADES: { label: Grade; due: string; direction: GradeDirection; ico
     { label: 'Leicht', due: '9 Tage', direction: 'right', icon: ChevronRight },
   ]
 
-export const CORRECT_COLOR = '#3ecf8e'
-export const WRONG_COLOR = '#e8483f'
+export const CORRECT_COLOR = PALETTE.green
+export const WRONG_COLOR = PALETTE.red
 
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const
 
@@ -123,6 +125,9 @@ export const PRESS_SCALE = 0.6
 export const PRESS = { type: 'spring', duration: 0.25, bounce: 0 } as const
 
 export const WEIGHT_CLASS = { bold: 'font-semibold', regular: 'font-normal' } as const
+
+/** Quieter text that still reads on the grey of a card: `muted-foreground` is too light there. */
+export const SOFT_TEXT = 'text-foreground/70'
 
 /** The plain card face of the steps without dragging. */
 export const CARD_FACE = 'size-full rounded-3xl bg-muted text-center'

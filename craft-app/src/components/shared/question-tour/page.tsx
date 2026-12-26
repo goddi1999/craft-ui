@@ -10,6 +10,7 @@ import {
 import type { DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import { BOT_COLORS } from '@/components/ui/agent-computer-icon'
+import { HILL_THEMES, HillScene, type HillThemeName } from '@/components/ui/hill-scene'
 import {
   QuestionTour,
   type LearningQuestion,
@@ -25,6 +26,18 @@ const COLORS = Object.fromEntries(Object.entries(BOT_COLORS).slice(0, 24)) as Re
   string
 >
 type ColorName = keyof typeof BOT_COLORS
+const NO_BACKDROP = 'none'
+type BackdropName = HillThemeName | typeof NO_BACKDROP
+const BACKDROPS = [NO_BACKDROP, ...(Object.keys(HILL_THEMES) as HillThemeName[])] as const
+const BACKDROP_NAMES: Record<BackdropName, string> = {
+  none: 'Ohne',
+  meadow: 'Wiese',
+  blossom: 'Blüte',
+  lagoon: 'Lagune',
+  harvest: 'Ernte',
+  winter: 'Winter',
+  dusk: 'Dämmerung',
+}
 const WEIGHTS: readonly QuestionWeight[] = ['bold', 'regular']
 
 const PROPS: DemoPropDoc[] = [
@@ -71,6 +84,12 @@ const PROPS: DemoPropDoc[] = [
     description:
       'Weight of the question text. What you type into the blank takes the other weight until it is checked.',
   },
+  {
+    name: 'backdrop',
+    type: 'ReactNode',
+    description:
+      'A picture along the bottom, behind the questions. It ends under the buttons, so no text stands on it, and the tour then takes the full width of its place.',
+  },
 ]
 
 const DEFAULTS = {
@@ -79,11 +98,12 @@ const DEFAULTS = {
   weight: 'bold' as QuestionWeight,
   correct: 'green' as ColorName,
   wrong: 'red' as ColorName,
+  backdrop: 'winter' as BackdropName,
 }
 
 export function QuestionTourPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { showStepper, focus, weight, correct, wrong } = settings.values
+  const { showStepper, focus, weight, correct, wrong, backdrop } = settings.values
   const [template, setTemplate] = useState<QuestionTemplate>('Pflege')
   const [question, setQuestion] = useState<LearningQuestion>(QUESTION_TEMPLATES[template])
   // a picked template also refills the editor, even when it is the same one again
@@ -103,6 +123,7 @@ export function QuestionTourPage() {
 
   return (
     <DemoPage
+      bleed={backdrop !== NO_BACKDROP}
       eyebrow="ui / question-tour"
       title="Question Tour"
       description="One generated question, asked four ways. Step through it: recall on a flash card you drag any way and that leaves towards its grade, the keyword as a blank whose letters hop when right and that shakes when wrong, a multiple choice whose answers stack under the question (or float around it with focus mode off), and a free answer scored against criteria. Every step takes the same height, so nothing jumps. Enter checks, Enter again moves on. The checks are simple stand-ins to show the flow."
@@ -113,6 +134,13 @@ export function QuestionTourPage() {
             options={TEMPLATE_NAMES}
             value={template}
             onChange={handleTemplate}
+          />
+          <DemoControlGroup
+            title="Hintergrund"
+            options={BACKDROPS}
+            value={backdrop}
+            onChange={(value) => settings.set('backdrop', value)}
+            format={(option) => BACKDROP_NAMES[option]}
           />
           <DemoSwitch
             label="Stepper"
@@ -151,10 +179,28 @@ export function QuestionTourPage() {
           'src/components/ui/blank-text/',
           'src/components/ui/input-dissolution/',
           'src/components/ui/stepper.tsx',
+          'src/components/ui/hill-scene/',
         ],
-        usage: `import { QuestionTour } from '@/components/ui/question-tour'
+        usage:
+          backdrop === NO_BACKDROP
+            ? `import { QuestionTour } from '@/components/ui/question-tour'
 
-<QuestionTour question={question} />`,
+<QuestionTour question={question} />`
+            : `import { HillScene } from '@/components/ui/hill-scene'
+import { QuestionTour } from '@/components/ui/question-tour'
+
+<QuestionTour
+  question={question}
+  backdrop={
+    <HillScene
+      theme="${backdrop}"
+      sky={false}
+      clouds={false}
+      entrance={false}
+      className="absolute inset-0"
+    />
+  }
+/>`,
         props: PROPS,
       }}
     >
@@ -166,7 +212,18 @@ export function QuestionTourPage() {
         correctColor={COLORS[correct]}
         wrongColor={COLORS[wrong]}
         choiceLayout={focus ? 'stack' : 'orbit'}
-        className="py-6"
+        backdrop={
+          backdrop === NO_BACKDROP ? undefined : (
+            <HillScene
+              theme={backdrop}
+              sky={false}
+              clouds={false}
+              entrance={false}
+              className="absolute inset-0"
+            />
+          )
+        }
+        className={backdrop === NO_BACKDROP ? 'py-6' : undefined}
       />
     </DemoPage>
   )

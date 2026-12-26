@@ -14,6 +14,7 @@ import {
   EASE_OUT,
   GRADES,
   PRESS,
+  SOFT_TEXT,
   WEIGHT_CLASS,
 } from './question-tour.constants'
 import { DeckCard, GrowIn, Press } from './question-tour-parts'
@@ -22,11 +23,15 @@ import { gradeText, mixed, plain, sameSet, toneStyle, withKeyword } from './ques
 
 const STEP = 'flex w-full max-w-md flex-col gap-4'
 const QUESTION = 'text-2xl leading-8 text-balance'
-const EYEBROW = 'text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase'
-const HINT =
-  'font-mono text-sm tracking-[0.08em] text-muted-foreground uppercase transition-colors duration-150 hover:text-foreground'
+const EYEBROW = `text-xs font-medium tracking-[0.08em] uppercase ${SOFT_TEXT}`
+const HINT = [
+  'h-12 px-6 font-mono text-sm tracking-[0.08em] text-muted-foreground uppercase transition-colors duration-150 hover:text-foreground',
+  // without a keyboard there is no Enter to hint at: there it is a plain button
+  'pointer-coarse:w-full pointer-coarse:rounded-full pointer-coarse:bg-foreground pointer-coarse:font-sans pointer-coarse:font-medium pointer-coarse:tracking-normal pointer-coarse:text-background pointer-coarse:normal-case',
+].join(' ')
+const KEYBOARD_ONLY = 'pointer-coarse:hidden'
 const MAIN_BUTTON =
-  'h-12 w-full rounded-full bg-foreground text-sm font-medium text-background transition-opacity duration-150 disabled:opacity-40'
+  'h-12 w-full rounded-full bg-foreground text-sm font-medium text-background transition-opacity duration-150 disabled:opacity-50'
 
 // past this many words an orbiting answer may wrap to a second line
 const LONG_ANSWER_WORDS = 9
@@ -87,7 +92,7 @@ export function RecallStep({
           onGone={onNext}
           label={
             shown ? (
-              <p className="text-sm leading-5 font-medium text-balance text-muted-foreground">
+              <p className={cn('text-sm leading-5 font-medium text-balance', SOFT_TEXT)}>
                 {question.core.prompt}
               </p>
             ) : (
@@ -103,7 +108,7 @@ export function RecallStep({
               className="flex flex-col gap-3"
             >
               <p className={cn(QUESTION, WEIGHT_CLASS[weight])}>{question.core.shortAnswer}</p>
-              <p className="text-base leading-6 text-pretty text-muted-foreground">
+              <p className={cn('text-base leading-6 text-pretty', SOFT_TEXT)}>
                 {question.core.explanation}
               </p>
             </motion.div>
@@ -124,20 +129,23 @@ export function RecallStep({
               className={cn(
                 'flex h-full flex-col items-center justify-center gap-0.5 rounded-2xl transition-[background-color,color,opacity] duration-150',
                 isOn ? 'bg-foreground text-background' : 'bg-muted hover:bg-muted/70',
-                !shown && 'opacity-40',
+                !shown && 'opacity-65',
               )}
             >
               <Icon aria-hidden className="size-4 opacity-60" />
               <span
                 className="text-sm font-semibold"
-                // Nochmal keeps the colour of a miss, as in the usual flash card apps
-                style={!isOn && label === 'Nochmal' && color ? { color } : undefined}
+                // Nochmal keeps the colour of a miss, as in the usual flash card apps, pulled towards
+                // the text colour until it reads on the grey
+                style={
+                  !isOn && label === 'Nochmal' && color
+                    ? { color: `color-mix(in oklab, ${color} 72%, var(--foreground))` }
+                    : undefined
+                }
               >
                 {label}
               </span>
-              <span className={cn('text-xs tabular-nums', !isOn && 'text-muted-foreground')}>
-                {due}
-              </span>
+              <span className={cn('text-xs tabular-nums', !isOn && SOFT_TEXT)}>{due}</span>
             </Press>
           )
         })}
@@ -205,7 +213,8 @@ export function KeywordStep({
           }}
           className={HINT}
         >
-          {answered ? '[Enter] Weiter' : '[Enter] Prüfen'}
+          <span className={KEYBOARD_ONLY}>[Enter] </span>
+          {answered ? 'Weiter' : 'Prüfen'}
         </Press>
       </div>
     </div>
@@ -280,7 +289,7 @@ export function ChoiceStep({
               : 'min-h-11 w-full justify-between rounded-2xl px-4 py-2 text-left text-sm sm:text-base',
             isOn && !checked ? 'bg-foreground text-background' : 'bg-muted',
             !checked && !isOn && 'hover:bg-muted/80',
-            checked && !tone && 'text-muted-foreground opacity-60',
+            checked && !tone && 'opacity-60',
           )}
         >
           {option}
@@ -376,7 +385,7 @@ export function FreeTextStep({
           <p className={cn('text-3xl leading-10 text-balance', WEIGHT_CLASS[weight])}>
             {question.core.prompt}
           </p>
-          <p className="text-sm leading-5 text-muted-foreground">
+          <p className={cn('text-sm leading-5 text-muted-foreground', KEYBOARD_ONLY)}>
             Shift + Enter beginnt eine neue Zeile
           </p>
         </div>
