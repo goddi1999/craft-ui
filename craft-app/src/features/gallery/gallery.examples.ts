@@ -1,5 +1,6 @@
 import {
   AccordionPage,
+  CardFallPage,
   BuddyJourneyPage,
   NodeTreePage,
   LiquidFillPage,
@@ -391,6 +392,16 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'card-fall',
+    addedAt: '2026-12-26T02:00',
+    title: 'Card Fall',
+    description:
+      'Two columns of pictures drift into the distance beside a headline. The first scroll lets them go: they lean, swing and drop into the grid one after the other, and the last word turns into a picture.',
+    tech: 'React · Tailwind',
+    categories: ['scroll', 'animation'],
+    page: CardFallPage,
+  },
   {
     slug: 'curriculum-hours-card',
     addedAt: '2026-12-23T02:25',

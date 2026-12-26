@@ -1,0 +1,1 @@
+export { CardFallPage } from './page'
