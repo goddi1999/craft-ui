@@ -24,7 +24,7 @@ const SAMPLES = {
     display: grid;
     gap: 1rem;
     border-radius: 12px;
-    background: light-dark(#fff, #111);
+    background: light-dark(#fff, var(--color-jet));
   }
 }`,
   bash: `npm install

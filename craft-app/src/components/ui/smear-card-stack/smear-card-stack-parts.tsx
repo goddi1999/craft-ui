@@ -203,7 +203,7 @@ export function SmearCard({
       >
         <div
           aria-hidden={!faceUp}
-          className="absolute inset-0 grid place-items-center overflow-hidden rounded-[7cqw] bg-white text-[#111] shadow-[0_0_0_.5px_rgb(0_0_0/.04),0_3cqw_8cqw_-1cqw_rgb(0_0_0/.22)] [backface-visibility:hidden]"
+          className="absolute inset-0 grid place-items-center overflow-hidden rounded-[7cqw] bg-white text-jet shadow-[0_0_0_.5px_rgb(0_0_0/.04),0_3cqw_8cqw_-1cqw_rgb(0_0_0/.22)] [backface-visibility:hidden]"
         >
           {item.content}
         </div>

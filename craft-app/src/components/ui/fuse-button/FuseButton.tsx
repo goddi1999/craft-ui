@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 
 import './fuse-button.css'
 
+import { NEUTRALS } from '@/lib/colors'
+
 export type FusePosition = 'outline' | 'bottom' | 'top'
 export type FuseCommitOn = 'press' | 'fuseEnd'
 export type FuseSettle = 'reset' | 'stay'
@@ -81,7 +83,7 @@ export function FuseButton({
   undoLabel = 'Undo',
   doneLabel = 'Archived',
   icon,
-  color = '#f5f5f5',
+  color = NEUTRALS[100],
   background = '#27272a',
   fuseColor = '#ff5e24',
   size = 'md',

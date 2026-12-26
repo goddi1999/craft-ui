@@ -3,10 +3,10 @@
  * present (--background, --border, …) and fall back to neutral values otherwise.
  */
 :root {
-  --arc-surface-muted: var(--muted, #f5f5f5);
+  --arc-surface-muted: var(--muted);
   --arc-text-secondary: oklch(46% 0 0);
-  --arc-text-muted: var(--muted-foreground, #737373);
-  --arc-border: var(--border, #e5e5e5);
+  --arc-text-muted: var(--muted-foreground);
+  --arc-border: var(--border);
   --arc-accent: oklch(33% 0 0);
   --arc-success: oklch(54% 0.13 152);
   --arc-leading-body: 1.4;

@@ -1,22 +1,9 @@
+import { MAIN_COLOR_NAMES, NEUTRALS, pickColors } from '@/lib/colors'
+
 import type { Palette, Rgb, StarBorderTheme } from './star-border.types'
 
-/**
- * The agent bot's studio palette (`agent-computer-icon` BOT_COLORS), copied here so this
- * folder stays self-contained. Pass a name as `color` or `trailColor`.
- */
-export const STAR_BORDER_COLORS = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-} as const
+/** The eleven main colours, from @/lib/colors. Pass a name as `color` or `trailColor`. */
+export const STAR_BORDER_COLORS = pickColors(MAIN_COLOR_NAMES)
 
 export const STAR_BORDER_COLOR_NAMES = Object.keys(STAR_BORDER_COLORS) as Array<
   keyof typeof STAR_BORDER_COLORS
@@ -25,7 +12,7 @@ export const STAR_BORDER_COLOR_NAMES = Object.keys(STAR_BORDER_COLORS) as Array<
 export const THEMES: Record<StarBorderTheme, Palette> = {
   dark: {
     surface: '#0c0c0f',
-    text: '#fafafa',
+    text: NEUTRALS[50],
     track: 'rgba(255, 255, 255, 0.1)',
     light: '#ffffff',
   },

@@ -1,3 +1,5 @@
+import { MAIN_COLOR_NAMES, pickColors } from '@/lib/colors'
+
 import type { HistoryFeel, HistorySurface, HistoryTint } from './history-overview.types'
 
 type Spring = { type: 'spring'; duration: number; bounce: number }
@@ -57,27 +59,15 @@ export const WHEEL_STEP = 90
 export const WHEEL_COOLDOWN_MS = 500
 
 /**
- * The agent bot's studio palette, copied so this folder stays self-contained. A tint is mixed
- * into the ground, never painted over it, so every surface keeps its own lightness.
+ * The eleven main colours, from @/lib/colors. A tint is mixed into the ground, never painted
+ * over it, so every surface keeps its own lightness.
  */
-export const TINTS: Record<Exclude<HistoryTint, 'none'>, string> = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-}
+export const TINTS: Record<Exclude<HistoryTint, 'none'>, string> = pickColors(MAIN_COLOR_NAMES)
 
 // each ground sets its base and how strongly a tint shows on it, plus the colours the fades,
 // labels, controls and shadows read
 const ON_LIGHT =
-  '[--hv-text:rgb(0_0_0/0.62)] [--hv-control:rgb(255_255_255/0.9)] [--hv-control-text:#111] [--hv-ring:#111] [--hv-shadow:0.28]'
+  '[--hv-text:rgb(0_0_0/0.62)] [--hv-control:rgb(255_255_255/0.9)] [--hv-control-text:var(--color-jet)] [--hv-ring:var(--color-jet)] [--hv-shadow:0.28]'
 const ON_DARK =
   '[--hv-text:rgb(255_255_255/0.75)] [--hv-control:rgb(0_0_0/0.7)] [--hv-control-text:#fff] [--hv-ring:#fff] [--hv-shadow:0.6]'
 const ON_DARK_AUTO =

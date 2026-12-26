@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
+import { createParts } from '@/components/ui/model-stage/stage'
+
 import type { Materials, Role } from '../stage/materials'
-import { createQuadLines } from './wire'
 
 /*
  * Sizes are in dial widths, roughly: the case is 1 across. X runs to the right, Y up, and Z out
@@ -39,9 +40,6 @@ const around = (degrees: number, radius: number) => {
   return [Math.sin(angle) * radius, Math.cos(angle) * radius] as const
 }
 
-export type ClockModel = ReturnType<typeof createClock>
-export type ModelLook = 'colour' | 'clay' | 'wire'
-
 /**
  * The clock as named parts, so that clips can move each one: `rig` holds everything, then `case`,
  * `bezel`, `face` (with its marks), `hourHand`, `minuteHand`, `secondHand`, `cap`, `hammer`,
@@ -49,34 +47,11 @@ export type ModelLook = 'colour' | 'clay' | 'wire'
  * left side's two are the right ones mirrored.
  */
 export function createClock(materials: Materials) {
+  const { part, group, finish } = createParts<Role>(materials)
   const object = new THREE.Group()
   const rig = new THREE.Group()
   rig.name = 'rig'
   object.add(rig)
-  const parts: { mesh: THREE.Mesh; role: Role; lines: THREE.LineSegments }[] = []
-
-  const part = (
-    name: string,
-    role: Role,
-    geometry: THREE.BufferGeometry,
-    parent: THREE.Object3D,
-  ) => {
-    const mesh = new THREE.Mesh(geometry, materials.painted[role])
-    mesh.name = name
-    mesh.castShadow = true
-    const lines = new THREE.LineSegments(createQuadLines(geometry), materials.ink)
-    lines.visible = false
-    mesh.add(lines)
-    parent.add(mesh)
-    parts.push({ mesh, role, lines })
-    return mesh
-  }
-  const group = (name: string, parent: THREE.Object3D) => {
-    const made = new THREE.Group()
-    made.name = name
-    parent.add(made)
-    return made
-  }
 
   // --- the case and the dial -------------------------------------------------------------------
   const { radius } = CASE
@@ -226,31 +201,5 @@ export function createClock(materials: Materials) {
     -0.09
   part('knob', 'trim', pin(0.036, 0.05), rig).position.set(0.2, 0.2, -FRONT - 0.02)
 
-  const box = new THREE.Box3().setFromObject(object)
-
-  return {
-    object,
-    /** Its size at rest, and how far its lowest point is under the origin. */
-    width: box.max.x - box.min.x,
-    height: box.max.y - box.min.y,
-    bottom: box.min.y,
-    /** Painted, plain clay, or the clay with its mesh drawn on. */
-    setLook: (look: ModelLook) => {
-      for (const { mesh, role, lines } of parts) {
-        mesh.material =
-          look === 'colour'
-            ? materials.painted[role]
-            : look === 'clay'
-              ? materials.clay
-              : materials.paper
-        lines.visible = look === 'wire'
-      }
-    },
-    dispose: () => {
-      for (const { mesh, lines } of parts) {
-        mesh.geometry.dispose()
-        lines.geometry.dispose()
-      }
-    },
-  }
+  return finish(object)
 }

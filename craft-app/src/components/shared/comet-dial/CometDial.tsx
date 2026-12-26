@@ -8,6 +8,8 @@ import React, {
 } from 'react'
 import { animate, useMotionValue, useReducedMotion } from 'motion/react'
 
+import { NEUTRALS } from '@/lib/colors'
+
 const R = 80
 const DEAD = 44
 const K = 12
@@ -106,7 +108,7 @@ export const CometDial: React.FC<CometDialProps> = ({
   step = 1,
   unit = '%',
   label = 'Level',
-  accent = '#f5f5f5',
+  accent = NEUTRALS[100],
   ink = '#fdfdfd',
   size = 250,
   sweep = 320,

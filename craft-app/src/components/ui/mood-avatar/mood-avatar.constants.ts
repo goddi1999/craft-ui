@@ -1,24 +1,26 @@
+import { pickColors } from '@/lib/colors'
+
 import type { BrowPose, EyePose, FacePose, MoodExpression, MoodShape } from './mood-avatar.types'
 
-// the first eleven are the agent bot's main palette, then more of its tones, same hexes
-export const MOOD_COLORS = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-  lime: '#8ee000',
-  coral: '#f47560',
-  lavender: '#c27aff',
-  cream: '#f1efe9',
-  navy: '#27408b',
-} as const
+// the eleven main colours, then five more, all from @/lib/colors
+export const MOOD_COLORS = pickColors([
+  'ink',
+  'brown',
+  'red',
+  'orange',
+  'amber',
+  'green',
+  'turquoise',
+  'blue',
+  'purple',
+  'pink',
+  'grey',
+  'lime',
+  'coral',
+  'lavender',
+  'cream',
+  'navy',
+])
 
 export const SHAPE_CLASS: Record<MoodShape, string> = {
   full: 'rounded-full',

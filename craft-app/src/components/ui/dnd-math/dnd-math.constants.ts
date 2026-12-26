@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 
+import { NEUTRALS } from '@/lib/colors'
+
 import type { DnDMathBlock } from './dnd-math.types'
 
 export const DEFAULT_LOCALE = 'de-DE'
@@ -25,7 +27,7 @@ export const PALETTE = {
   surface: ['#F9F9F9', '#1C1C1E'],
   /** Chips and the floating copy, a step above the surface. */
   raised: ['#FFFFFF', '#2C2C2E'],
-  hairline: ['#E5E5E5', '#38383A'],
+  hairline: [NEUTRALS[200], '#38383A'],
   /** Soft grey button fill, and its pressed / hovered step. */
   fill: ['#EFEFEF', '#2C2C2E'],
   fillStrong: ['#E4E4E4', '#3A3A3C'],

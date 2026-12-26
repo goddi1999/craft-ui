@@ -1,5 +1,5 @@
 .fuse-button {
-  --fb-ink: #f5f5f5;
+  --fb-ink: var(--color-neutral-100);
   --fb-bg: #27272a;
   --fb-fuse: #f5a524;
   --fb-fuse-h: 1.5px;

@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 
+import { MARK_INKS, SURFACE_DARKS } from '@/lib/colors'
+
 import { CLAUDE_COLORS } from '../claude-buddy.constants'
 import type { ClaudeColor, ClaudeEyeColor } from '../claude-buddy.types'
 
@@ -38,12 +40,11 @@ const readHex = (into: THREE.Vector3, hex: string) => {
 /** True black swallows every shadow, so as surfaces the darkest colours are lighter. */
 const SURFACES: Record<ClaudeColor, string> = {
   ...CLAUDE_COLORS,
-  ink: '#3b3b3f',
-  charcoal: '#57575f',
+  ...SURFACE_DARKS,
 }
 const surfaceColor = (color: ClaudeColor) => new THREE.Color(SURFACES[color])
 
-const EYES = { white: '#ffffff', black: '#1c1c1f' } as const
+const EYES = MARK_INKS
 
 const brightness = ({ r, g, b }: THREE.Color) => r * 0.2126 + g * 0.7152 + b * 0.0722
 

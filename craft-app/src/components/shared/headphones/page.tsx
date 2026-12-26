@@ -142,7 +142,15 @@ export function HeadphonesPage() {
           />
         </DemoSettings>
       }
-      docs={{ paths: ['src/components/ui/headphones/'], usage, props: PROPS }}
+      docs={{
+        paths: [
+          'src/components/ui/headphones/',
+          'src/components/ui/model-stage/',
+          'src/lib/colors.ts',
+        ],
+        usage,
+        props: PROPS,
+      }}
     >
       <Headphones
         color={color}

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { NEUTRALS } from '@/lib/colors'
 import { cn } from '@/lib/utils'
 
 import { hash, resolveBrand } from './research-log.utils'
@@ -54,7 +55,7 @@ const MARKS: Record<string, ReactNode> = {
         fontFamily="Georgia, 'Times New Roman', serif"
         fontSize="11.5"
         fontWeight="700"
-        fill="#111"
+        fill={NEUTRALS.jet}
       >
         W
       </text>

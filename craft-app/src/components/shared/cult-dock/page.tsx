@@ -10,6 +10,7 @@ import {
   CultDockCardInner,
   CultDockDivider,
 } from '@/components/ui/cult-dock'
+import { NEUTRALS } from '@/lib/colors'
 
 // gradient tiles as data URIs so the demo needs no network images
 function tile(from: string, to: string) {
@@ -23,7 +24,7 @@ const APPS: { id: string; label: string; src: string; icon: LucideIcon }[] = [
   { id: '2', label: 'Camera', src: tile('#fbbf24', '#ea580c'), icon: Camera },
   { id: '3', label: 'Code', src: tile('#a78bfa', '#7c3aed'), icon: Code },
 ]
-const SYSTEM = { id: '4', label: 'Settings', src: tile('#a3a3a3', '#404040'), icon: Settings }
+const SYSTEM = { id: '4', label: 'Settings', src: tile(NEUTRALS[400], NEUTRALS[700]), icon: Settings }
 
 const DEFAULTS = { magnify: CULT_DOCK_MAGNIFY }
 

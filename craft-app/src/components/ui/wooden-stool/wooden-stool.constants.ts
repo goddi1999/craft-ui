@@ -1,3 +1,5 @@
+import { BLUEPRINT_THEMES } from '@/lib/colors'
+
 /** Light and dark of the grain, per wood. */
 export const STOOL_WOODS = {
   honey: { light: '#f29f45', dark: '#c26f22' },
@@ -17,11 +19,11 @@ export const STOOL_STATES = ['whole', 'apart', 'loaded', 'broken'] as const
 
 export const STOOL_LOOKS = ['wood', 'blueprint'] as const
 
-/** Paper and ink of the blueprint, as on the buddy and the controllers. */
+/** Paper and ink of the blueprint: three of the shared blueprint themes. */
 export const STOOL_BLUEPRINTS = {
-  blue: { paper: '#0c2f66', ink: '#eaf2ff' },
-  dark: { paper: '#0a0b0d', ink: '#f2f4f7' },
-  light: { paper: '#f6f4ee', ink: '#1b1d22' },
+  blue: BLUEPRINT_THEMES.blue,
+  dark: BLUEPRINT_THEMES.dark,
+  light: BLUEPRINT_THEMES.light,
 } as const
 
 /** Height as a share of the seat's width: a low footstool to a bar stool. */

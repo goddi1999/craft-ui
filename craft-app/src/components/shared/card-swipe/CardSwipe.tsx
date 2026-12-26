@@ -61,7 +61,7 @@ function CardSwipeCard({ item, index, x, onAction }: CardSwipeCardProps) {
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
         onClick={() => onAction?.(item)}
-        className="rounded-full bg-[#262626] px-6 py-2.5 text-sm text-[#F2F2F2] shadow-sm sm:px-7 sm:py-3 sm:text-base dark:bg-zinc-100 dark:text-zinc-900"
+        className="rounded-full bg-neutral-800 px-6 py-2.5 text-sm text-[#F2F2F2] shadow-sm sm:px-7 sm:py-3 sm:text-base dark:bg-zinc-100 dark:text-zinc-900"
       >
         {item.actionLabel ?? 'Get Started'}
       </motion.button>

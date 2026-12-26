@@ -1,3 +1,5 @@
+import { PALETTE } from '@/lib/colors'
+
 /** The phone screen, in px. Every position below is in this space. */
 export const SCREEN = { width: 232, height: 472 } as const
 export const CARD = 116
@@ -93,20 +95,20 @@ export const PUSH = {
   grown: 0.14,
 } as const
 
-/** Default card art from the app palette: two-stop gradients. */
+/** Default card art: two-stop gradients of studio palette colours. */
 export const CARD_ART = [
-  ['#f08a24', '#e152b0'],
-  ['#3b93f0', '#8b5cf6'],
-  ['#3ecf8e', '#2fbfa0'],
-  ['#f0b429', '#e8483f'],
-  ['#c27aff', '#3b93f0'],
-  ['#00d1b2', '#8ee000'],
-  ['#e8483f', '#f08a24'],
-  ['#8b5cf6', '#e152b0'],
-  ['#2fbfa0', '#3b93f0'],
-  ['#e152b0', '#f0b429'],
-  ['#8ee000', '#3ecf8e'],
-  ['#3b93f0', '#00d1b2'],
-  ['#f08a24', '#f0b429'],
-  ['#c27aff', '#e8483f'],
+  [PALETTE.orange, PALETTE.pink],
+  [PALETTE.blue, PALETTE.purple],
+  [PALETTE.green, PALETTE.turquoise],
+  [PALETTE.amber, PALETTE.red],
+  [PALETTE.lavender, PALETTE.blue],
+  [PALETTE.mint, PALETTE.lime],
+  [PALETTE.red, PALETTE.orange],
+  [PALETTE.purple, PALETTE.pink],
+  [PALETTE.turquoise, PALETTE.blue],
+  [PALETTE.pink, PALETTE.amber],
+  [PALETTE.lime, PALETTE.green],
+  [PALETTE.blue, PALETTE.mint],
+  [PALETTE.orange, PALETTE.amber],
+  [PALETTE.lavender, PALETTE.red],
 ] as const

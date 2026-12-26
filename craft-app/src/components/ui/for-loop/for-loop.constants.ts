@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 
+import { NEUTRALS } from '@/lib/colors'
+
 /** The app's accent tokens (`--oklch-*`). One of them colours the run button, badges and focus. */
 export const FOR_LOOP_COLORS = [
   'violet',
@@ -22,7 +24,7 @@ export const DARK_ACCENTS: readonly string[] = ['darkblue', 'black']
 export const PALETTE = {
   surface: ['#F9F9F9', '#1C1C1E'],
   raised: ['#FFFFFF', '#2C2C2E'],
-  hairline: ['#E5E5E5', '#38383A'],
+  hairline: [NEUTRALS[200], '#38383A'],
   muted: ['#8E8E93', '#8E8E93'],
   wrong: ['#C4554D', '#E07A72'],
 } as const

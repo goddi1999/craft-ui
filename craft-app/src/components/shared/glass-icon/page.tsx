@@ -8,15 +8,16 @@ import {
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import { GLASS_ICON_NAMES, GlassIcon } from '@/components/ui/glass-icon'
+import { PALETTE } from '@/lib/colors'
 
 const COLORS = {
   apricot: '#ffb157',
-  red: '#e8483f',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
+  red: PALETTE.red,
+  green: PALETTE.green,
+  turquoise: PALETTE.turquoise,
+  blue: PALETTE.blue,
+  purple: PALETTE.purple,
+  pink: PALETTE.pink,
 } as const
 
 const SLIDERS = [

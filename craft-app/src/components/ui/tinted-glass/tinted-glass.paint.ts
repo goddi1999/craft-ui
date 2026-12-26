@@ -1,3 +1,4 @@
+import { NEUTRALS } from '@/lib/colors'
 import { FILM_FONT } from '@/lib/film'
 
 import { ACTIONS, STAGE } from './tinted-glass.constants'
@@ -257,7 +258,7 @@ function tag(ctx: Ctx, [x, y, w, h]: readonly number[], fill: string, radius = 2
 
 const PAGES: Record<string, (ctx: Ctx) => void> = {
   mail: (ctx) => {
-    ctx.fillStyle = '#111'
+    ctx.fillStyle = NEUTRALS.jet
     const lines: [string, number, number][] = [
       ['Our initial meeting with the', 14, 546],
       ['the client to discuss changes', 101, 664],

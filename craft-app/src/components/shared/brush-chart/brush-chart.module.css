@@ -3,12 +3,12 @@
  * present (--background, --border, …) and fall back to neutral values otherwise.
  */
 :root {
-  --arc-foreground: var(--foreground, #0a0a0a);
-  --arc-surface: var(--card, #fff);
-  --arc-surface-raised: var(--popover, #fff);
+  --arc-foreground: var(--foreground);
+  --arc-surface: var(--card);
+  --arc-surface-raised: var(--popover);
   --arc-text-secondary: oklch(46% 0 0);
-  --arc-text-muted: var(--muted-foreground, #737373);
-  --arc-border: var(--border, #e5e5e5);
+  --arc-text-muted: var(--muted-foreground);
+  --arc-border: var(--border);
   --arc-border-strong: oklch(82% 0 0);
   --arc-series-1: oklch(58% 0.15 250);
   --arc-series-2: oklch(45% 0.19 307);

@@ -3,9 +3,9 @@
  * present (--background, --border, …) and fall back to neutral values otherwise.
  */
 :root {
-  --arc-foreground: var(--foreground, #0a0a0a);
+  --arc-foreground: var(--foreground);
   --arc-text-secondary: oklch(46% 0 0);
-  --arc-border: var(--border, #e5e5e5);
+  --arc-border: var(--border);
   --arc-border-strong: oklch(82% 0 0);
   --arc-accent: oklch(33% 0 0);
   --arc-accent-strong: oklch(24% 0 0);

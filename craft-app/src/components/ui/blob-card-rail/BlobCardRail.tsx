@@ -62,7 +62,7 @@ export function BlobCardRail({
     <section
       data-slot="blob-card-rail"
       aria-label={label}
-      className={cn('relative flex w-full flex-col bg-[#e9e9e9] font-sans text-[#111]', className)}
+      className={cn('relative flex w-full flex-col bg-[#e9e9e9] font-sans text-jet', className)}
       {...props}
     >
       <div aria-hidden className="relative mx-auto mt-6 mb-8 flex h-4 w-48 items-stretch justify-between">

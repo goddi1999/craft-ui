@@ -3,8 +3,8 @@
  * present (--background, --border, …) and fall back to neutral values otherwise.
  */
 :root {
-  --arc-foreground: var(--foreground, #0a0a0a);
-  --arc-text-muted: var(--muted-foreground, #737373);
+  --arc-foreground: var(--foreground);
+  --arc-text-muted: var(--muted-foreground);
   --arc-font-body: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   --arc-font-display: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   --arc-leading-body: 1.4;

@@ -12,7 +12,7 @@ export function ActionPill({ className, children, ...props }: ComponentProps<'bu
     <button
       type="button"
       className={cn(
-        'flex h-[7.8cqw] shrink-0 items-center gap-[1.5cqw] rounded-full px-[2.9cqw] text-[3cqw] font-semibold transition-[background-color,scale] duration-150 ease-out hover:bg-[#e5e5e5] active:scale-[0.96]',
+        'flex h-[7.8cqw] shrink-0 items-center gap-[1.5cqw] rounded-full px-[2.9cqw] text-[3cqw] font-semibold transition-[background-color,scale] duration-150 ease-out hover:bg-neutral-200 active:scale-[0.96]',
         className,
       )}
       style={{ backgroundColor: PILL_BG, color: INK }}

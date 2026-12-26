@@ -1,23 +1,7 @@
-/**
- * The app palette. Mirrors chart-card CHART_COLORS / agent-computer-icon BOT_COLORS, copied so this folder
- * stays self-contained.
- */
-export const DRAFTING_COLORS = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-  lime: '#8ee000',
-  mint: '#00d1b2',
-  lavender: '#c27aff',
-} as const
+import { CHART_COLOR_NAMES, pickColors } from '@/lib/colors'
+
+/** The main colours and the chart tones, from @/lib/colors. */
+export const DRAFTING_COLORS = pickColors(CHART_COLOR_NAMES)
 
 // a press has to travel this far before it counts as a drag instead of a click
 export const DRAG_THRESHOLD = 3

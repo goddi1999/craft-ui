@@ -1,12 +1,17 @@
-/** A dark terminal palette. Components take these names, never raw colours. */
+import { PALETTE } from '@/lib/colors'
+
+/**
+ * A dark terminal palette. Components take these names, never raw colours. Green, yellow and
+ * purple are the studio palette's green, amber and purple.
+ */
 export const TERMINAL_TONES = {
   default: '#E6E6E6',
   muted: '#8A8A8E',
-  green: '#3ECF8E',
+  green: PALETTE.green,
   red: '#F05252',
-  yellow: '#F0B429',
+  yellow: PALETTE.amber,
   blue: '#3B82F6',
-  purple: '#8B5CF6',
+  purple: PALETTE.purple,
   cyan: '#22D3EE',
 } as const
 

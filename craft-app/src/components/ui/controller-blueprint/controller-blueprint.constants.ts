@@ -1,3 +1,5 @@
+import { BLUEPRINT_THEMES as SHARED_THEMES } from '@/lib/colors'
+
 import type {
   BlueprintTheme,
   ModelFinish,
@@ -26,10 +28,10 @@ export const MODEL_VIEWS = [
 /** Paper, ink and one accent per theme; every other shade is mixed from these three. */
 export const THEME_COLORS: Record<BlueprintTheme, { paper: string; ink: string; accent: string }> =
   {
-    dark: { paper: '#0a0b0d', ink: '#f2f4f7', accent: '#6ba4ff' },
-    blue: { paper: '#0c2f66', ink: '#eaf2ff', accent: '#ffd166' },
-    light: { paper: '#f6f4ee', ink: '#1b1d22', accent: '#1e5bd6' },
-    qatar: { paper: '#6d1030', ink: '#ffe9ef', accent: '#2dd4bf' },
+    dark: SHARED_THEMES.dark,
+    blue: SHARED_THEMES.blue,
+    light: SHARED_THEMES.light,
+    qatar: SHARED_THEMES.qatar,
   }
 
 /** The theme as CSS variables; the drawings never name a colour. */

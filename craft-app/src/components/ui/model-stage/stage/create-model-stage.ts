@@ -1,20 +1,22 @@
 import * as THREE from 'three'
 
-import { CLOCK_ANGLES, CLOCK_SHEET } from '../alarm-clock.constants'
-import type { ClockColor, ClockLook, ClockState, ClockView } from '../alarm-clock.types'
-import { createClock, type ModelLook } from '../model/alarm-clock'
-import { apartClip, ringingClip, tickingClip } from '../motion/clips'
+import { MODEL_SHEET } from '../model-stage.constants'
+import type {
+  ModelAngle,
+  ModelLook,
+  ModelSplit,
+  ModelStageHandle,
+  ModelView,
+  SingleView,
+  SurfaceLook,
+} from '../model-stage.types'
 import { createContactShadow } from './contact-shadow'
+import type { StageModel } from './create-parts'
 import { createLighting } from './lighting'
-import { createMaterials } from './materials'
 
 const FIELD_OF_VIEW = 22
-/** The clock stands on the floor: only a hair over it, so that the two never fight. */
-const HOVER = 0.012
 /** Air around the picture, as a share of its size. */
 const MARGIN = 1.22
-/** How much wider and taller the picture is when the parts are pulled off. */
-const APART = { width: 1.5, height: 1.4 }
 /** Degrees per dragged pixel, how much of a throw is left each frame, and degrees a second. */
 const DRAG = 0.4
 const GLIDE = 0.93
@@ -25,24 +27,67 @@ const WIDEN = 5
 /** Seconds one clip takes to hand over to the next, or a loop to die away. */
 const FADE = 0.3
 const MAX_STEP = 1 / 30
-const SPLIT: readonly ModelLook[] = ['wire', 'clay', 'colour']
+const SPLIT: readonly SurfaceLook[] = ['wire', 'clay', 'colour']
+/** The picture and the shadow of a model that keeps to itself. */
+const REST: Room = { width: 1, height: 1, rise: 0, loose: 0 }
+const ROOM_SIDES = ['width', 'height', 'rise', 'loose'] as const
 
-type Changed = Exclude<ClockState, 'whole'>
-type Angle = { turn: number; lift: number }
+/**
+ * How much wider and taller the picture gets, how far its middle moves up (in model heights),
+ * and from 0 to 1 how far the parts leave the floor.
+ */
+type Room = Record<(typeof ROOM_SIDES)[number], number>
 
-/** Undoing is quicker than doing: it is the way out. A loop has no way back, it fades. */
-const WAYS: Record<Changed, { loops: boolean; leave: number }> = {
-  apart: { loops: false, leave: -1.6 },
-  ticking: { loops: true, leave: 0 },
-  ringing: { loops: true, leave: 0 },
+/** One thing the model can do, and how it is left again. */
+export type StageMove = {
+  clip: THREE.AnimationClip
+  /** A loop has no way back: it fades. @default false */
+  loops?: boolean
+  /** Speed on the way back. Undoing is quicker than doing: it is the way out. @default -1.5 */
+  leave?: number
+  /** The room the picture needs while this holds. @default the room at rest */
+  room?: Partial<Room>
 }
 
-type StageOptions = { host: HTMLElement; color: ClockColor }
+type StageOptions<Color extends string, State extends string> = {
+  host: HTMLElement
+  model: StageModel
+  materials: {
+    setColor: (name: Color, animated: boolean) => void
+    step: (delta: number) => boolean
+    dispose: () => void
+  }
+  /** Every state but `whole`, which is the model at rest. */
+  moves: Record<Exclude<State, 'whole'>, StageMove>
+  angles: Record<SingleView, ModelAngle>
+  /** The room the picture needs at rest, for a model that its own size does not describe. */
+  rest?: Partial<Room>
+  /** A soft dark spot where the model stands. Off for something flat. @default true */
+  contactShadow?: boolean
+  /** How far the model hangs over the floor. */
+  hover: number
+  /** Which way the three looks are cut: side by side, or one above the other for a tall model. */
+  split: ModelSplit
+}
 
-export type ClockStage = ReturnType<typeof createStage>
+/**
+ * The scene behind a modelled object: one model on a floor under studio light, seen from an angle
+ * that can be dragged. It draws only while something moves. Throws without WebGL.
+ */
+export function createModelStage<Color extends string, State extends string>({
+  host,
+  model,
+  materials,
+  moves,
+  angles,
+  rest,
+  contactShadow = true,
+  hover,
+  split,
+}: StageOptions<Color, State>): ModelStageHandle<Color, State> {
+  type Changed = Exclude<State, 'whole'>
+  const isChanged = (name: State): name is Changed => name !== 'whole'
 
-/** The scene behind `AlarmClock`. It draws only while something moves. Throws without WebGL. */
-export function createStage({ host, color }: StageOptions) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -51,9 +96,7 @@ export function createStage({ host, color }: StageOptions) {
   host.append(renderer.domElement)
 
   const scene = new THREE.Scene()
-  const materials = createMaterials(color)
-  const model = createClock(materials)
-  model.object.position.y = HOVER - model.bottom
+  model.object.position.y = hover - model.bottom
   const lighting = createLighting(renderer, scene, model.height)
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(16, 16),
@@ -62,28 +105,23 @@ export function createStage({ host, color }: StageOptions) {
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
   const contact = createContactShadow()
+  contact.object.visible = contactShadow
   scene.add(model.object, ground, contact.object)
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.5, 100)
-  /** The picture's middle: half-way up the clock. */
-  const middle = HOVER + model.height / 2
 
-  // --- what the clock is doing --------------------------------------------------------------------
+  // --- what the model is doing ---------------------------------------------------------------------
   const mixer = new THREE.AnimationMixer(model.object)
-  const clips: Record<Changed, THREE.AnimationClip> = {
-    apart: apartClip(model.object),
-    ticking: tickingClip(),
-    ringing: ringingClip(model.object),
-  }
-  let state: ClockState = 'whole'
+  let state = 'whole' as State
   let active: { state: Changed; action: THREE.AnimationAction } | null = null
   /** Clips on their way out, with the seconds they have left. */
   let fading: { action: THREE.AnimationAction; left: number }[] = []
-  /** 0 at rest, 1 with the parts pulled off: how much room the picture needs. */
-  let spread = 0
+  const resting: Room = { ...REST, ...rest }
+  const room = { ...resting }
+  const roomOf = (name: State): Room => ({ ...resting, ...(isChanged(name) ? moves[name].room : {}) })
 
   const start = (next: Changed) => {
-    const action = mixer.clipAction(clips[next])
-    action.setLoop(WAYS[next].loops ? THREE.LoopRepeat : THREE.LoopOnce, Infinity)
+    const action = mixer.clipAction(moves[next].clip)
+    action.setLoop(moves[next].loops ? THREE.LoopRepeat : THREE.LoopOnce, Infinity)
     action.clampWhenFinished = true
     action.reset().play()
     return action
@@ -94,21 +132,21 @@ export function createStage({ host, color }: StageOptions) {
   }
 
   /** Goes to a state, over time or at once. */
-  const go = (next: ClockState, animated: boolean) => {
+  const go = (next: State, animated: boolean) => {
     state = next
     if (!animated) {
       mixer.stopAllAction()
       fading = []
       active = null
-      // a loop that may not move is the pose it starts from: the clock at rest
-      if (next !== 'whole' && !WAYS[next].loops) {
+      // a loop that may not move is the pose it starts from: the model at rest
+      if (isChanged(next) && !moves[next].loops) {
         const action = start(next)
         action.time = action.getClip().duration
         mixer.update(0)
         action.paused = true
         active = { state: next, action }
       }
-      spread = next === 'apart' ? 1 : 0
+      Object.assign(room, roomOf(next))
       return
     }
     if (active && active.state === next) {
@@ -117,13 +155,14 @@ export function createStage({ host, color }: StageOptions) {
       active.action.paused = false
       return
     }
-    if (next === 'whole') {
+    if (!isChanged(next)) {
       if (!active) return
-      if (WAYS[active.state].loops) {
+      const move = moves[active.state]
+      if (move.loops) {
         dismiss(active.action)
         active = null
       } else {
-        active.action.timeScale = WAYS[active.state].leave
+        active.action.timeScale = move.leave ?? -1.5
         active.action.paused = false
       }
       return
@@ -137,20 +176,21 @@ export function createStage({ host, color }: StageOptions) {
 
   // --- drawing ---------------------------------------------------------------------------------------
   const size = { width: 0, height: 0 }
-  let angle: Angle = { ...CLOCK_ANGLES.angle }
-  let goal: Angle | null = null
-  let view: ClockView = 'angle'
-  let look: ClockLook = 'colour'
+  let angle: ModelAngle = { ...angles.angle }
+  let goal: ModelAngle | null = null
+  let view: ModelView = 'angle'
+  let look: ModelLook = 'colour'
   let alive = false
   let spinning = false
   let visible = true
   let drag: { id: number; x: number; y: number } | null = null
 
   /** Puts the camera at an angle, for a picture of the given shape. */
-  const aim = ({ turn, lift }: Angle, aspect: number) => {
-    const width = model.width * THREE.MathUtils.lerp(1, APART.width, spread)
-    const height = (model.height + HOVER) * THREE.MathUtils.lerp(1, APART.height, spread)
-    const tall = Math.max(height, width / aspect) * MARGIN
+  const aim = ({ turn, lift }: ModelAngle, aspect: number) => {
+    const height = (model.height + hover) * room.height
+    /** The picture's middle: half-way up the model, or higher when it reaches up. */
+    const middle = hover + model.height * (0.5 + room.rise)
+    const tall = Math.max(height, (model.width * room.width) / aspect) * MARGIN
     const away = tall / 2 / Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2))
     const [around, up] = [turn, lift].map(THREE.MathUtils.degToRad)
     camera.aspect = aspect
@@ -167,21 +207,21 @@ export function createStage({ host, color }: StageOptions) {
   const draw = () => {
     const { width, height } = size
     if (!width || !height) return
-    contact.object.scale.setScalar(model.width * THREE.MathUtils.lerp(1.15, 2, spread))
-    contact.setStrength(THREE.MathUtils.lerp(0.75, 0.3, spread))
+    contact.object.scale.setScalar(model.width * THREE.MathUtils.lerp(1.15, 2, room.loose))
+    contact.setStrength(THREE.MathUtils.lerp(0.75, 0.3, room.loose))
     renderer.setScissorTest(true)
 
     if (view === 'sheet') {
       // four pictures in one canvas: each gets its own corner and its own camera angle
       model.setLook(look === 'split' ? 'colour' : look)
       const [cellWidth, cellHeight] = [width / 2, height / 2]
-      CLOCK_SHEET.forEach((name, index) => {
+      MODEL_SHEET.forEach((name, index) => {
         const x = (index % 2) * cellWidth
         // the canvas counts from the bottom
         const y = index < 2 ? cellHeight : 0
         renderer.setViewport(x, y, cellWidth, cellHeight)
         renderer.setScissor(x, y, cellWidth, cellHeight)
-        aim(CLOCK_ANGLES[name], cellWidth / cellHeight)
+        aim(angles[name], cellWidth / cellHeight)
         renderer.render(scene, camera)
       })
       return
@@ -193,7 +233,13 @@ export function createStage({ host, color }: StageOptions) {
     strips.forEach((strip, index) => {
       // one picture, cut into strips that each show another look
       model.setLook(strip)
-      renderer.setScissor((width * index) / strips.length, 0, width / strips.length, height)
+      if (split === 'rows') {
+        // the canvas counts from the bottom, the looks from the top
+        const tall = height / strips.length
+        renderer.setScissor(0, height - tall * (index + 1), width, tall)
+      } else {
+        renderer.setScissor((width * index) / strips.length, 0, width / strips.length, height)
+      }
       renderer.render(scene, camera)
     })
   }
@@ -215,9 +261,13 @@ export function createStage({ host, color }: StageOptions) {
       return entry.left > 0
     })
 
-    const wanted = state === 'apart' ? 1 : 0
-    const widening = Math.abs(wanted - spread) > 0.002
-    if (widening) spread = THREE.MathUtils.damp(spread, wanted, WIDEN, delta)
+    const wanted = roomOf(state)
+    let widening = false
+    for (const side of ROOM_SIDES) {
+      if (Math.abs(wanted[side] - room[side]) <= 0.002) continue
+      room[side] = THREE.MathUtils.damp(room[side], wanted[side], WIDEN, delta)
+      widening = true
+    }
 
     const turning = alive && spinning && !drag && view !== 'sheet'
     if (turning) angle.turn += SPIN * delta
@@ -281,7 +331,7 @@ export function createStage({ host, color }: StageOptions) {
     if (drag || event.button !== 0) return
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
     throwing = { x: 0, y: 0 }
-    // a clock that was taken in the hand stays where it was put
+    // a model that was taken in the hand stays where it was put
     spinning = false
     host.setPointerCapture(event.pointerId)
   }
@@ -303,18 +353,18 @@ export function createStage({ host, color }: StageOptions) {
 
   return {
     turnBy,
-    setColor: (name: ClockColor, animated: boolean) => {
+    setColor: (name, animated) => {
       materials.setColor(name, animated)
       invalidate()
     },
-    setLook: (next: ClockLook) => {
+    setLook: (next) => {
       look = next
       invalidate()
     },
-    setView: (next: ClockView, animated: boolean) => {
+    setView: (next, animated) => {
       view = next
       if (next !== 'sheet') {
-        const to = CLOCK_ANGLES[next]
+        const to = angles[next]
         // the short way round, from wherever it was dragged or has spun to
         const away = THREE.MathUtils.euclideanModulo(to.turn - angle.turn + 180, 360) - 180
         goal = { turn: angle.turn + away, lift: to.lift }
@@ -325,16 +375,16 @@ export function createStage({ host, color }: StageOptions) {
       }
       invalidate()
     },
-    setState: (next: ClockState, animated: boolean) => {
+    setState: (next, animated) => {
       go(next, animated)
       invalidate()
     },
-    setSpin: (on: boolean) => {
+    setSpin: (on) => {
       spinning = on
       if (on) goal = null
       invalidate()
     },
-    setAnimated: (on: boolean) => {
+    setAnimated: (on) => {
       alive = on
       invalidate()
     },

@@ -1,9 +1,10 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
+import { createParts } from '@/components/ui/model-stage/stage'
+
 import type { Materials, Role } from '../stage/materials'
 import { createSuperellipsoid, frontOf } from './superellipsoid'
-import { createQuadLines } from './wire'
 
 /*
  * Sizes are in hand widths, roughly: the controller is 1.4 across. It stands upright: X runs from
@@ -51,9 +52,6 @@ const turned = (profile: [number, number][], segments = 32) =>
 const disc = (radius: number, thick: number) =>
   new THREE.CylinderGeometry(radius, radius, thick, 32).rotateX(Math.PI / 2)
 
-export type ControllerModel = ReturnType<typeof createController>
-export type ModelLook = 'colour' | 'clay' | 'wire'
-
 /**
  * The controller as named parts, so that clips can move each one: `rig` holds everything, then
  * `core`, `port`, the sticks (`stickL`, `stickR`, each over a `well`), the `pad` in its `dish`,
@@ -61,34 +59,11 @@ export type ModelLook = 'colour' | 'clay' | 'wire'
  * `grip`, a `bumper` and a `trigger`. The left side's three are the right ones mirrored.
  */
 export function createController(materials: Materials) {
+  const { part, group, finish } = createParts<Role>(materials)
   const object = new THREE.Group()
   const rig = new THREE.Group()
   rig.name = 'rig'
   object.add(rig)
-  const parts: { mesh: THREE.Mesh; role: Role; lines: THREE.LineSegments }[] = []
-
-  const part = (
-    name: string,
-    role: Role,
-    geometry: THREE.BufferGeometry,
-    parent: THREE.Object3D,
-  ) => {
-    const mesh = new THREE.Mesh(geometry, materials.painted[role])
-    mesh.name = name
-    mesh.castShadow = true
-    const lines = new THREE.LineSegments(createQuadLines(geometry), materials.ink)
-    lines.visible = false
-    mesh.add(lines)
-    parent.add(mesh)
-    parts.push({ mesh, role, lines })
-    return mesh
-  }
-  const group = (name: string, parent: THREE.Object3D) => {
-    const made = new THREE.Group()
-    made.name = name
-    parent.add(made)
-    return made
-  }
 
   // --- the shell ---------------------------------------------------------------------------------
   part('core', 'shell', createSuperellipsoid(CORE), rig)
@@ -213,31 +188,5 @@ export function createController(materials: Materials) {
     rig,
   ).position.copy(onFace(FACE.home, 0))
 
-  const box = new THREE.Box3().setFromObject(object)
-
-  return {
-    object,
-    /** Its size at rest, and how far its lowest point is under the origin. */
-    width: box.max.x - box.min.x,
-    height: box.max.y - box.min.y,
-    bottom: box.min.y,
-    /** Painted, plain clay, or the clay with its mesh drawn on. */
-    setLook: (look: ModelLook) => {
-      for (const { mesh, role, lines } of parts) {
-        mesh.material =
-          look === 'colour'
-            ? materials.painted[role]
-            : look === 'clay'
-              ? materials.clay
-              : materials.paper
-        lines.visible = look === 'wire'
-      }
-    },
-    dispose: () => {
-      for (const { mesh, lines } of parts) {
-        mesh.geometry.dispose()
-        lines.geometry.dispose()
-      }
-    },
-  }
+  return finish(object)
 }

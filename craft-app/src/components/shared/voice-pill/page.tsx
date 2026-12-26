@@ -9,6 +9,7 @@ import {
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
+import { NEUTRALS } from '@/lib/colors'
 
 import { VoicePill } from './VoicePill'
 import type {
@@ -115,7 +116,7 @@ const PROPS: DemoPropDoc[] = [
   {
     name: 'accentColor',
     type: 'string',
-    default: "'#f5f5f5'",
+    default: `'${NEUTRALS[100]}'`,
     description: 'Colour of the stop icon, timer and waveform while listening.',
   },
   {

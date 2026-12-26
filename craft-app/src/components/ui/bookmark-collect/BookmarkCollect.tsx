@@ -67,7 +67,7 @@ export function BookmarkCollect({
       data-state={state}
       className={cn('flex w-full flex-col items-center gap-4', className)}
     >
-      <div className="grid w-full max-w-sm place-items-center rounded-3xl bg-[#F9F9F9] py-8 shadow-[inset_0_0_0_1px_#E5E5E5] dark:bg-[#1C1C1E] dark:shadow-[inset_0_0_0_1px_#38383A]">
+      <div className="grid w-full max-w-sm place-items-center rounded-3xl bg-[#F9F9F9] py-8 shadow-[inset_0_0_0_1px_var(--color-neutral-200)] dark:bg-[#1C1C1E] dark:shadow-[inset_0_0_0_1px_#38383A]">
         <div
           ref={stage}
           aria-hidden

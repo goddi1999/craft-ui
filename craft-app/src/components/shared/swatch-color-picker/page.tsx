@@ -12,6 +12,7 @@ import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import { CHART_COLORS } from '@/components/ui/chart-card'
 import { ColorWell, SwatchColorPicker } from '@/components/ui/swatch-color-picker'
+import { NEUTRALS } from '@/lib/colors'
 
 // The app's 11 standard colours plus the 3 chart tones: two rows of 7.
 const PRESETS = Object.values(CHART_COLORS)
@@ -80,7 +81,7 @@ function readableText(color: Color) {
     rgb.getChannelValue(channel),
   )
   const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
-  return luminance > 0.6 ? '#0a0a0a' : '#ffffff'
+  return luminance > 0.6 ? NEUTRALS[950] : '#ffffff'
 }
 
 export function SwatchColorPickerPage() {

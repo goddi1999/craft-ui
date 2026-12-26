@@ -18,6 +18,7 @@ import {
   type FuseSettle,
   type FuseSize,
 } from '@/components/ui/fuse-button'
+import { NEUTRALS } from '@/lib/colors'
 
 const FUSE_POSITIONS: FusePosition[] = ['outline', 'bottom', 'top']
 const COMMIT_MODES: FuseCommitOn[] = ['press', 'fuseEnd']
@@ -26,7 +27,7 @@ const SIZES: FuseSize[] = ['sm', 'md', 'lg']
 
 /** Demo-only surface palettes — each maps to the `background` and `color` props. */
 const SURFACES = {
-  zinc: { background: '#27272a', color: '#f5f5f5' },
+  zinc: { background: '#27272a', color: NEUTRALS[100] },
   light: { background: '#f4f4f5', color: '#18181b' },
   indigo: { background: '#312e81', color: '#e0e7ff' },
   emerald: { background: '#064e3b', color: '#d1fae5' },
@@ -70,7 +71,7 @@ const COMPONENT_DEFAULTS = {
   label: 'Archive',
   undoLabel: 'Undo',
   doneLabel: 'Archived',
-  color: '#f5f5f5',
+  color: NEUTRALS[100],
   background: '#27272a',
   fuseColor: '#ff5e24',
   size: 'md',
@@ -113,7 +114,7 @@ const PROPS: DemoPropDoc[] = [
   {
     name: 'color',
     type: 'string',
-    default: "'#f5f5f5'",
+    default: `'${NEUTRALS[100]}'`,
     description: 'Ink colour for labels and icons.',
   },
   {

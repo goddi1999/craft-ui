@@ -113,7 +113,7 @@ export function CarouselSlider({
                 <Heart
                   size={22}
                   strokeWidth={1.5}
-                  className="text-[#FAFAFA]"
+                  className="text-neutral-50"
                 />
               </button>
             </div>
@@ -140,7 +140,7 @@ export function CarouselSlider({
             }}
             className={cn(
               "size-2.5 cursor-pointer rounded-full",
-              i === index ? "bg-primary" : "bg-[#FAFAFA]",
+              i === index ? "bg-primary" : "bg-neutral-50",
             )}
             onClick={() => goTo(i)}
           />

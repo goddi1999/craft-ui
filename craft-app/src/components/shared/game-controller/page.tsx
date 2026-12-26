@@ -142,7 +142,15 @@ export function GameControllerPage() {
           />
         </DemoSettings>
       }
-      docs={{ paths: ['src/components/ui/game-controller/'], usage, props: PROPS }}
+      docs={{
+        paths: [
+          'src/components/ui/game-controller/',
+          'src/components/ui/model-stage/',
+          'src/lib/colors.ts',
+        ],
+        usage,
+        props: PROPS,
+      }}
     >
       <GameController
         color={color}

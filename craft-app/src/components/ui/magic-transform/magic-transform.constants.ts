@@ -1,23 +1,7 @@
-/**
- * The app palette. Mirrors chart-card CHART_COLORS and agent-computer-icon BOT_COLORS,
- * copied so this folder stays self-contained.
- */
-export const PALETTE = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-  lime: '#8ee000',
-  mint: '#00d1b2',
-  lavender: '#c27aff',
-} as const
+import { CHART_COLOR_NAMES, pickColors } from '@/lib/colors'
+
+/** The main colours and the chart tones, from @/lib/colors. */
+export const PALETTE = pickColors(CHART_COLOR_NAMES)
 
 /** Result chips top to bottom, then reused round-robin for the particles. */
 export const DEFAULT_COLORS = ['lime', 'pink', 'blue', 'orange', 'purple'] as const

@@ -147,7 +147,7 @@ export function InstagramPost({
             aria-label={muted ? 'Unmute' : 'Mute'}
             aria-pressed={!muted}
             onClick={() => setMuted((current) => !current)}
-            className="absolute right-[2.6cqw] bottom-[2.6cqw] grid size-[6cqw] place-items-center rounded-full bg-[#262626]/80 text-white"
+            className="absolute right-[2.6cqw] bottom-[2.6cqw] grid size-[6cqw] place-items-center rounded-full bg-neutral-800/80 text-white"
           >
             {muted ? <VolumeX className="size-[3.2cqw] stroke-[2.2]" /> : <Volume2 className="size-[3.2cqw] stroke-[2.2]" />}
           </button>
@@ -200,7 +200,7 @@ export function InstagramPost({
       </div>
 
       {caption ? (
-        <p className="m-0 mt-[2.6cqw] px-[3cqw] text-[3.1cqw] text-[#737373]">{caption}</p>
+        <p className="m-0 mt-[2.6cqw] px-[3cqw] text-[3.1cqw] text-neutral-500">{caption}</p>
       ) : null}
 
       <PostMenu open={menuOpen} onOpenChange={setMenuOpen} onEdit={onEdit} onDelete={onDelete} />

@@ -9,6 +9,8 @@ import React, {
   type PointerEvent,
 } from 'react'
 import { ChevronLeft, Mic } from 'lucide-react'
+
+import { NEUTRALS } from '@/lib/colors'
 export type VoicePillShape = 'pill' | 'rounded'
 export type VoicePillMode = 'auto' | 'hold' | 'toggle'
 export type VoicePillSource = 'simulated' | 'mic'
@@ -228,7 +230,7 @@ const closeMic = (s: State) => {
 }
 
 export const VoicePill: React.FC<VoicePillProps> = ({
-  accentColor = '#f5f5f5',
+  accentColor = NEUTRALS[100],
   iconColor = '#a1a1aa',
   background = '#27272a',
   size = 28,

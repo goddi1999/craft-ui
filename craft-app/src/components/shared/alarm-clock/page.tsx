@@ -142,7 +142,15 @@ export function AlarmClockPage() {
           />
         </DemoSettings>
       }
-      docs={{ paths: ['src/components/ui/alarm-clock/'], usage, props: PROPS }}
+      docs={{
+        paths: [
+          'src/components/ui/alarm-clock/',
+          'src/components/ui/model-stage/',
+          'src/lib/colors.ts',
+        ],
+        usage,
+        props: PROPS,
+      }}
     >
       <AlarmClock
         color={color}

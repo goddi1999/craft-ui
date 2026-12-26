@@ -1,22 +1,9 @@
+import { MAIN_COLOR_NAMES, pickColors } from '@/lib/colors'
+
 import type { GlowProgressSize, GlowProgressToneColors } from './glow-progress.types'
 
-/**
- * The agent bot's studio palette (`agent-computer-icon` BOT_COLORS), copied here so this
- * folder stays self-contained.
- */
-const BASE_COLORS = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-} as const
+/** The eleven main colours, from @/lib/colors. */
+const BASE_COLORS = pickColors(MAIN_COLOR_NAMES)
 
 /** Fill runs from the base colour to a pale tint of it; the halo is that tint, half see-through. */
 function toTone(base: string): GlowProgressToneColors {

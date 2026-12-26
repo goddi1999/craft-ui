@@ -35,7 +35,7 @@ export function AudioScrubberPage() {
       eyebrow="ui / audio-scrubber"
       title="Audio Scrubber"
       description="A dark audio pill with play / pause, a thin track and a mute button. Press and drag the track and the pill grows: the icons blur away, the track reaches both edges and thickens, and elapsed and remaining time appear above it. Drag past the ends and the track stretches; let go and it collapses."
-      previewClassName="min-h-[20rem] bg-[#111111]"
+      previewClassName="min-h-[20rem] bg-jet"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoSlider label="Duration" value={duration} min={10} max={180} step={5} unit="s" onValueChange={(next) => settings.set('duration', next)} />

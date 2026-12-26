@@ -8,6 +8,8 @@ import React, {
   type PointerEvent,
 } from 'react'
 import Matter from 'matter-js'
+
+import { NEUTRALS } from '@/lib/colors'
 const { Bodies, Body, Composite, Engine } = Matter
 
 export type FolderFloatItem = string | { label: string; value: string }
@@ -148,10 +150,10 @@ export const FolderFloat: React.FC<FolderFloatProps> = ({
   onOpenChange,
   folderColor = '#3f3f46',
   frontColor = '#52525b',
-  paperColor = '#f5f5f5',
-  itemColor = '#f5f5f5',
+  paperColor = NEUTRALS[100],
+  itemColor = NEUTRALS[100],
   itemTextColor = '#18181b',
-  labelColor = '#f5f5f5',
+  labelColor = NEUTRALS[100],
   width = 200,
   height = 148,
   radius = 14,

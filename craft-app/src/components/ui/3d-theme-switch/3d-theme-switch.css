@@ -93,7 +93,7 @@
     overflow: hidden;
     color-scheme: light;
     background: light-dark(#fff, #000);
-    color: light-dark(#0a0a0a, #fafafa);
+    color: light-dark(var(--color-neutral-950), var(--color-neutral-50));
   }
 
   [data-slot='3d-theme-switch'] [data-theme-switch-face][data-state='checked'] {
@@ -157,8 +157,8 @@
     width: 20px;
     aspect-ratio: 1;
     border-radius: 50%;
-    background: light-dark(#0a0a0a, #fafafa);
-    color: light-dark(#fafafa, #0a0a0a);
+    background: light-dark(var(--color-neutral-950), var(--color-neutral-50));
+    color: light-dark(var(--color-neutral-50), var(--color-neutral-950));
     transition: translate 200ms var(--theme-switch-3d-ease-out);
   }
 

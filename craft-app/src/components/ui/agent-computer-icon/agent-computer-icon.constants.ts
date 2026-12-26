@@ -1,3 +1,5 @@
+import { pickColors } from '@/lib/colors'
+
 import { AGENT_ORDER, AGENT_SHAPES } from './agent-computer-icon.agents'
 import { arcEye, eye, pair } from './agent-computer-icon.eyes'
 import { FRUIT_SHAPES } from './agent-computer-icon.fruits'
@@ -11,47 +13,46 @@ import type {
   ShapeRecipe,
 } from './agent-computer-icon.types'
 
-// the grokbots.ai studio palette first, then the three chart tones the chart cards share
-// (lime, mint, lavender, same hexes as chart-card CHART_COLORS), then more in the same style
-export const BOT_COLORS = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-  lime: '#8ee000',
-  mint: '#00d1b2',
-  lavender: '#c27aff',
-  cream: '#f1efe9',
-  coral: '#f47560',
-  rose: '#ec4f7a',
-  orchid: '#c25ed8',
-  indigo: '#5a5cf0',
-  navy: '#27408b',
-  cyan: '#1fb5d4',
-  moss: '#6b8e3a',
-  pine: '#2f7d5b',
-  plum: '#7c3a73',
-  slate: '#5d6b7e',
-  sand: '#d6b88a',
-  // the fruits' own tones, and more, in the same soft-saturated style
-  sky: '#1ea2f7',
-  royal: '#2f4cf0',
-  teal: '#1c5a57',
-  charcoal: '#2c2c31',
-  mustard: '#c9a227',
-  tangerine: '#ef6228',
-  cherry: '#d8283f',
-  lemon: '#f4d93c',
-  avocado: '#c6d870',
-  leaf: '#5cb84a',
-} as const
+// the studio palette from @/lib/colors: every colour but peach
+export const BOT_COLORS = pickColors([
+  'ink',
+  'brown',
+  'red',
+  'orange',
+  'amber',
+  'green',
+  'turquoise',
+  'blue',
+  'purple',
+  'pink',
+  'grey',
+  'lime',
+  'mint',
+  'lavender',
+  'cream',
+  'coral',
+  'rose',
+  'orchid',
+  'indigo',
+  'navy',
+  'cyan',
+  'moss',
+  'pine',
+  'plum',
+  'slate',
+  'sand',
+  // the fruits' own tones, and more
+  'sky',
+  'royal',
+  'teal',
+  'charcoal',
+  'mustard',
+  'tangerine',
+  'cherry',
+  'lemon',
+  'avocado',
+  'leaf',
+])
 
 // every body is 64 radii around its centre, 1 being the circle
 const BASIC_SHAPES = {

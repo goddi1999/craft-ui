@@ -39,7 +39,7 @@ export function PhoneFrame({
           className="absolute inset-0 rounded-[55px] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.25),0_12px_24px_-8px_rgba(0,0,0,0.15)]"
         />
         <div className="absolute inset-0 rounded-[55px] p-[3px]" style={{ background: material.gradient }}>
-          <div className="relative size-full overflow-hidden rounded-[52px] bg-[#0a0a0a] p-[3px]">
+          <div className="relative size-full overflow-hidden rounded-[52px] bg-neutral-950 p-[3px]">
             <div className="relative size-full overflow-hidden rounded-[49px] bg-background text-foreground">
               <StatusBar time={time} batteryLevel={batteryLevel} signalStrength={signalStrength} />
 

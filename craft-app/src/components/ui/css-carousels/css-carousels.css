@@ -1,6 +1,6 @@
 @layer css-carousels {
   [data-slot='css-carousels'] {
-    --css-carousels-chrome: #fafafa;
+    --css-carousels-chrome: var(--color-neutral-50);
     --css-carousels-duration: 0.5s;
     --css-carousels-exit: 0.2s;
     --css-carousels-ease-out: cubic-bezier(0.23, 1, 0.32, 1);

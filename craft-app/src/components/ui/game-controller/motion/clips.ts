@@ -1,32 +1,12 @@
 import * as THREE from 'three'
 
+import { numbers, overshoot, span, vectors } from '@/components/ui/model-stage/stage'
+
 /*
  * Each clip is written as a pose at a time and sampled into keyframes, so that any frame can be
  * worked out on its own. The times and amounts are named here, not scattered in the tracks.
  */
-const RATE = 60
 const SIDES = ['R', 'L'] as const
-
-const times = (duration: number) =>
-  Array.from({ length: Math.round(duration * RATE) + 1 }, (_, frame) => frame / RATE)
-
-/** 0 before `start`, 1 after `start + length`. */
-const span = (time: number, start: number, length: number) =>
-  THREE.MathUtils.clamp((time - start) / length, 0, 1)
-
-/** Runs past the end and comes back: the settle of something with a little weight. */
-const overshoot = (share: number, amount: number) =>
-  1 + (amount + 1) * (share - 1) ** 3 + amount * (share - 1) ** 2
-
-const numbers = (name: string, duration: number, pose: (time: number) => number) =>
-  new THREE.NumberKeyframeTrack(name, times(duration), times(duration).map(pose))
-
-const vectors = (name: string, duration: number, pose: (time: number) => THREE.Vector3) =>
-  new THREE.VectorKeyframeTrack(
-    name,
-    times(duration),
-    times(duration).flatMap((time) => pose(time).toArray()),
-  )
 
 const restOf = (root: THREE.Object3D, name: string) => root.getObjectByName(name)!.position.clone()
 

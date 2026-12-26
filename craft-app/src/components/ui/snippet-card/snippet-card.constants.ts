@@ -1,25 +1,9 @@
 import type { CSSProperties } from 'react'
 
-/**
- * The app palette, copied so this folder stays self-contained. It mirrors chart-card
- * CHART_COLORS and agent-computer-icon BOT_COLORS.
- */
-export const SNIPPET_COLORS = {
-  ink: '#0a0a0c',
-  brown: '#8b5e3c',
-  red: '#e8483f',
-  orange: '#f08a24',
-  amber: '#f0b429',
-  green: '#3ecf8e',
-  turquoise: '#2fbfa0',
-  blue: '#3b93f0',
-  purple: '#8b5cf6',
-  pink: '#e152b0',
-  grey: '#a3a3a3',
-  lime: '#8ee000',
-  mint: '#00d1b2',
-  lavender: '#c27aff',
-} as const
+import { CHART_COLOR_NAMES, NEUTRALS, pickColors } from '@/lib/colors'
+
+/** The main colours and the chart tones, from @/lib/colors. */
+export const SNIPPET_COLORS = pickColors(CHART_COLOR_NAMES)
 
 const C = SNIPPET_COLORS
 
@@ -89,7 +73,7 @@ type BackgroundPreset = {
 export const PANEL = {
   surface: ['#F9F9F9', '#1C1C1E'],
   raised: ['#FFFFFF', '#2C2C2E'],
-  hairline: ['#E5E5E5', '#38383A'],
+  hairline: [NEUTRALS[200], '#38383A'],
   fill: ['#EFEFEF', '#2C2C2E'],
   muted: ['#8E8E93', '#8E8E93'],
   accent: ['#2F6FEB', '#4C8DFF'],

@@ -35,6 +35,11 @@
   font-display: swap;
 }
 
+/* `jet` in lib/colors.ts. `static`: stylesheets of components read it, which Tailwind cannot see. */
+@theme static {
+    --color-jet: #111111;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Inter Variable', sans-serif;

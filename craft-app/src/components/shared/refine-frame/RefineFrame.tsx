@@ -7,6 +7,8 @@ import React, {
   type ReactNode,
 } from 'react'
 import { Check, LoaderCircle, RefreshCw, TriangleAlert } from 'lucide-react'
+
+import { NEUTRALS } from '@/lib/colors'
 export type RefineFrameStatus =
   | 'queued'
   | 'generating'
@@ -158,7 +160,7 @@ export const RefineFrame: React.FC<RefineFrameProps> = ({
   width = 320,
   radius = 16,
   background = '#27272a',
-  color = '#f5f5f5',
+  color = NEUTRALS[100],
   stageDuration = 400,
   sweep = true,
   showStatus = true,

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Highlight, type PrismTheme } from 'prism-react-renderer'
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
+import { NEUTRALS } from '@/lib/colors'
 import { cn } from '@/lib/utils'
 
 const TAP_SPRING = { type: 'spring', stiffness: 500, damping: 30 } as const
@@ -141,7 +142,7 @@ function buildTheme(accent: string, mode: 'dark' | 'light' = 'dark') {
               bg: 'oklch(0.985 0 0)',
               border: 'rgb(0 0 0 / 0.08)',
               headerBg: 'rgb(0 0 0 / 0.03)',
-              plain: '#171717',
+              plain: NEUTRALS[900],
               muted: 'rgb(0 0 0 / 0.6)',
               gutter: 'rgb(0 0 0 / 0.32)',
               hoverWash: 'rgb(0 0 0 / 0.06)',

@@ -1,3 +1,5 @@
+import { PALETTE } from '@/lib/colors'
+
 import type { MasonryCardParts } from './masonry-gallery.types'
 
 export const SHOW_ALL: MasonryCardParts = {
@@ -9,8 +11,8 @@ export const SHOW_ALL: MasonryCardParts = {
   expand: true,
 }
 
-/** Mirrors `chart-card` CHART_COLORS red, copied so this folder stays self-contained. */
-export const SAVE_RED = '#e8483f'
+/** The studio palette's red. */
+export const SAVE_RED = PALETTE.red
 
 /** Card height added below the image for the title and author, as a share of the column width. */
 export const FOOTER_WEIGHT = 0.22

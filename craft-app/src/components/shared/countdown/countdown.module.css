@@ -3,10 +3,10 @@
  * present (--background, --border, …) and fall back to neutral values otherwise.
  */
 :root {
-  --arc-foreground: var(--foreground, #0a0a0a);
-  --arc-surface: var(--card, #fff);
-  --arc-text-muted: var(--muted-foreground, #737373);
-  --arc-border: var(--border, #e5e5e5);
+  --arc-foreground: var(--foreground);
+  --arc-surface: var(--card);
+  --arc-text-muted: var(--muted-foreground);
+  --arc-border: var(--border);
   --arc-success: oklch(54% 0.13 152);
   --arc-font-body: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
   --arc-font-display: var(--font-sans, ui-sans-serif, system-ui, sans-serif);

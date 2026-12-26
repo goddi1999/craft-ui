@@ -1,9 +1,10 @@
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
+import { createParts } from '@/components/ui/model-stage/stage'
+
 import type { Materials, Role } from '../stage/materials'
 import { createArcSweep } from './sweep'
-import { createQuadLines } from './wire'
 
 /*
  * Sizes are in cup widths, roughly: a cup is 0.8 across. X runs from the left ear to the right,
@@ -25,9 +26,6 @@ const turned = (profile: [number, number][], segments = 48) =>
     segments,
   ).rotateZ(-Math.PI / 2)
 
-export type HeadphoneModel = ReturnType<typeof createHeadphones>
-export type ModelLook = 'colour' | 'clay' | 'wire'
-
 /**
  * The headphones as named parts, so that clips can move each one: `rig` holds everything, then
  * `band`, `pad` and, per side (`R` or `L`), `housing`, `stem` and a `swivel` with the `arm`,
@@ -35,34 +33,11 @@ export type ModelLook = 'colour' | 'clay' | 'wire'
  * `cushion`. The left side is the right one mirrored.
  */
 export function createHeadphones(materials: Materials) {
+  const { part, group, finish } = createParts<Role>(materials)
   const object = new THREE.Group()
   const rig = new THREE.Group()
   rig.name = 'rig'
   object.add(rig)
-  const parts: { mesh: THREE.Mesh; role: Role; lines: THREE.LineSegments }[] = []
-
-  const part = (
-    name: string,
-    role: Role,
-    geometry: THREE.BufferGeometry,
-    parent: THREE.Object3D,
-  ) => {
-    const mesh = new THREE.Mesh(geometry, materials.painted[role])
-    mesh.name = name
-    mesh.castShadow = true
-    const lines = new THREE.LineSegments(createQuadLines(geometry), materials.ink)
-    lines.visible = false
-    mesh.add(lines)
-    parent.add(mesh)
-    parts.push({ mesh, role, lines })
-    return mesh
-  }
-  const group = (name: string, parent: THREE.Object3D) => {
-    const made = new THREE.Group()
-    made.name = name
-    parent.add(made)
-    return made
-  }
 
   // --- over the head ---------------------------------------------------------------------------
   const [from, to] = [BAND.from, BAND.to].map(THREE.MathUtils.degToRad)
@@ -225,31 +200,5 @@ export function createHeadphones(materials: Materials) {
     }
   }
 
-  const box = new THREE.Box3().setFromObject(object)
-
-  return {
-    object,
-    /** Its size at rest, and how far its lowest point is under the origin. */
-    width: box.max.x - box.min.x,
-    height: box.max.y - box.min.y,
-    bottom: box.min.y,
-    /** Painted, plain clay, or the clay with its mesh drawn on. */
-    setLook: (look: ModelLook) => {
-      for (const { mesh, role, lines } of parts) {
-        mesh.material =
-          look === 'colour'
-            ? materials.painted[role]
-            : look === 'clay'
-              ? materials.clay
-              : materials.paper
-        lines.visible = look === 'wire'
-      }
-    },
-    dispose: () => {
-      for (const { mesh, lines } of parts) {
-        mesh.geometry.dispose()
-        lines.geometry.dispose()
-      }
-    },
-  }
+  return finish(object)
 }
