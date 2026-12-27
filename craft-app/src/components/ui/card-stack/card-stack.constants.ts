@@ -1,3 +1,5 @@
+import type { ValueAnimationTransition } from 'motion/react'
+
 import type { CardStackItem } from './card-stack.types'
 
 export const SENSITIVITY = 180
@@ -11,6 +13,24 @@ export const TILT_REACH = 100
 export const DRAG_ELASTIC = 0.6
 export const SPRING = { type: 'spring', stiffness: 260, damping: 20 } as const
 export const REDUCED = { duration: 0.2, ease: [0.23, 1, 0.32, 1] } as const
+
+/** Where each arrow key sends a card, and whether it goes on or back through the stack. */
+export const ARROWS = {
+  ArrowRight: { x: 1, y: 0, step: 'next' },
+  ArrowDown: { x: 0, y: 1, step: 'next' },
+  ArrowLeft: { x: -1, y: 0, step: 'previous' },
+  ArrowUp: { x: 0, y: -1, step: 'previous' },
+} as const
+/** Controls that need the arrow keys for themselves. */
+export const USES_ARROWS =
+  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="radio"], [role="tab"], [role="listbox"], [role="menu"], [role="spinbutton"]'
+/** Px a card swings out in the direction of the key. */
+export const NUDGE = 70
+export const NUDGE_TIME: ValueAnimationTransition<number> = {
+  duration: 0.35,
+  times: [0, 0.35, 1],
+  ease: [0.23, 1, 0.32, 1],
+}
 
 /** Leans for cards without a usable id, in degrees. */
 export const PRESET_LEANS = [2.66, -1.05, -2.8, 1.93, -0.59, 3.12, -2.4]

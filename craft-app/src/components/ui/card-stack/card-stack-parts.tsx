@@ -1,10 +1,20 @@
-import { motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
-import type { KeyboardEvent, ReactNode } from 'react'
+import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
+import { useEffect, type KeyboardEvent, type ReactNode } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { DRAG_ELASTIC, REDUCED, SPRING, TILT_REACH } from './card-stack.constants'
+import {
+  DRAG_ELASTIC,
+  NUDGE,
+  NUDGE_TIME,
+  REDUCED,
+  SPRING,
+  TILT_REACH,
+} from './card-stack.constants'
 import type { CardStackItem } from './card-stack.types'
+
+/** Which way a card swings out on its way through the stack: -1, 0 or 1 on each axis. */
+export type Nudge = { x: number; y: number }
 
 type StackCardProps = {
   item: CardStackItem
@@ -15,6 +25,8 @@ type StackCardProps = {
   tilt: number
   sensitivity: number
   clickable: boolean
+  arrowKeys: boolean
+  nudge?: Nudge
   reduced: boolean
   label: string
   className?: string
@@ -33,6 +45,8 @@ export function StackCard({
   tilt,
   sensitivity,
   clickable,
+  arrowKeys,
+  nudge,
   reduced,
   label,
   className,
@@ -45,6 +59,14 @@ export function StackCard({
   const rotateX = useTransform(y, [-TILT_REACH, TILT_REACH], [reach, -reach])
   const rotateY = useTransform(x, [-TILT_REACH, TILT_REACH], [-reach, reach])
 
+  // a new nudge object is a new key press, and it goes on from wherever the card is
+  useEffect(() => {
+    if (!nudge || reduced) return
+    // never stopped here: a card that is no longer the last one moved still has to swing home
+    animate(x, [x.get(), nudge.x * NUDGE, 0], NUDGE_TIME)
+    animate(y, [y.get(), nudge.y * NUDGE, 0], NUDGE_TIME)
+  }, [nudge, reduced, x, y])
+
   const handleDragEnd = (_event: unknown, info: PanInfo) => {
     if (Math.abs(info.offset.x) > sensitivity || Math.abs(info.offset.y) > sensitivity) {
       onSendToBack()
@@ -56,6 +78,7 @@ export function StackCard({
     onSendToBack()
   }
   const interactive = top && clickable
+  const focusable = top && (clickable || arrowKeys)
 
   return (
     <motion.div
@@ -74,9 +97,10 @@ export function StackCard({
       <motion.div
         data-slot="card-stack-card"
         data-depth={depth}
-        role={interactive ? 'button' : undefined}
-        tabIndex={interactive ? 0 : -1}
-        aria-label={interactive ? label : undefined}
+        role={interactive ? 'button' : focusable ? 'group' : undefined}
+        tabIndex={focusable ? 0 : -1}
+        aria-label={focusable ? label : undefined}
+        aria-keyshortcuts={top && arrowKeys ? 'ArrowRight ArrowDown ArrowLeft ArrowUp' : undefined}
         aria-hidden={top ? undefined : true}
         onClick={interactive ? onSendToBack : undefined}
         onKeyDown={interactive ? handleKeyDown : undefined}

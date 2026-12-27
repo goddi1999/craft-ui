@@ -1,5 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import type { ARROWS } from './card-stack.constants'
+
+export type ArrowKey = keyof typeof ARROWS
+
 export type CardStackItem = {
   id: string | number
   /** A photo that fills the card. */
@@ -29,6 +33,11 @@ export type CardStackProps = Omit<ComponentProps<'div'>, 'children'> & {
   tilt?: number
   /** A click or Enter on the top card sends it to the back too. @default true */
   sendToBackOnClick?: boolean
+  /**
+   * Right and down go to the next card, left and up back to the one before, while the stack has the
+   * focus or the pointer is over it. @default true
+   */
+  arrowKeys?: boolean
   /** How many cards show at once. @default 5 */
   maxVisible?: number
   /** Classes for every card. */

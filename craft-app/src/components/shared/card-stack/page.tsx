@@ -41,6 +41,7 @@ const DEFAULTS = {
   maxVisible: 5,
   randomRotation: true,
   sendToBackOnClick: true,
+  arrowKeys: true,
 }
 
 const COMPONENT_DEFAULTS = {
@@ -50,6 +51,7 @@ const COMPONENT_DEFAULTS = {
   maxVisible: 5,
   randomRotation: true,
   sendToBackOnClick: true,
+  arrowKeys: true,
 }
 
 const PROPS: DemoPropDoc[] = [
@@ -63,7 +65,7 @@ const PROPS: DemoPropDoc[] = [
     name: 'onSwipe',
     type: '(item, index) => void',
     description:
-      'Called when a card goes to the back, by drag, click or Enter, with its place in items.',
+      'Called when a card goes to the back, by drag, click, Enter, or the right or down key, with its place in items.',
   },
   {
     name: 'sensitivity',
@@ -96,6 +98,13 @@ const PROPS: DemoPropDoc[] = [
     type: 'boolean',
     default: 'true',
     description: 'A click, Enter or Space on the top card sends it to the back too.',
+  },
+  {
+    name: 'arrowKeys',
+    type: 'boolean',
+    default: 'true',
+    description:
+      'Right and down go to the next card, left and up back to the one before. It works while the stack has the focus or the pointer is over it.',
   },
   { name: 'maxVisible', type: 'number', default: '5', description: 'How many cards show at once.' },
   {
@@ -140,7 +149,7 @@ export function CardStackPage() {
     <DemoPage
       eyebrow="ui / card-stack"
       title="Card Stack"
-      description="A fanned stack of cards. Drag the top one and it tilts towards your pointer in 3D; let go far enough, click it, or press Enter, and it slides to the back while the others move up. Each card keeps its own small lean."
+      description="A fanned stack of cards. Drag the top one and it tilts towards your pointer in 3D; let go far enough, click it, or press Enter, and it slides to the back while the others move up. The arrow keys go through the cards in both directions."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoControlGroup
@@ -194,6 +203,11 @@ export function CardStackPage() {
             checked={options.sendToBackOnClick}
             onCheckedChange={(next) => settings.set('sendToBackOnClick', next)}
           />
+          <DemoSwitch
+            label="Arrow keys"
+            checked={options.arrowKeys}
+            onCheckedChange={(next) => settings.set('arrowKeys', next)}
+          />
           <DemoAction onClick={handleReset}>Deal again</DemoAction>
         </DemoSettings>
       }
@@ -207,7 +221,9 @@ export function CardStackPage() {
           {...options}
         />
         <p aria-live="polite" className="text-sm text-muted-foreground tabular-nums">
-          {sent === 0 ? 'Drag or click the top card.' : `${sent} sent to the back`}
+          {sent === 0
+            ? 'Drag or click the top card, or use the arrow keys.'
+            : `${sent} sent to the back`}
         </p>
       </div>
     </DemoPage>

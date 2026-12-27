@@ -21,3 +21,6 @@ export function sendToBack<T extends { id: string | number }>(deck: readonly T[]
   const card = deck.find((item) => item.id === id)
   return card ? [card, ...deck.filter((item) => item.id !== id)] : [...deck]
 }
+
+/** The deck with its bottom card back on top: the opposite of `sendToBack`. */
+export const bringToTop = <T>(deck: readonly T[]) => [...deck.slice(1), ...deck.slice(0, 1)]
