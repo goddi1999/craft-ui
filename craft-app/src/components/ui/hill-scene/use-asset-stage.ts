@@ -4,7 +4,13 @@ import { useEffect, useEffectEvent, useState, type RefObject } from 'react'
 import type { AssetView, HillAssetName, HillTheme } from './hill-scene.types'
 import type { HillAssetStage } from './stage'
 
-type Options = { assets: readonly HillAssetName[]; theme: HillTheme; view: AssetView }
+type Options = {
+  assets: readonly HillAssetName[]
+  theme: HillTheme
+  night: boolean
+  foliage: number
+  view: AssetView
+}
 
 /**
  * Draws each asset over its own cell: the elements in `list` marked `data-cell`, in the order of
@@ -13,11 +19,11 @@ type Options = { assets: readonly HillAssetName[]; theme: HillTheme; view: Asset
 export function useAssetStage(
   host: RefObject<HTMLDivElement | null>,
   list: RefObject<HTMLElement | null>,
-  { assets, theme, view }: Options,
+  { assets, theme, night, foliage, view }: Options,
 ) {
   const [stage, setStage] = useState<HillAssetStage | null>(null)
   const still = useReducedMotion() === true
-  const first = useEffectEvent(() => ({ theme, view }))
+  const first = useEffectEvent(() => ({ theme, night, view }))
 
   useEffect(() => {
     let mounted = true
@@ -38,7 +44,8 @@ export function useAssetStage(
     }
   }, [host, list, assets])
 
-  useEffect(() => stage?.setTheme(theme, !still), [stage, theme, still])
+  useEffect(() => stage?.setTheme(theme, night, !still), [stage, theme, night, still])
+  useEffect(() => stage?.setFoliage(foliage), [stage, foliage])
   useEffect(() => stage?.setView(view), [stage, view])
 
   return stage !== null

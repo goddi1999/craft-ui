@@ -76,6 +76,7 @@ export type DemoSwatchesProps<T extends string> = {
   colors: Readonly<Record<T, string>>
   /** Starts a second group at this colour, under a line. */
   separatorBefore?: NoInfer<T>
-  value: T
+  /** Undefined when none of them is chosen. */
+  value: T | undefined
   onChange: (next: T) => void
 }

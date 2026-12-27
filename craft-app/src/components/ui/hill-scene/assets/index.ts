@@ -14,14 +14,14 @@ import type { HillObject } from './hills'
 import * as mountains from './mountains'
 import type { Paint } from './paint'
 import * as trees from './trees'
-import type { HillAsset } from './types'
+import type { HillAsset, TreeAsset } from './types'
 
 export * from './clouds'
 export * from './hills'
 export * from './mountains'
 export * from './trees'
 export { createPaint, type Paint } from './paint'
-export type { HillAsset } from './types'
+export type { Foliage, HillAsset, TreeAsset } from './types'
 
 export const HILL_BUILDERS: Record<HillName, (paint: Paint) => HillObject> = {
   'hill-far-right': hills.createFarRightHill,
@@ -34,10 +34,8 @@ export const HILL_BUILDERS: Record<HillName, (paint: Paint) => HillObject> = {
   'hill-front-left': hills.createFrontLeftHill,
 }
 
-export const PROP_BUILDERS: Record<
-  MountainName | TreeName | CloudName,
-  (paint: Paint) => HillAsset
-> = {
+export const PROP_BUILDERS: Record<MountainName | CloudName, (paint: Paint) => HillAsset> &
+  Record<TreeName, (paint: Paint) => TreeAsset> = {
   'mountain-rolling': mountains.createRollingMountain,
   'tree-smooth': trees.createSmoothTree,
   'tree-knit': trees.createKnitTree,

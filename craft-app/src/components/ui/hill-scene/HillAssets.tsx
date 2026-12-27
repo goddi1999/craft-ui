@@ -2,14 +2,18 @@ import { useRef, type CSSProperties } from 'react'
 
 import { cn } from '@/lib/utils'
 
-import { HILL_SCENE_ASSETS, HILL_THEMES } from './hill-scene.constants'
+import { HILL_SCENE_ASSETS } from './hill-scene.constants'
 import type { HillAssetsProps } from './hill-scene.types'
 import { useAssetStage } from './use-asset-stage'
+import { useHillTheme } from './use-hill-theme'
 
 /** The parts of the scene on their own: each hill, tree and cloud in a cell with its name. */
 export function HillAssets({
   assets = HILL_SCENE_ASSETS,
   theme = 'meadow',
+  accent,
+  mode = 'auto',
+  foliage = 1,
   view = 'front',
   sky = true,
   columns = 4,
@@ -19,8 +23,8 @@ export function HillAssets({
 }: HillAssetsProps) {
   const host = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLUListElement>(null)
-  const colors = typeof theme === 'string' ? HILL_THEMES[theme] : theme
-  const ready = useAssetStage(host, list, { assets, theme: colors, view })
+  const { colors, night } = useHillTheme({ theme, accent, mode })
+  const ready = useAssetStage(host, list, { assets, theme: colors, night, foliage, view })
 
   return (
     <div

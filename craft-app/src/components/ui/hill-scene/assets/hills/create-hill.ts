@@ -89,6 +89,8 @@ function createRidge(points: readonly Point[]) {
 export type HillObject = HillAsset & {
   /** How far forward the slope is at a point of the picture, and behind the ridge just 0. */
   depthAt: (x: number, y: number) => number
+  /** Height of the ridge at `x`, both in scene units. */
+  ridgeAt: (x: number) => number
   /** The highest point of the ridge, in scene units. */
   top: number
 }
@@ -158,6 +160,7 @@ export function createHill(paint: Paint, shape: HillShape): HillObject {
   return {
     object,
     top,
+    ridgeAt: ridge,
     depthAt: (x, y) => forward(Math.max(0, ridge(x) - y)),
     frame: { left, right, top: Math.max(...heights), bottom: Math.min(...heights) - 20 },
     dispose: () => {

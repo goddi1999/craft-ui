@@ -49,6 +49,13 @@ export const THEME_ROLES = [
   'bounce',
 ] as const
 
+/** Where things come from on load. */
+export const HILL_ENTRANCES = ['rise', 'slide', 'grow', 'drop'] as const
+/** How they arrive. */
+export const HILL_EASINGS = ['spring', 'elastic', 'bounce', 'smooth', 'snap'] as const
+/** What can happen to the scene. Each works alone; together they are one event, in this order. */
+export const HILL_EFFECTS = ['cloud-fall', 'shake', 'shed'] as const
+
 const WHITE = NEUTRALS[50]
 
 /** Every colour of the scene, by role, taken from the shared colours in `@/lib/colors`. */

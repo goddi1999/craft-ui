@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 
 import { createPaint, HILL_BUILDERS, PROP_BUILDERS } from '../assets'
-import type { HillAsset } from '../assets'
+import type { Foliage, HillAsset, TreeAsset } from '../assets'
 import type { AssetView, HillAssetName, HillTheme } from '../hill-scene.types'
 import { createRenderer } from './create-renderer'
 import { createLighting } from './lighting'
@@ -20,7 +20,9 @@ const TURNS: Record<AssetView, readonly [tip: number, turn: number]> = {
 
 export type HillAssetStage = {
   setView: (view: AssetView) => void
-  setTheme: (theme: HillTheme, animated: boolean) => void
+  setTheme: (theme: HillTheme, night: boolean, animated: boolean) => void
+  /** 1 is in full leaf, 0 is bare. */
+  setFoliage: (amount: number) => void
   dispose: () => void
 }
 
@@ -30,6 +32,7 @@ type AssetStageOptions = {
   cells: readonly HTMLElement[]
   assets: readonly HillAssetName[]
   theme: HillTheme
+  night: boolean
   view: AssetView
 }
 
@@ -43,16 +46,19 @@ export function createAssetStage({
   cells,
   assets,
   theme,
+  night,
   view,
 }: AssetStageOptions): HillAssetStage {
   const { renderer, ...canvas } = createRenderer(host)
   const scene = new THREE.Scene()
-  const paint = createPaint(theme)
+  const paint = createPaint(theme, night)
   const lighting = createLighting(scene, paint)
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 6000)
   camera.position.z = 3000
+  const foliage: Foliage[] = []
   const made: (HillAsset & { stand: THREE.Group })[] = assets.map((name) => {
     const asset = build(name)(paint)
+    if ('dress' in asset) foliage.push((asset as TreeAsset).dress(asset.object))
     // it turns about the middle of what is shown of it
     const stand = new THREE.Group()
     const { left, right, top, bottom } = asset.frame
@@ -72,6 +78,7 @@ export function createAssetStage({
   const draw = () => {
     const whole = host.getBoundingClientRect()
     if (!whole.width || !whole.height) return
+    lighting.update()
     renderer.setScissorTest(true)
     made.forEach(({ frame }, index) => {
       for (const [other, { stand }] of made.entries()) stand.visible = other === index
@@ -121,8 +128,12 @@ export function createAssetStage({
   }
 
   return {
-    setTheme: (next, animated) => {
-      paint.setTheme(next, animated)
+    setTheme: (next, dark, animated) => {
+      paint.setTheme(next, dark, animated)
+      wake()
+    },
+    setFoliage: (amount) => {
+      for (const leaves of foliage) leaves.amount.value = amount
       wake()
     },
     setView: (next) => {
@@ -132,6 +143,7 @@ export function createAssetStage({
     dispose: () => {
       cancelAnimationFrame(frame)
       resize.disconnect()
+      for (const leaves of foliage) leaves.dispose()
       for (const asset of made) asset.dispose()
       lighting.dispose()
       paint.dispose()

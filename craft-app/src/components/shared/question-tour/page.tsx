@@ -10,7 +10,7 @@ import {
 import type { DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
 import { BOT_COLORS } from '@/components/ui/agent-computer-icon'
-import { HILL_THEMES, HillScene, type HillThemeName } from '@/components/ui/hill-scene'
+import { HILL_THEMES, HillScene } from '@/components/ui/hill-scene'
 import {
   QuestionTour,
   type LearningQuestion,
@@ -27,8 +27,9 @@ const COLORS = Object.fromEntries(Object.entries(BOT_COLORS).slice(0, 24)) as Re
 >
 type ColorName = keyof typeof BOT_COLORS
 const NO_BACKDROP = 'none'
-type BackdropName = HillThemeName | typeof NO_BACKDROP
-const BACKDROPS = [NO_BACKDROP, ...(Object.keys(HILL_THEMES) as HillThemeName[])] as const
+type DrawnTheme = keyof typeof HILL_THEMES
+type BackdropName = DrawnTheme | typeof NO_BACKDROP
+const BACKDROPS = [NO_BACKDROP, ...(Object.keys(HILL_THEMES) as DrawnTheme[])] as const
 const BACKDROP_NAMES: Record<BackdropName, string> = {
   none: 'Ohne',
   meadow: 'Wiese',

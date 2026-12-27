@@ -18,12 +18,19 @@ type FeltOptions = {
   solid?: boolean
   /** Shapes let into the surface, in another colour. */
   inlay?: { role: HillRole; shape: InlayTexture }
+  /** For a crown made of tufts: how much of it is left, from 1 to 0. It withers as it goes. */
+  leaves?: { value: number }
 }
 
 const VERTEX_HEAD = /* glsl */ `
   attribute float occlusion;
   varying vec3 vFelt;
   varying float vOcclusion;
+  #ifdef LEAVES
+    attribute vec3 pivot;
+    attribute float order;
+    uniform float uLeaves;
+  #endif
 `
 const FRAGMENT_HEAD = /* glsl */ `
   uniform sampler2D uGrainMap;
@@ -34,6 +41,10 @@ const FRAGMENT_HEAD = /* glsl */ `
   uniform float uTintShare;
   varying vec3 vFelt;
   varying float vOcclusion;
+  #ifdef LEAVES
+    uniform float uLeaves;
+    uniform vec3 uBark;
+  #endif
   #ifdef INLAY
     uniform sampler2D uInlayMap;
     uniform vec4 uInlayBox;
@@ -56,13 +67,14 @@ const FRAGMENT_HEAD = /* glsl */ `
  */
 export function createFeltMaterial(
   paint: Paint,
-  { role, tint, grain = 1, fluff = 0.3, depth = 0.25, solid = false, inlay }: FeltOptions,
+  { role, tint, grain = 1, fluff = 0.3, depth = 0.25, solid = false, inlay, leaves }: FeltOptions,
 ) {
   const material = new THREE.MeshStandardMaterial({ roughness: 1 })
   // the shared colour itself, not a copy: a new theme reaches the material without a rebuild
   material.color = paint.colors[role]
   if (inlay) material.defines.INLAY = ''
   if (solid) material.defines.SOLID = ''
+  if (leaves) material.defines.LEAVES = ''
   const uniforms = {
     uGrainMap: { value: paint.grain },
     uGrain: { value: grain },
@@ -70,6 +82,7 @@ export function createFeltMaterial(
     uDepth: { value: depth },
     uTint: { value: paint.colors[tint?.role ?? role] },
     uTintShare: { value: tint?.share ?? 0 },
+    ...(leaves && { uLeaves: leaves, uBark: { value: paint.colors.trunk } }),
     ...(inlay && {
       uInlayMap: { value: inlay.shape.texture },
       uInlayBox: { value: inlay.shape.box },
@@ -86,7 +99,14 @@ export function createFeltMaterial(
         '#include <begin_vertex>',
         `#include <begin_vertex>
         vFelt = position;
-        vOcclusion = occlusion;`,
+        vOcclusion = occlusion;
+        #ifdef LEAVES
+          // the body inside draws in first and leaves the tufts on their branches
+          float kept = order < 0.0
+            ? smoothstep(0.62, 1.0, uLeaves)
+            : smoothstep(order, order + 0.08, uLeaves);
+          transformed = mix(pivot, transformed, kept);
+        #endif`,
       )
     shader.fragmentShader =
       FRAGMENT_HEAD +
@@ -100,6 +120,9 @@ export function createFeltMaterial(
           #endif
           vec3 nap = texture2D(uGrainMap, weave / 180.0).rgb - 0.5;
           diffuseColor.rgb = mix(diffuseColor.rgb, uTint, uTintShare);
+          #ifdef LEAVES
+            diffuseColor.rgb = mix(diffuseColor.rgb, uBark, 0.38 * (1.0 - uLeaves));
+          #endif
           #ifdef INLAY
             vec2 cut = inlayAt(vFelt.xy);
             float crisp = max(fwidth(cut.x), 0.35);
@@ -137,6 +160,6 @@ export function createFeltMaterial(
   }
   // every felt shares its program with the others that have, or do not have, an inlay
   material.customProgramCacheKey = () =>
-    `felt-${inlay ? 'inlay' : 'plain'}-${solid ? 'solid' : 'flat'}`
+    `felt-${inlay ? 'inlay' : 'plain'}-${solid ? 'solid' : 'flat'}-${leaves ? 'leaves' : 'whole'}`
   return material
 }

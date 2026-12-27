@@ -415,7 +415,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-26T13:30',
     title: 'Hill Scene',
     description:
-      'Felt hills, knitted trees and cotton clouds, modelled in three.js to stand behind your content. Every hill, tree and cloud is an asset of its own, six themes recolour it, and on load the whole scene bounces up from back to front.',
+      'Felt hills, knitted trees and cotton clouds, modelled in three.js to stand behind your content. Every hill, tree and cloud is an asset of its own, any colour makes a whole theme by day and by night, and clouds, hills and leaves can fall, shake and come back.',
     tech: 'Three.js',
     categories: ['media', 'effects', 'animation'],
     page: HillScenePage,

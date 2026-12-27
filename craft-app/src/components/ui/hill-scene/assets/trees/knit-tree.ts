@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Paint } from '../paint'
 import { createRandom } from '../random'
 import { createTree, turnProfile, type Profile } from './create-tree'
+import { markBody, markTufts, type Tuft } from './tufts'
 
 const CROWN: Profile = [
   [0, 20],
@@ -42,6 +43,9 @@ export function createKnitTree(paint: Paint) {
   const normals: number[] = []
   const occlusion: number[] = []
   const index: number[] = []
+  const tufts: Tuft[] = []
+  // its own numbers, so that the bobbles stay where they always were
+  const chance = createRandom(17)
 
   const outward = new THREE.Vector3()
   const along = new THREE.Vector3()
@@ -50,6 +54,7 @@ export function createKnitTree(paint: Paint) {
   const direction = new THREE.Vector3()
 
   const addBobble = (size: number, fold: number) => {
+    tufts.push({ x: middle.x, y: middle.y, z: middle.z, order: 0.02 + chance() * 0.88 })
     const first = positions.length / 3
     const push = (angle: number, lift: number, dark: number) => {
       const wide = Math.sqrt(1 - lift * lift)
@@ -105,17 +110,20 @@ export function createKnitTree(paint: Paint) {
   bobbles.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3))
   bobbles.setAttribute('occlusion', new THREE.Float32BufferAttribute(occlusion, 1))
   bobbles.setIndex(index)
+  markTufts(bobbles, tufts, 1 + SIDES * 2)
   // a dark body just under them, for the places where uneven bobbles leave a gap
   const body = turnProfile(CROWN, 28)
   body.deleteAttribute('uv')
   const deep = new Float32Array(body.getAttribute('position').count).fill(0.5)
   body.setAttribute('occlusion', new THREE.BufferAttribute(deep, 1))
+  markBody(body, 50)
   const crown = mergeGeometries([bobbles, body])
   bobbles.dispose()
   body.dispose()
   return createTree(paint, {
     name: 'tree-knit',
     crown,
+    tufts,
     underside: 20,
     grain: 0.4,
     width: 80,
