@@ -1,0 +1,1 @@
+export { RippleCardPage } from './page'

@@ -1,0 +1,1 @@
+export { ScratchCardPage } from './page'

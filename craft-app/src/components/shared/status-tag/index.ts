@@ -1,0 +1,1 @@
+export { StatusTagPage } from './page'

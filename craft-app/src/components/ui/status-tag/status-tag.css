@@ -1,0 +1,79 @@
+@keyframes status-tag-arc {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* Once around, then a rest while the arc on the badge goes on. */
+@keyframes status-tag-beam {
+  0% {
+    transform: rotate(-90deg);
+    opacity: 0;
+  }
+  12%,
+  58% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    transform: rotate(-450deg);
+    opacity: 0;
+  }
+}
+
+@keyframes status-tag-shine {
+  0% {
+    background-position: 130% 0;
+  }
+  72%,
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+.status-tag-arc {
+  animation: status-tag-arc 1.5s linear infinite;
+}
+
+.status-tag-beam {
+  animation: status-tag-beam 2.4s linear infinite;
+}
+
+.status-tag-shine {
+  color: transparent;
+  background: linear-gradient(100deg, var(--ink) 38%, var(--mark) 50%, var(--ink) 62%) 130% 0 / 260%
+    100% no-repeat;
+  /* the light passes over the text, which keeps its colour everywhere else */
+  background-color: var(--ink);
+  background-clip: text;
+  animation: status-tag-shine 2.4s linear infinite;
+}
+
+/* Text that is wider than the pill yet fades at its end instead of running out of it. */
+.status-tag-label {
+  box-sizing: content-box;
+  margin: -0.4em -0.5em -0.4em 0;
+  padding: 0.4em 0.5em 0.4em 0;
+  mask: linear-gradient(to left, transparent, #000 0.5em);
+}
+
+/* Only the rim of the box is left. */
+.status-tag-rim {
+  padding: 2px;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-tag-arc,
+  .status-tag-beam,
+  .status-tag-shine {
+    animation: none;
+  }
+
+  .status-tag-shine {
+    color: inherit;
+    background: none;
+  }
+}

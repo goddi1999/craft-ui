@@ -1,4 +1,10 @@
 import {
+  RippleCardPage,
+  StatusTagPage,
+  SwipeBackspacePage,
+  ClampedSliderPage,
+  VoiceSandPage,
+  ScratchCardPage,
   GlowDashboardPage,
   SwarmDashboardPage,
   LipTubePage,
@@ -400,6 +406,66 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'ripple-card',
+    addedAt: '2026-12-28T21:35',
+    title: 'Ripple Card',
+    description:
+      'Press the portrait and a ring of light runs over the card: its text is drawn in, bends, blurs and parts into colours, while the real card stays below. Comes with a button that turns holographic under the pointer.',
+    tech: 'React · WebGL',
+    categories: ['effects', 'animation'],
+    page: RippleCardPage,
+  },
+  {
+    slug: 'status-tag',
+    addedAt: '2026-12-28T21:34',
+    title: 'Status Tag',
+    description:
+      'One tag for sixteen steps of a post, from draft to posted. It turns into the next step in place: the lobed badge fills up or opens, the mark is drawn on, the text moves up and the pill grows to fit.',
+    tech: 'React · Motion · SVG',
+    categories: ['data', 'animation'],
+    page: StatusTagPage,
+  },
+  {
+    slug: 'swipe-backspace',
+    addedAt: '2026-12-28T21:33',
+    title: 'Swipe Backspace',
+    description:
+      'A keyboard whose Backspace works both ways: hold it, drag left to strike out words one by one, drag right to get them back, and let go to delete them.',
+    tech: 'React · Motion',
+    categories: ['inputs', 'animation'],
+    page: SwipeBackspacePage,
+  },
+  {
+    slug: 'clamped-slider',
+    addedAt: '2026-12-28T21:32',
+    title: 'Clamped Slider',
+    description:
+      'A slider whose pill carries its own value: it grows up to the end of the range, the number rolls from step to step, and it never gets shorter than its text.',
+    tech: 'React · Motion',
+    categories: ['inputs'],
+    page: ClampedSliderPage,
+  },
+  {
+    slug: 'voice-sand',
+    addedAt: '2026-12-28T21:31',
+    title: 'Voice Sand',
+    description:
+      'A dictation panel with a pile of sand that rises with the voice. Its grains are blown up to the text and turn into words. In characters, dots or tiles, and five colours.',
+    tech: 'React · Canvas',
+    categories: ['media', 'animation', 'effects'],
+    page: VoiceSandPage,
+  },
+  {
+    slug: 'scratch-card',
+    addedAt: '2026-12-28T21:30',
+    title: 'Scratch Card',
+    description:
+      'A gift card with a discount code under foil. Rub it off with a dry brush, watch the rest fade and the code sharpen, copy it, and scratch again.',
+    tech: 'React · Canvas · Motion',
+    categories: ['effects', 'inputs'],
+    page: ScratchCardPage,
+  },
   {
     slug: 'swarm-dashboard',
     addedAt: '2026-12-26T13:00',

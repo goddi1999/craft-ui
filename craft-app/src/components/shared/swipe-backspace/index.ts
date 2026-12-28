@@ -1,0 +1,1 @@
+export { SwipeBackspacePage } from './page'
