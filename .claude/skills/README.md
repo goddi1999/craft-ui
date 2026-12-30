@@ -52,6 +52,7 @@ Pinned upstream skills (hashes): [`skills-lock.json`](../../skills-lock.json).
 | [`map-ia`](./map-ia/SKILL.md) | Inventory, card sort, text tree and tree-test tasks; primary vs disclosed options | Navigation, menus, sitemap, naming sections |
 | [`set-type`](./set-type/SKILL.md) | Body size, line height, line length, one type scale and the typographic details | Hard-to-read text, type scale, typography fixes |
 | [`space-on-grid`](./space-on-grid/SKILL.md) | Spacing, sizes, radius and shadows on a 4/8 pt scale; groups tighter inside than outside | Cramped or uneven layout, arbitrary spacing values |
+| [`golden-ratio`](./golden-ratio/SKILL.md) | Proportion of a large division (two panes, hero, card shape, image crop): φ or the ratio that fits better | Column widths, aspect ratios, focal point of a picture |
 | [`test-with-users`](./test-with-users/SKILL.md) | Plans a 5-user round per role and ranks findings by users affected | Preparing or evaluating a usability test |
 | [`tokenize`](./tokenize/SKILL.md) | W3C design tokens in three tiers, built into CSS variables | Setting up or migrating tokens, theming brands or modes |
 | [`where-it-breaks`](./where-it-breaks/SKILL.md)               | Lists concrete failure modes + fixes, then a surviving design                    | Critical failure-mode critique of an idea or folder                  |
