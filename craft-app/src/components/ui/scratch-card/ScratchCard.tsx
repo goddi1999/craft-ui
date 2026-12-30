@@ -5,7 +5,7 @@ import { RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 import { CardPrint, Clover, CopyButton } from './scratch-card-parts'
-import { TONES } from './scratch-card.constants'
+import { TONES } from './scratch-card.tones'
 import type { ScratchCardProps } from './scratch-card.types'
 import { useScratch } from './use-scratch'
 
@@ -37,7 +37,7 @@ export function ScratchCard({
   const root = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const [revealed, setRevealed] = useState(false)
-  const { light, base, shade } = TONES[tone]
+  const { light, base, shade, text } = TONES[tone]
 
   /** Puts the focus on the button that took the place of the one just pressed. */
   const focusNext = (slot: string) =>
@@ -63,10 +63,18 @@ export function ScratchCard({
       data-slot="scratch-card"
       data-revealed={revealed || undefined}
       className={cn('flex w-full max-w-sm flex-col items-center gap-5', className)}
-      style={{ '--light': light, '--base': base, '--shade': shade, ...style } as CSSProperties}
+      style={
+        {
+          '--light': light,
+          '--base': base,
+          '--shade': shade,
+          '--text': text,
+          ...style,
+        } as CSSProperties
+      }
       {...props}
     >
-      <div className="relative flex aspect-[1.6] min-h-46 w-full flex-col justify-between rounded-2xl bg-(--base) bg-[radial-gradient(90%_120%_at_62%_10%,var(--light),transparent_70%),linear-gradient(120deg,var(--shade),transparent_45%)] p-5 text-white shadow-[inset_0_-3px_2px_rgb(0_0_0/0.35),inset_0_1px_1px_rgb(255_255_255/0.25),0_14px_24px_-8px_rgb(0_0_0/0.35)] transition-colors duration-300">
+      <div className="relative flex aspect-[1.6] min-h-46 w-full flex-col justify-between rounded-2xl bg-(--base) bg-[radial-gradient(90%_120%_at_62%_10%,var(--light),transparent_70%),linear-gradient(120deg,var(--shade),transparent_45%)] p-5 text-(--text) shadow-[inset_0_-3px_2px_rgb(0_0_0/0.35),inset_0_1px_1px_rgb(255_255_255/0.25),0_14px_24px_-8px_rgb(0_0_0/0.35)] transition-colors duration-300">
         <CardPrint />
         <AnimatePresence>
           {revealed && !reduced && (
@@ -101,7 +109,7 @@ export function ScratchCard({
                   reveal()
                   focusNext('scratch-card-copy')
                 }}
-                className="relative -mr-2 h-8 before:absolute before:inset-x-0 before:-inset-y-1.5 rounded-full px-3 font-medium underline decoration-white/50 underline-offset-4 outline-none hover:decoration-white focus-visible:ring-2 focus-visible:ring-white"
+                className="relative -mr-2 h-8 before:absolute before:inset-x-0 before:-inset-y-1.5 rounded-full px-3 font-medium underline decoration-current/50 underline-offset-4 outline-none hover:decoration-current focus-visible:ring-2 focus-visible:ring-current"
               >
                 Reveal
               </button>

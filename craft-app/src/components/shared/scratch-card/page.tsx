@@ -31,9 +31,9 @@ const PROPS: DemoPropDoc[] = [
   { name: 'mark', type: 'ReactNode', description: 'Replaces the clover next to the name.' },
   {
     name: 'tone',
-    type: TONE_NAMES.map((name) => `'${name}'`).join(' | '),
+    type: 'ScratchCardTone',
     default: "'blue'",
-    description: 'The colour of the card.',
+    description: `The colour of the card, one of ${TONE_NAMES.length}: ${TONE_NAMES.join(', ')}.`,
   },
   {
     name: 'threshold',
@@ -73,6 +73,7 @@ export function ScratchCardPage() {
           <DemoSwatches
             label="Card"
             colors={SWATCHES}
+            separatorBefore="ink"
             value={options.tone}
             onChange={(next) => settings.set('tone', next)}
           />

@@ -1,8 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react'
 
-import type { TONES } from './scratch-card.constants'
-
-export type ScratchCardTone = keyof typeof TONES
+import type { ScratchCardTone } from './scratch-card.tones'
 
 export type ScratchCardProps = Omit<ComponentProps<'div'>, 'onCopy' | 'children'> & {
   /** What is under the foil. */
@@ -11,7 +9,7 @@ export type ScratchCardProps = Omit<ComponentProps<'div'>, 'onCopy' | 'children'
   brand?: ReactNode
   /** Replaces the clover. */
   mark?: ReactNode
-  /** @default 'blue' */
+  /** The colour of the card: its own five or any palette colour. @default 'blue' */
   tone?: ScratchCardTone
   /** Over the foil. @default 'Scratch to reveal your code' */
   hint?: string
