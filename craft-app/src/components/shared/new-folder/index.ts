@@ -1,0 +1,1 @@
+export { NewFolderPage } from './page'

@@ -5,6 +5,9 @@ import {
   ClampedSliderPage,
   VoiceSandPage,
   ScratchCardPage,
+  DurationFieldPage,
+  NewFolderPage,
+  PullToUnsendPage,
   GlowDashboardPage,
   SwarmDashboardPage,
   LipTubePage,
@@ -406,6 +409,36 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'pull-to-unsend',
+    addedAt: '2026-12-30T12:02',
+    title: 'Pull to Unsend',
+    description:
+      'Pull your last message down and it turns to glass, melts into the text field and stands there again, selected and ready to change. Sending lifts the words back out with a strand that snaps.',
+    tech: 'React · Motion · SVG filter',
+    categories: ['inputs', 'animation'],
+    page: PullToUnsendPage,
+  },
+  {
+    slug: 'new-folder',
+    addedAt: '2026-12-30T12:01',
+    title: 'New Folder',
+    description:
+      'A dashed outline that becomes the folder itself: its front rises with a text field, the typed name slides into place, and the first works come up from behind the frosted front.',
+    tech: 'React · Motion',
+    categories: ['layout', 'animation'],
+    page: NewFolderPage,
+  },
+  {
+    slug: 'duration-field',
+    addedAt: '2026-12-30T12:00',
+    title: 'Duration Field',
+    description:
+      'Hours and minutes in one pill. Pull a unit and it opens into a small rolling column, type over it, step it, or pick a time below. A ring shows the minutes of the running hour.',
+    tech: 'React · Motion',
+    categories: ['inputs', 'animation'],
+    page: DurationFieldPage,
+  },
   {
     slug: 'ripple-card',
     addedAt: '2026-12-28T21:35',
