@@ -1,0 +1,1 @@
+export { SlowShutterPage } from "./page";

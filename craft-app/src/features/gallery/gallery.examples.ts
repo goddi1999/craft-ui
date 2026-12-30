@@ -8,6 +8,9 @@ import {
   DurationFieldPage,
   NewFolderPage,
   PullToUnsendPage,
+  EditTimelinePage,
+  ShotListPage,
+  SlowShutterPage,
   GlowDashboardPage,
   SwarmDashboardPage,
   LipTubePage,
@@ -409,6 +412,36 @@ import { sortNewestFirst } from './gallery.utils'
  * Order here does not matter — the gallery shows the newest `addedAt` first.
  */
 export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
+  {
+    slug: 'shot-list',
+    addedAt: '2026-12-30T12:04',
+    title: 'Shot List',
+    description:
+      'Explains an edit shot by shot. A numbered list rolls past a bar that flashes white on every cut, with the picture, a sentence about the shot and a running timeline. Click a shot to go there.',
+    tech: 'React · CSS transitions',
+    categories: ['animation', 'media'],
+    page: ShotListPage,
+  },
+  {
+    slug: 'slow-shutter',
+    addedAt: '2026-12-30T12:03',
+    title: 'Slow Shutter',
+    description:
+      'Turns movement in any video into streaks, as a camera does whose shutter stays open. Choose how many frames are mixed and how many pictures are shown per second, or compare with the original.',
+    tech: 'React · Canvas 2D',
+    categories: ['media', 'effects'],
+    page: SlowShutterPage,
+  },
+  {
+    slug: 'edit-timeline',
+    addedAt: '2026-12-30T12:05',
+    title: 'Edit Timeline',
+    description:
+      'A video editor’s timeline that plays itself. The playhead lights one coloured clip after another, then the board leans back in 3D and the camera flies through the pictures to the last one. Five colour palettes, and a slider for every moment.',
+    tech: 'React · three.js',
+    categories: ['animation', 'media', 'effects'],
+    page: EditTimelinePage,
+  },
   {
     slug: 'pull-to-unsend',
     addedAt: '2026-12-30T12:02',
