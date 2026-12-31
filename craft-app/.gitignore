@@ -29,3 +29,9 @@ public/models/
 
 # Reference media for the highlights carousel demo: not ours to publish
 src/components/shared/highlights-carousel/local/
+
+# Pictures of the Butterfly Bloom and Pixel Dive demos, whole and cut: not ours to publish
+public/butterfly-bloom/
+public/pixel-dive/
+public/previews/butterfly-bloom.jpg
+public/previews/pixel-dive.jpg

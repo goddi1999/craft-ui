@@ -190,6 +190,7 @@ RadarChartPage,
   VanishInputPage,
   ChapterPlayerPage,
   CommandPalettePage,
+  ButterflyBloomPage,
   HighlightsCarouselPage,
   StepPlayerPage,
   VoiceMessagePage,
@@ -409,6 +410,7 @@ RadarChartPage,
   CommentThreadPage,
   RollingAvatarGroupPage,
   HeadlineRevealPage,
+  PixelDivePage,
 } from '@/components/shared'
 import { TreeSearchPage } from '@/pages/TreeSearchPage'
 
@@ -439,6 +441,26 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Canvas 2D',
     categories: ['media', 'effects'],
     page: SlowShutterPage,
+  },
+  {
+    slug: 'pixel-dive',
+    addedAt: '2026-12-31T23:30',
+    title: 'Pixel Dive',
+    description:
+      'One still picture brought to life in three.js: its objects drift apart on a display, then the camera falls fourteen times closer, down to beads and drops. Pick the easing of the dive yourself.',
+    tech: 'Three.js · GLSL',
+    categories: ['media', 'animation', 'effects'],
+    page: PixelDivePage,
+  },
+  {
+    slug: 'butterfly-bloom',
+    addedAt: '2026-12-31T21:50',
+    title: 'Butterfly Bloom',
+    description:
+      'One still picture brought to life in three.js: a panel swings up out of the dark, a butterfly unrolls its wings on it and the ground lights up line by line. Scrub through it frame by frame.',
+    tech: 'Three.js · GLSL',
+    categories: ['media', 'animation', 'effects'],
+    page: ButterflyBloomPage,
   },
   {
     slug: 'command-palette',
