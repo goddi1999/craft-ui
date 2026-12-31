@@ -1,9 +1,9 @@
 ---
 name: commit-message
-description: 'Write commit messages in the WQ Health Problem/Decision/Changes/Impact format with type(scope) summary, then create the commit and push it. Use when creating commits or drafting commit messages.'
+description: 'Write commit messages in the Problem/Decision/Changes/Impact format with type(scope) summary, then create the commit and push it. Use when creating commits or drafting commit messages.'
 ---
 
-# Commit Message Convention — WQ Health
+# Commit Message Convention
 
 ## Format
 

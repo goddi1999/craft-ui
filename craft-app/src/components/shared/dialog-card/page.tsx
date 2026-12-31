@@ -1,4 +1,3 @@
-import { getAvatarUrl } from '@wq-org/avatars'
 import { Bookmark } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
@@ -10,6 +9,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { getDemoAvatar } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import { DialogCard } from '@/components/ui/dialog-card'
 import { cn } from '@/lib/utils'
@@ -28,7 +28,7 @@ type Guide = {
   facts: Fact[]
 }
 
-const avatarOf = (id: string) => getAvatarUrl(id)?.imageUrl ?? ''
+const avatarOf = (id: string) => getDemoAvatar(id)?.imageUrl ?? ''
 
 const GUIDES: Guide[] = [
   {
@@ -37,7 +37,7 @@ const GUIDES: Guide[] = [
     description: 'Two nights on the water, paddling between limestone islands at first light.',
     photo: '/lightbox/1-640w.webp',
     author: 'Linh Tran',
-    avatar: avatarOf('avatar_female_vietnamese_01'),
+    avatar: avatarOf('linh'),
     status: 'Updated 2 hours ago',
     intro:
       'Book a boat that anchors in Lan Ha Bay rather than the main harbour: the water is calmer, the beaches emptier, and you can launch a kayak straight from the deck.',
@@ -53,7 +53,7 @@ const GUIDES: Guide[] = [
     description: 'A slow river loop through caves and temples at the foot of the karst.',
     photo: '/lightbox/3-640w.webp',
     author: 'Lukas Becker',
-    avatar: avatarOf('avatar_male_german_01'),
+    avatar: avatarOf('lukas'),
     status: 'Updated yesterday',
     intro:
       'Take route one for the longest caves and go before eight, when the rowers are fresh and the tour buses from Hanoi have not arrived yet.',
@@ -69,7 +69,7 @@ const GUIDES: Guide[] = [
     description: 'Rooftop bars, night markets and the riverside walk as the towers light up.',
     photo: '/lightbox/6-640w.webp',
     author: 'Ada Okafor',
-    avatar: avatarOf('avatar_female_nigerian_01'),
+    avatar: avatarOf('ada'),
     status: 'Updated 3 days ago',
     intro:
       'Start on the Bach Dang riverside at sunset, eat your way through Ben Thanh night market, then finish on a rooftop in District 1 with the Bitexco tower lit up.',

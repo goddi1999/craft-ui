@@ -1,3 +1,0 @@
-interface:
-  display_name: "Pytest"
-  short_description: "WQ worker pytest contracts & CI"

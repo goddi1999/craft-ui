@@ -50,7 +50,7 @@ export type CurriculumItem = {
   /** Order among siblings. */
   position: number
   exam_relevant: boolean
-  wq_focus: boolean
+  key_focus: boolean
 }
 
 /** Per-card FSRS state, averaged over the cards that belong to one curriculum item. */

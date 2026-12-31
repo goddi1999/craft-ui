@@ -285,7 +285,6 @@ import {
   VoiceNotePage,
   VoicePillPage,
   WaffleChartPage,
-  WqDashboardPage,
   YearInDotsPage,
   YouCanScrollPage,
   YoutubeEmbedPage,
@@ -2260,15 +2259,6 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'CSS · Scatter',
     categories: ['charts', 'data'],
     page: TaskSubmissionScatterPage,
-  },
-  {
-    slug: 'wq-dashboard',
-    addedAt: '2026-11-09T13:19',
-    title: 'Role Dashboards',
-    description: 'Admin, teacher, and student LMS dashboards behind a segmented role tab list.',
-    tech: 'Radix · Tabs · Dashboard',
-    categories: ['data', 'layout'],
-    page: WqDashboardPage,
   },
   {
     slug: 'animated-hover-disclosures',

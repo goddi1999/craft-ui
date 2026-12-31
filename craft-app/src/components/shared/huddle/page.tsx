@@ -1,8 +1,8 @@
-import { getAvatarUrl } from '@wq-org/avatars'
 import { Ellipsis, UserMinus, UserPlus } from 'lucide-react'
 
 import { DemoSettings, DemoSwitch, useDemoSettings } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { getDemoAvatar } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,13 +15,13 @@ import { Huddle, type HuddlePerson } from '@/components/ui/huddle'
 
 import { useSmallTalk } from './use-small-talk'
 
-const photo = (id: string) => getAvatarUrl(id)?.imageUrl
+const photo = (id: string) => getDemoAvatar(id)?.imageUrl
 
 const ROOM: HuddlePerson[] = [
-  { id: 'ines', name: 'Ines', image: photo('avatar_female_spanish_01') },
-  { id: 'tom', name: 'Tom', image: photo('avatar_male_german_01') },
+  { id: 'ines', name: 'Ines', image: photo('lucia') },
+  { id: 'tom', name: 'Tom', image: photo('lukas') },
 ]
-const GUEST: HuddlePerson = { id: 'ada', name: 'Ada', image: photo('avatar_female_nigerian_01') }
+const GUEST: HuddlePerson = { id: 'ada', name: 'Ada', image: photo('ada') }
 const YOU: HuddlePerson = { id: 'you', name: 'You' }
 
 const DEFAULTS = { joined: false, muted: false, guest: false }

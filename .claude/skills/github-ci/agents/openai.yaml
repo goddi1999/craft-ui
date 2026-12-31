@@ -1,3 +1,0 @@
-interface:
-  display_name: "GitHub CI"
-  short_description: "Stable aggregator CI workflows — app/libs/workers/sql required checks"

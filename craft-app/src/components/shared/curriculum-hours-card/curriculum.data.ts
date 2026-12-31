@@ -37,7 +37,7 @@ type AreaSeed = {
   title: string
   short: string
   hours: number
-  /** [title, hours, done, level, fsrs, exam_relevant, wq_focus] */
+  /** [title, hours, done, level, fsrs, exam_relevant, key_focus] */
   fields: [string, number, number, Level, FsrsSummary | null, boolean, boolean][]
 }
 
@@ -239,9 +239,9 @@ function seedAreas(versionId: string, areas: AreaSeed[]) {
       hours: area.hours,
       position: areaIndex,
       exam_relevant: area.fields.some((field) => field[5]),
-      wq_focus: area.fields.some((field) => field[6]),
+      key_focus: area.fields.some((field) => field[6]),
     })
-    area.fields.forEach(([title, hours, done, level, state, examRelevant, wqFocus], index) => {
+    area.fields.forEach(([title, hours, done, level, state, examRelevant, keyFocus], index) => {
       const id = `${areaId}.${index + 1}`
       items.push({
         id,
@@ -253,7 +253,7 @@ function seedAreas(versionId: string, areas: AreaSeed[]) {
         hours,
         position: index,
         exam_relevant: examRelevant,
-        wq_focus: wqFocus,
+        key_focus: keyFocus,
       })
       progress.push({ item_id: id, hours_done: done, level, fsrs: state })
     })
@@ -291,7 +291,7 @@ const PFLEGEFACH: SampleCurriculum = {
       hours: 200,
       position: PFF_AREAS.length,
       exam_relevant: false,
-      wq_focus: false,
+      key_focus: false,
     },
   ],
   progress: [
@@ -337,7 +337,7 @@ function seedYears(): Pick<SampleCurriculum, 'items' | 'progress'> {
       hours: null,
       position: yearIndex,
       exam_relevant: false,
-      wq_focus: false,
+      key_focus: false,
     })
     areas.forEach((fields, areaIndex) => {
       const areaCode = `LB ${yearIndex + 1}.${areaIndex + 1}`
@@ -353,7 +353,7 @@ function seedYears(): Pick<SampleCurriculum, 'items' | 'progress'> {
         hours: null,
         position: areaIndex,
         exam_relevant: areaIndex === 0,
-        wq_focus: false,
+        key_focus: false,
       })
       fields.forEach((hours, fieldIndex) => {
         const id = `${areaId}-lf${fieldIndex + 1}`
@@ -371,7 +371,7 @@ function seedYears(): Pick<SampleCurriculum, 'items' | 'progress'> {
           hours,
           position: fieldIndex,
           exam_relevant: areaIndex === 0,
-          wq_focus: fieldIndex === 0,
+          key_focus: fieldIndex === 0,
         })
         progress.push({
           item_id: id,

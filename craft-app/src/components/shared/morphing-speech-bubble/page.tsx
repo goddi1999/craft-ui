@@ -1,4 +1,3 @@
-import { getAvatarUrls } from '@wq-org/avatars'
 import { useEffect, useState } from 'react'
 
 import {
@@ -11,6 +10,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { DEMO_AVATARS } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import { ToneSwatches } from '@/components/shared/speech-bubble'
 import { MorphingSpeechBubble } from '@/components/ui/morphing-speech-bubble'
@@ -21,7 +21,7 @@ const SIDES: readonly SpeechBubbleSide[] = ['left', 'right']
 // short, long, one word, two lines: each swap changes the shape in a different way
 const MESSAGES = [
   'Hi!',
-  'Hey, I’m Willfried 👋',
+  'Hey, I’m Wilfred 👋',
   'Ready for today’s lesson?',
   'Serious games are fun.',
   'Drag the tiles into the right order, then press check when you think you’ve got it.',
@@ -29,7 +29,7 @@ const MESSAGES = [
   'One more round?',
 ]
 
-const WILLFRIED = getAvatarUrls().find((avatar) => avatar.name === 'Willfried')
+const WILFRED = DEMO_AVATARS.find((avatar) => avatar.id === 'wilfred')
 
 const DEFAULTS = {
   tone: 'blue' as SpeechBubbleTone,
@@ -149,7 +149,7 @@ export function MorphingSpeechBubblePage() {
     props: {
       message: { expression: 'message' },
       avatarSrc: { expression: 'avatar.src' },
-      name: 'Willfried',
+      name: 'Wilfred',
       tone,
       side,
       duration,
@@ -163,7 +163,7 @@ export function MorphingSpeechBubblePage() {
     <DemoPage
       eyebrow="ui / morphing-speech-bubble"
       title="Morphing Speech Bubble"
-      description="Willfried talks, and his bubble springs to the size of each new message the way the dynamic island does: the shell morphs while the old text blurs out fast and the new text blurs in. Slow the duration down to watch the morph, step back and forth with the arrows, or type your own message."
+      description="Wilfred talks, and his bubble springs to the size of each new message the way the dynamic island does: the shell morphs while the old text blurs out fast and the new text blurs in. Slow the duration down to watch the morph, step back and forth with the arrows, or type your own message."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <ToneSwatches value={tone} onChange={(next) => settings.set('tone', next)} />
@@ -220,11 +220,11 @@ export function MorphingSpeechBubblePage() {
       }}
     >
       <div className="flex min-h-[220px] w-full max-w-md flex-col items-center justify-end gap-5 px-4">
-        {WILLFRIED ? (
+        {WILFRED ? (
           <MorphingSpeechBubble
             message={message}
-            avatarSrc={WILLFRIED.imageUrl}
-            name={WILLFRIED.name}
+            avatarSrc={WILFRED.imageUrl}
+            name={WILFRED.name}
             tone={tone}
             side={side}
             duration={duration}

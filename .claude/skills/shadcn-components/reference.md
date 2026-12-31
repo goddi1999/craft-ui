@@ -3,7 +3,7 @@
 > **Building** reusable UI → follow `SKILL.md`.  
 > **Documenting** a finished component as MDX → use the rules below.
 
-# Shadcn-Style Documentation Authoring Rules for WQ Docs
+# Shadcn-Style Documentation Authoring Rules
 
 This file defines the exact rules AI agents should follow to turn raw source material such as component specs, user flows, Mermaid diagrams, notes, API details, and example code into a shadcn-style documentation page in MDX.
 
@@ -459,7 +459,7 @@ Allowed extra sections:
 - `## Server Integration`
 - `## Security`
 
-For WQ docs, include `## Security` only when a feature has permission boundaries, user-generated content, upload handling, or institution-scoped data.
+Include `## Security` only when a feature has permission boundaries, user-generated content, upload handling, or tenant-scoped data.
 
 ## Writing rules
 
@@ -639,25 +639,6 @@ Use `variant="warning"` when a required section is incomplete.
 ...
 
 ```
-
-## WQ-specific guidance
-
-For the WQ serious game platform, this documentation format works especially well for reusable game-authoring and learner-facing UI primitives such as:
-
-1. Image Term Match editors.
-2. Image Pin Mark canvases.
-3. Paragraph Line Select interactions.
-4. Session progress headers.
-5. Multiplayer leaderboard panels.
-6. Studio node editors built with XYFlow.
-
-When documenting platform features rather than simple UI atoms, keep the same shadcn-style structure but add one extra section only if needed, usually `## States`, `## Data Flow`, or `## Security`.
-
-Security implication: if a doc page describes institution-scoped data, collaborative editing, uploads, or role-sensitive actions, the implementation notes must explicitly state tenant isolation, RLS expectations, and permission-sensitive UI behavior so agents do not generate insecure examples.
-
-Performance impact: docs examples should prefer lazy-loaded previews, avoid oversized demo bundles, and keep preview data local or mocked to reduce initial docs bundle weight.
-
-UX recommendation: every example preview should demonstrate realistic empty, loading, and error handling where the component would otherwise be ambiguous.
 
 ## Project integration note
 

@@ -1,4 +1,3 @@
-import { getAvatarUrls } from '@wq-org/avatars'
 import { useState } from 'react'
 
 import {
@@ -10,6 +9,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { DEMO_AVATARS } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import { ToneSwatches } from '@/components/shared/speech-bubble'
 import { AvatarOrbit, type AvatarOrbitBubbleTone, type AvatarOrbitMember } from '@/components/ui/avatar-orbit'
@@ -58,7 +58,7 @@ const PROPS: DemoPropDoc[] = [
 const BUBBLES = ['Hey Siri', 'Hey Siri', 'Hey Siri', 'Hi there', 'Hey Siri', 'Hello', 'Hey Siri', 'Hi!']
 
 // spread across the whole set so the ring has a mix of faces
-const pool = getAvatarUrls()
+const pool = DEMO_AVATARS
 const MEMBERS: AvatarOrbitMember[] = BUBBLES.map((_, index) => {
   const avatar = pool[Math.floor((index * pool.length) / BUBBLES.length)]
   return { id: avatar.id, src: avatar.imageUrl, name: avatar.name }

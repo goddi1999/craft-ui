@@ -1,4 +1,3 @@
-import { getAvatarUrls } from '@wq-org/avatars'
 import { useMemo, useState } from 'react'
 
 import {
@@ -10,6 +9,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { DEMO_AVATARS } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import { AvatarRings } from '@/components/ui/avatar-rings'
 
@@ -45,7 +45,7 @@ export function AvatarRingsPage() {
   const { size, ringWidth, overlap, count, selectable } = settings.values
   const [seed, setSeed] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
-  const pool = useMemo(() => getAvatarUrls(), [])
+  const pool = useMemo(() => DEMO_AVATARS, [])
   const [order, setOrder] = useState(() => pool.slice(0, 12))
 
   const items = order

@@ -1,4 +1,3 @@
-import { getAvatarUrl } from '@wq-org/avatars'
 import { useState } from 'react'
 
 import {
@@ -10,6 +9,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { getDemoAvatar } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   CommentThread,
@@ -17,37 +17,37 @@ import {
   type ThreadComment,
 } from '@/components/ui/comment-thread'
 
-const photo = (id: string) => getAvatarUrl(id)?.imageUrl
+const photo = (id: string) => getDemoAvatar(id)?.imageUrl
 
 const ME: CommentAuthor = {
   id: 'lena',
   name: 'Lena Wagner',
-  avatar: photo('avatar_female_german_01'),
+  avatar: photo('lena'),
 }
 const SOPHIE: CommentAuthor = {
   id: 'sophie',
   name: 'Sophie Laurent',
-  avatar: photo('avatar_female_french_01'),
+  avatar: photo('sophie'),
 }
 const MATEUS: CommentAuthor = {
   id: 'mateus',
   name: 'Mateus Oliveira',
-  avatar: photo('avatar_male_brazil_01'),
+  avatar: photo('mateus'),
 }
 const ADA: CommentAuthor = {
   id: 'ada',
   name: 'Ada Okafor',
-  avatar: photo('avatar_female_nigerian_01'),
+  avatar: photo('ada'),
 }
 const LUKAS: CommentAuthor = {
   id: 'lukas',
   name: 'Lukas Becker',
-  avatar: photo('avatar_male_german_01'),
+  avatar: photo('lukas'),
 }
 const LINH: CommentAuthor = {
   id: 'linh',
   name: 'Linh Tran',
-  avatar: photo('avatar_female_vietnamese_01'),
+  avatar: photo('linh'),
 }
 // no photo, so the initials fallback shows in the @mention list
 const PRIYA: CommentAuthor = { id: 'priya', name: 'Priya Nair' }

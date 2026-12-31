@@ -1,4 +1,3 @@
-import { getAvatarUrl } from '@wq-org/avatars'
 import { Activity, Database, Rocket, Tag, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -10,6 +9,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { getDemoAvatar } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import { ActivityTimeline, type ActivityTimelineEvent } from '@/components/ui/activity-timeline'
 
@@ -19,12 +19,12 @@ const TICK_MS = 30_000
 const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 const PEOPLE = {
-  linh: { name: 'Linh Tran', avatar: 'avatar_female_vietnamese_01' },
-  lukas: { name: 'Lukas Becker', avatar: 'avatar_male_german_01' },
-  ada: { name: 'Ada Okafor', avatar: 'avatar_female_nigerian_01' },
-  mateus: { name: 'Mateus Silva', avatar: 'avatar_male_brazil_01' },
-  sophie: { name: 'Sophie Martin', avatar: 'avatar_female_french_01' },
-  carlos: { name: 'Carlos Rivera', avatar: 'avatar_male_panama_01' },
+  linh: { name: 'Linh Tran', avatar: 'linh' },
+  lukas: { name: 'Lukas Becker', avatar: 'lukas' },
+  ada: { name: 'Ada Okafor', avatar: 'ada' },
+  mateus: { name: 'Mateus Silva', avatar: 'mateus' },
+  sophie: { name: 'Sophie Martin', avatar: 'sophie' },
+  carlos: { name: 'Carlos Rivera', avatar: 'carlos' },
 } as const
 
 type Person = keyof typeof PEOPLE
@@ -32,7 +32,7 @@ type Update = Omit<ActivityTimelineEvent, 'id' | 'at'>
 
 const by = (person: Person): Pick<ActivityTimelineEvent, 'actor' | 'avatar'> => ({
   actor: PEOPLE[person].name,
-  avatar: getAvatarUrl(PEOPLE[person].avatar)?.imageUrl,
+  avatar: getDemoAvatar(PEOPLE[person].avatar)?.imageUrl,
 })
 
 function BuildLog({ children }: { children: string }) {

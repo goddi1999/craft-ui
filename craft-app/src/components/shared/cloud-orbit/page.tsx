@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { getAvatarUrls } from '@wq-org/avatars'
 import {
   ChartNoAxesColumn,
   Cloud,
@@ -9,6 +8,7 @@ import {
   Mail,
   PenLine,
   StickyNote,
+  TreeDeciduous,
 } from 'lucide-react'
 
 import {
@@ -20,6 +20,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { DEMO_AVATARS } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   CloudOrbit,
@@ -55,12 +56,9 @@ const ITEMS: CloudOrbitItem[] = [
 
 type Mark = 'cloud' | 'tree'
 const MARKS: Mark[] = ['cloud', 'tree']
-const MARK_LABELS: Record<Mark, string> = { cloud: 'Cloud', tree: 'WQ tree' }
+const MARK_LABELS: Record<Mark, string> = { cloud: 'Cloud', tree: 'Tree' }
 
-// the wq-app favicon, served from public/ so the component itself stays asset-free
-const TREE = (
-  <img src="/cloud-orbit/wq-tree.svg" alt="" draggable={false} className="size-full p-[6%]" />
-)
+const TREE = <TreeDeciduous className="size-full p-[12%] text-green-400" />
 
 const DEFAULTS = { mark: 'cloud' as Mark, hold: 2600, itemCount: 8, paused: false, field: true }
 
@@ -79,7 +77,7 @@ export function CloudOrbitPage() {
 
   const people = useMemo<CloudOrbitPerson[]>(
     () =>
-      getAvatarUrls()
+      DEMO_AVATARS
         .slice(0, PEOPLE_COUNT)
         .map((avatar, i) => ({
           id: avatar.id,
@@ -96,7 +94,7 @@ export function CloudOrbitPage() {
     props: {
       people: { expression: 'people' },
       items: { expression: 'items' },
-      cloud: mark === 'tree' ? { expression: '<img src="/wq-tree.svg" alt="" />' } : undefined,
+      cloud: mark === 'tree' ? { expression: '<TreeDeciduous className="size-full" />' } : undefined,
       hold,
     },
     defaults: { hold: 2600 },

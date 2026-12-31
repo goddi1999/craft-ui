@@ -1,4 +1,3 @@
-import { getAvatarUrls } from '@wq-org/avatars'
 import { useMemo, useState } from 'react'
 
 import {
@@ -10,6 +9,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { DEMO_AVATARS } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   AvatarBubbles,
@@ -50,7 +50,7 @@ export function AvatarBubblesPage() {
   const [replayKey, setReplayKey] = useState(0)
 
   const pool = useMemo(
-    () => getAvatarUrls().map((avatar) => ({ id: avatar.id, src: avatar.imageUrl, name: avatar.name })),
+    () => DEMO_AVATARS.map((avatar) => ({ id: avatar.id, src: avatar.imageUrl, name: avatar.name })),
     [],
   )
   const [picked, setPicked] = useState(() => shuffle(pool).slice(0, 6))

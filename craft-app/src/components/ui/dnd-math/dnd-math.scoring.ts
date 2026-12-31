@@ -10,8 +10,7 @@
  * M  share of steps with the right operator (`Σ` against `+` earns half)
  * E  per step, the average of unit, notation and sign checks
  *
- * Ported from `@wq/psca-scoring`. Steps are independent here (no operand references), as in the
- * source canvas adapter, so `carry` and `strict` score the same until steps reference each other.
+ * Steps are independent here (no operand references), so `carry` and `strict` score the same until steps reference each other.
  */
 
 import type { DnDMathOperator, DnDMathScoringMode } from './dnd-math.types'

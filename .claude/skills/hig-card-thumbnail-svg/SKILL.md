@@ -1,6 +1,6 @@
 ---
 name: hig-card-thumbnail-svg
-description: 'Generate an Apple-HIG-style 1024×576 card thumbnail SVG from a lucide icon name plus one of the 11 WQ colors, written into src/assets/svgs/hig-card-thumbnails-svg/. Use whenever the user names a lucide icon and a color and wants a thumbnail, card, or cover SVG.'
+description: 'Generate an Apple-HIG-style 1024×576 card thumbnail SVG from a lucide icon name plus one of the 11 theme colors, written into src/assets/svgs/hig-card-thumbnails-svg/. Use whenever the user names a lucide icon and a color and wants a thumbnail, card, or cover SVG.'
 ---
 
 ## What you get

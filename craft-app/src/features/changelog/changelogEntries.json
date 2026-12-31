@@ -309,7 +309,7 @@
     {
       "date": "2026-11-09",
       "commit": "139a8a4",
-      "summary": "Port remaining CodePen sources and WQ mockups as 24 demos",
+      "summary": "Port remaining CodePen sources and dashboard mockups as demos",
       "components": [
         {
           "slug": "animated-hover-disclosures",
@@ -394,12 +394,6 @@
           "title": "Quantity Picker",
           "description": "Number stepper with rolling digits, an input on focus, and a shake when out of range.",
           "categories": ["inputs"]
-        },
-        {
-          "slug": "wq-dashboard",
-          "title": "Role Dashboards",
-          "description": "Admin, teacher, and student LMS dashboards behind a segmented role tab list.",
-          "categories": ["data", "layout"]
         },
         {
           "slug": "scroll-image-comparison",

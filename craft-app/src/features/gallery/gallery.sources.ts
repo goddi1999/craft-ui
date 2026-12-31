@@ -111,10 +111,6 @@ export const EXAMPLE_SOURCES: Record<string, ExampleSource> = {
     path: 'src/components/shared/canvas-pointer-lines/',
     load: () => import('@/components/shared/canvas-pointer-lines/page.tsx?raw'),
   },
-  'wq-dashboard': {
-    path: 'src/components/shared/wq-dashboard/',
-    load: () => import('@/components/shared/wq-dashboard/page.tsx?raw'),
-  },
   'shimmer-accordion': {
     path: 'src/components/shared/shimmer-accordion/',
     load: () => import('@/components/shared/shimmer-accordion/page.tsx?raw'),

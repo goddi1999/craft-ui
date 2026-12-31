@@ -41,7 +41,7 @@ const PROPS: DemoPropDoc[] = [
   },
   {
     name: 'items',
-    type: '{ id; parent_id; kind; code; title; short_title?; hours; position; exam_relevant; wq_focus }[]',
+    type: '{ id; parent_id; kind; code; title; short_title?; hours; position; exam_relevant; key_focus }[]',
     description:
       "Rows of `curriculum_items`, a tree through `parent_id`. `kind` is 'year' | 'area' | 'field'. `hours: null` sums the children; `code: null` marks hours outside the structure.",
   },

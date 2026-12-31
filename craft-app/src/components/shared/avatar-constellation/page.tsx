@@ -1,4 +1,3 @@
-import { getAvatarUrls } from '@wq-org/avatars'
 import { Calendar, Camera, Cloud, Images, Mail, MapPin, Music, StickyNote } from 'lucide-react'
 import { useState } from 'react'
 
@@ -12,6 +11,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { DEMO_AVATARS } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   AvatarConstellation,
@@ -34,7 +34,7 @@ const TILE_SHAPES: AvatarConstellationShape[] = ['circle', 'rounded', 'square']
 const tileColor = (index: number, shuffle: number) =>
   CONSTELLATION_COLOR_NAMES[(index * 5 + shuffle * 3) % CONSTELLATION_COLOR_NAMES.length]
 
-const ALL_AVATARS = getAvatarUrls()
+const ALL_AVATARS = DEMO_AVATARS
 const STEP = Math.max(1, Math.floor(ALL_AVATARS.length / 6))
 const AVATARS = Array.from({ length: 6 }, (_, i) => ALL_AVATARS[i * STEP]).filter(Boolean)
 

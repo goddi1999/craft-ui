@@ -1,4 +1,3 @@
-import { getAvatarUrl } from '@wq-org/avatars'
 import { FileText } from 'lucide-react'
 import { useState } from 'react'
 
@@ -11,6 +10,7 @@ import {
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
+import { getDemoAvatar } from '@/components/shared/demo-media'
 import { DemoPage } from '@/components/shared/demo-page'
 import {
   RollingAvatarGroup,
@@ -18,22 +18,22 @@ import {
   type RollingAvatarGroupSize,
 } from '@/components/ui/rolling-avatar-group'
 
-const photo = (id: string) => getAvatarUrl(id)?.imageUrl
+const photo = (id: string) => getDemoAvatar(id)?.imageUrl
 
 // a few without photos, so the initials fallback shows too
 const EVERYONE: RollingAvatarGroupMember[] = [
-  { name: 'Sophie Laurent', src: photo('avatar_female_french_01'), status: 'online' },
-  { name: 'Mateus Oliveira', src: photo('avatar_male_brazil_01') },
-  { name: 'Ada Okafor', src: photo('avatar_female_nigerian_01'), status: 'online' },
+  { name: 'Sophie Laurent', src: photo('sophie'), status: 'online' },
+  { name: 'Mateus Oliveira', src: photo('mateus') },
+  { name: 'Ada Okafor', src: photo('ada'), status: 'online' },
   { name: 'Priya Nair' },
-  { name: 'Lukas Becker', src: photo('avatar_male_german_01') },
-  { name: 'Linh Tran', src: photo('avatar_female_vietnamese_01') },
+  { name: 'Lukas Becker', src: photo('lukas') },
+  { name: 'Linh Tran', src: photo('linh') },
   { name: 'Tom Hale' },
-  { name: 'Camille Moreau', src: photo('avatar_female_french_02') },
-  { name: 'Liam Byrne', src: photo('avatar_male_irland_01') },
-  { name: 'Lucía Romero', src: photo('avatar_female_spanish_01') },
-  { name: 'Elias Demir', src: photo('avatar_male_turkish_01') },
-  { name: 'Felix Braun', src: photo('avatar_male_german_02') },
+  { name: 'Camille Moreau', src: photo('camille') },
+  { name: 'Liam Byrne', src: photo('liam') },
+  { name: 'Lucía Romero', src: photo('lucia') },
+  { name: 'Elias Demir', src: photo('elias') },
+  { name: 'Felix Braun', src: photo('felix') },
 ]
 const START_COUNT = 7
 
