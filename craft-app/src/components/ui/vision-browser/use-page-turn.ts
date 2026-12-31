@@ -6,7 +6,7 @@ export type Turn = 1 | -1
 const WHEEL_DISTANCE = 60
 const TOUCH_DISTANCE = 70
 /** Milliseconds without a wheel event after which a new scroll begins. */
-const PAUSE = 140
+const PAUSE = 200
 
 /** If anything between `node` and `root` can still scroll this way. */
 function canScroll(node: Element | null, root: Element, turn: Turn) {

@@ -5,6 +5,7 @@ import {
   useEffectEvent,
   useId,
   useRef,
+  type KeyboardEvent,
   type RefObject,
   type SyntheticEvent,
 } from 'react'
@@ -134,6 +135,10 @@ export function useBrowserDrag({ rootRef, bodyRef, isOn, space }: Options) {
     /** For the whole browser. */
     surface: { onMouseDown: press('onMouseDown'), onTouchStart: press('onTouchStart') },
     /** For the handle: it is what the keyboard takes hold of. */
-    handle: { ref: setActivatorNodeRef, onKeyDown: listeners?.onKeyDown, ...attributes },
+    handle: {
+      ref: setActivatorNodeRef,
+      onKeyDown: (event: KeyboardEvent) => listeners?.onKeyDown?.(event),
+      ...attributes,
+    },
   }
 }

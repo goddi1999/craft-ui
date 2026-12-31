@@ -25,7 +25,10 @@ export const StayPhotos = () => (
     <HighlightsGallery className="flex h-full flex-col gap-4 py-5 @max-[1068px]:pb-5 @max-[734px]:pb-5">
       <HighlightsTrack className="min-h-0 flex-1">
         {slides.map(({ label, caption, placement, picture, mediaClassName }) => (
-          <HighlightsCard key={label} className="h-full @max-[1068px]:h-full @max-[734px]:h-full">
+          <HighlightsCard
+            key={label} // the bent window is made of copies: each lays out only the cards it shows
+            className="h-full @max-[1068px]:h-full @max-[734px]:h-full"
+          >
             <HighlightsCaption placement={placement}>{caption}</HighlightsCaption>
             <HighlightsImage src={picture.src} alt="" className={mediaClassName} />
           </HighlightsCard>

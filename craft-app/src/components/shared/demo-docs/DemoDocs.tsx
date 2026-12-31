@@ -43,12 +43,16 @@ function DocsSection({
  * shadcn-style docs under every demo: where the files live, how to use the
  * component with the settings above, and its props.
  */
-export function DemoDocs({ paths, usage, props, className }: DemoDocsProps) {
+export function DemoDocs({ paths, packages = [], usage, props, className }: DemoDocsProps) {
   return (
     <div data-slot="demo-docs" className={cn('flex flex-col gap-12', className)}>
       <DocsSection
         title="Installation"
-        description="Copy this folder into your project. It is self-contained — no extra package to install."
+        description={
+          packages.length > 0
+            ? `Copy this folder into your project, and install ${packages.join(', ')}.`
+            : 'Copy this folder into your project. It is self-contained — no extra package to install.'
+        }
       >
         <div className="flex flex-col gap-2">
           {paths.map((path) => (

@@ -15,7 +15,10 @@ export const createVisorMaterial = () =>
       varying vec3 vNormal;
       varying vec3 vWorld;
       varying vec2 vPlace;
+      attribute float border;
+      varying float vBorder;
       void main() {
+        vBorder = border;
         vPlace = position.xy;
         vNormal = mat3(modelMatrix) * normal;
         vec4 world = modelMatrix * vec4(position, 1.0);
@@ -27,6 +30,7 @@ export const createVisorMaterial = () =>
       varying vec3 vNormal;
       varying vec3 vWorld;
       varying vec2 vPlace;
+      varying float vBorder;
       uniform float clock;
       ${GLOW_GLSL}
 
@@ -59,9 +63,10 @@ export const createVisorMaterial = () =>
           + smoothstep(0.005, 0.002, length(place - vec2(0.423, 0.214)));
         color += vec3(0.3, 0.27, 0.26) * shine;
 
-        // the glass bends away at its border: there the glow catches
-        float bend = 1.0 - abs(dot(eye, normal));
-        color += flowingGlow(vPlace * vec2(0.45, 1.0), clock) * pow(bend, 3.0) * 1.1;
+        // a bright line along the border, and its light on the glass beside it
+        float line = smoothstep(0.955, 0.985, vBorder);
+        float light = pow(smoothstep(0.6, 1.0, vBorder), 2.5) * 0.45;
+        color += flowingGlow(vPlace * vec2(0.45, 1.0), clock) * (line + light);
 
         gl_FragColor = vec4(color, 1.0);
         #include <colorspace_fragment>

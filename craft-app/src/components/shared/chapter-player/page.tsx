@@ -71,6 +71,19 @@ const PROPS: DemoPropDoc[] = [
     default: 'true',
     description: 'Tapping the stage pauses and resumes. Turn off when the stage holds links or controls.',
   },
+  {
+    name: 'stage',
+    type: 'boolean',
+    default: 'true',
+    description:
+      'Off, only the chapters, the ruler and a play button are drawn, for a picture that stands elsewhere and listens to `onTimeChange`.',
+  },
+  {
+    name: 'precise',
+    type: 'boolean',
+    default: 'false',
+    description: 'Shows tenths of a second and when each chapter starts, for short films.',
+  },
   { name: 'poster', type: 'string', description: 'Poster image for the video.' },
   {
     name: 'autoPlay',

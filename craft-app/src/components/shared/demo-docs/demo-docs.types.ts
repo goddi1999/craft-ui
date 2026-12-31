@@ -11,6 +11,8 @@ export type DemoPropDoc = {
 export type DemoDocsProps = {
   /** Folder(s) to copy into a project, relative to the app root. */
   paths: readonly string[]
+  /** npm packages the folders need beyond the app's own. */
+  packages?: readonly string[]
   /** Copy-paste snippet; build it with `toUsageSnippet` to follow settings. */
   usage: string
   /** Public props of the main component. */

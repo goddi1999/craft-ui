@@ -41,7 +41,7 @@ const PROPS: DemoPropDoc[] = [
     type: "'front' | 'side' | 'room' | 'tv'",
     default: "'front'",
     description:
-      'From where the browser is seen. One spring joins all of them. tv grows until it is as wide as its place, bends, and hides the bar and tabs until someone points at it. CameraSwitch has a button for each.',
+      'From where the browser is seen. One spring joins all of them. tv grows until it is as wide as its place, bends, and hides the bar and tabs until someone points at it. In room, the browser can be dragged anywhere with the mouse, a held finger or the arrow keys, and remembers its place. CameraSwitch has a button for each.',
   },
   {
     name: 'opens',
@@ -125,6 +125,7 @@ export function VisionBrowserPage() {
         </DemoSettings>
       }
       docs={{
+        packages: ['@dnd-kit/core'],
         paths: [
           'src/components/ui/vision-browser/',
           'src/components/shared/vision-browser/',

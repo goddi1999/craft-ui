@@ -132,7 +132,14 @@ export function VrGlassesPage() {
         </DemoSettings>
       }
       docs={{
-        paths: ['src/components/ui/vr-glasses/', 'src/components/shared/vr-glasses/'],
+        packages: ['@dnd-kit/core'],
+        paths: [
+          'src/components/ui/vr-glasses/',
+          'src/components/shared/vr-glasses/',
+          'src/components/ui/vision-browser/',
+          'src/components/ui/vision-rooms/',
+          'public/vision-rooms/',
+        ],
         usage: USAGE,
         props: PROPS,
       }}

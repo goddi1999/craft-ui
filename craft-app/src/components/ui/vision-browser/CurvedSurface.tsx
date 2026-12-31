@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { useMirror } from './use-mirror'
 
 /** Upright strips the bent surface is made of. */
-const STRIPS = 16
+const STRIPS = 12
 /** Pixels each strip reaches under the next one, so that no light falls through between them. */
 const OVERLAP = 0.5
 /** Pixels the arc stands in front of the flat plane. Touching it, its middle would miss presses. */
@@ -48,7 +48,7 @@ export function CurvedSurface({ curve, children }: CurvedSurfaceProps) {
           ref={strips}
           data-bent
           aria-hidden
-          className="pointer-events-none absolute inset-0 transform-3d"
+          className="pointer-events-none absolute inset-0 transform-3d **:animate-none!"
         >
           {Array.from({ length: STRIPS }, (_, index) => (
             <div

@@ -4,6 +4,7 @@ import { GLASSES_COLORS, HALF_WIDTH, LENS } from '../vr-glasses.constants'
 import { frontNormal, frontOutline, HEART, lensOutline, sag, skin } from './shapes'
 
 const EDGE_POINTS = 220
+const GLASS_RINGS = 28
 const LENS_POINTS = 96
 const ARM_POINTS = 28
 const ARM_RINGS = 90
@@ -126,12 +127,23 @@ export function buildGlasses({ visor, lens }: Materials) {
       const y = mix(HEART.y, point.y, size)
       return new THREE.Vector3(x, y, -sag(x, y) - depth)
     })
-  const glass = skin(Array.from({ length: 28 }, (_, at) => ring([0.001 + (at / 27) * 0.985, 0])))
+  const glass = skin(
+    Array.from({ length: GLASS_RINGS }, (_, at) =>
+      ring([0.001 + (at / (GLASS_RINGS - 1)) * 0.985, 0]),
+    ),
+  )
   // the exact normals of the bend: one crooked triangle would show in the reflection
   const { position, normal } = glass.attributes
   for (let at = 0; at < position.count; at++) {
     normal.setXYZ(at, ...frontNormal(position.getX(at), position.getY(at)).toArray())
   }
+  // 0 in the middle, 1 at the border: that is where it glows
+  const perRing = position.count / GLASS_RINGS
+  const border = Float32Array.from(
+    { length: position.count },
+    (_, at) => Math.floor(at / perRing) / (GLASS_RINGS - 1),
+  )
+  glass.setAttribute('border', new THREE.BufferAttribute(border, 1))
   add(glass, visor)
   add(skin(FRAME.slice(0, 4).map(ring)), edge)
   add(skin(FRAME.slice(3).map(ring)), metal)

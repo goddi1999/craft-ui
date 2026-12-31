@@ -195,17 +195,39 @@ export function useMirror(
       characterData: true,
     })
 
-    // an animation started by a script changes no attribute, so its values are read every frame
+    // an animation changes no attribute, so the copies stand still and get its values every frame
     let frame = 0
+    /** Animations that stand still and are in the copies already. */
+    const followed = new Map<Element, Animation>()
+    let moving = new Set<Element>()
     const followAnimations = () => {
-      for (const { effect, playState } of original.getAnimations({ subtree: true })) {
+      const running = new Map<Element, Animation>()
+      for (const animation of original.getAnimations({ subtree: true })) {
+        const { effect } = animation
         const target = effect instanceof KeyframeEffect ? effect.target : null
-        if (!target || playState === 'idle') continue
-        const { transform, opacity } = getComputedStyle(target)
-        eachCopy(target, (copy) => {
-          if (copy instanceof HTMLElement) Object.assign(copy.style, { transform, opacity })
-        })
+        // a transition runs in the copies by itself
+        if (target && !(animation instanceof CSSTransition)) running.set(target, animation)
       }
+      // read everything before the first change, or the page is worked out again each time
+      const values = Array.from(running, ([target, animation]) => {
+        const isDone = animation.playState !== 'running' && followed.get(target) === animation
+        if (isDone) return null
+        const { transform, translate, scale, opacity } = getComputedStyle(target)
+        return { target, animation, style: { transform, translate, scale, opacity } }
+      })
+      for (const value of values) {
+        if (!value) continue
+        const { target, animation, style } = value
+        eachCopy(target, (copy) => copy instanceof HTMLElement && Object.assign(copy.style, style))
+        if (animation.playState !== 'running') followed.set(target, animation)
+        else followed.delete(target)
+      }
+      followed.forEach((_, target) => running.has(target) || followed.delete(target))
+      moving.forEach((target) => {
+        if (running.has(target)) return
+        eachCopy(target, (copy) => copy.setAttribute('style', target.getAttribute('style') ?? ''))
+      })
+      moving = new Set(running.keys())
       frame = requestAnimationFrame(followAnimations)
     }
     followAnimations()

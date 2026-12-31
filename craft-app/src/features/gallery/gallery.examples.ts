@@ -84,7 +84,7 @@ import {
   EvalRacePage,
   EvalResultsPage,
   RunTracePage,
-RadarChartPage,
+  RadarChartPage,
   MatchFieldPage,
   RadialDotsPage,
   SlotPickerPage,
@@ -450,7 +450,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-31T23:50',
     title: 'VR Glasses',
     description:
-      'VR glasses modelled in three.js that you put on and see with your own eyes: they spin round, come to your face, the lenses light up and become one picture, and a browser pops up in the room.',
+      'VR glasses modelled in three.js that you put on and see with your own eyes: they spin round, come to your face, the lenses glow and light up, and a browser rises out of the water in a loft.',
     tech: 'React · three.js · GLSL',
     categories: ['animation', 'effects'],
     page: VrGlassesPage,
@@ -690,8 +690,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-31T22:30',
     title: 'Vision Browser',
     description:
-      'A browser of frosted glass, as in a headset. Give it any component or several views: it rounds the corners and scrolls them, and it can turn and bend around you.',
-    tech: 'React + CSS 3D',
+      'A browser of frosted glass, as in a headset. Give it any component or several views: it rounds the corners and scrolls them, seen from close up, dragged through a room, or as big as a wall.',
+    tech: 'React · CSS 3D · dnd kit',
     categories: ['effects', 'animation'],
     page: VisionBrowserPage,
   },
@@ -1419,7 +1419,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'fill-sweep-button',
     addedAt: '2026-11-28T02:31',
     title: 'Fill Sweep Button',
-    description: 'An outlined pill that floods with colour from the left while its label flips to stay readable.',
+    description:
+      'An outlined pill that floods with colour from the left while its label flips to stay readable.',
     tech: 'React · Tailwind',
     categories: ['inputs', 'animation'],
     page: FillSweepButtonPage,
@@ -1428,7 +1429,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'inset-circle-button',
     addedAt: '2026-11-28T02:31',
     title: 'Inset Circle Button',
-    description: 'A round button whose inner disc shrinks away with a circular clip, inverting the label.',
+    description:
+      'A round button whose inner disc shrinks away with a circular clip, inverting the label.',
     tech: 'React · Tailwind',
     categories: ['inputs', 'animation'],
     page: InsetCircleButtonPage,
@@ -1477,8 +1479,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'you-can-select-things-styleable-select',
     addedAt: '2026-05-21T09:40',
     title: 'Styleable Select',
-    description:
-      'A stylable select demo inspired by the base-select interaction pattern.',
+    description: 'A stylable select demo inspired by the base-select interaction pattern.',
     tech: 'CSS · Select',
     categories: ['inputs'],
     page: StyleableSelectPage,
@@ -1887,8 +1888,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'signature-pad',
     addedAt: '2026-10-17T18:21',
     title: 'Signature Pad',
-    description:
-      'Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.',
+    description: 'Smooth ink that thins with speed, with undo, replay, and PNG or SVG export.',
     tech: 'Motion · Input',
     categories: ['inputs'],
     page: SignaturePadPage,
@@ -1897,8 +1897,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'accordion',
     addedAt: '2026-10-17T18:21',
     title: 'Accordion',
-    description:
-      'Stacked disclosure rows with a smooth height spring and a rotating chevron.',
+    description: 'Stacked disclosure rows with a smooth height spring and a rotating chevron.',
     tech: 'Radix · Disclosure',
     categories: ['layout'],
     page: AccordionPage,
@@ -1916,8 +1915,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'expandable-text',
     addedAt: '2026-10-17T18:21',
     title: 'Expandable Text',
-    description:
-      'Clamps long copy to a few lines, then reveals the rest in place.',
+    description: 'Clamps long copy to a few lines, then reveals the rest in place.',
     tech: 'Motion · Text',
     categories: ['layout'],
     page: ExpandableTextPage,
@@ -1926,8 +1924,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'progress',
     addedAt: '2026-10-17T18:21',
     title: 'Progress',
-    description:
-      'A determinate bar with a label, live value readout, and a finish check.',
+    description: 'A determinate bar with a label, live value readout, and a finish check.',
     tech: 'Motion · Feedback',
     categories: ['data'],
     page: ProgressPage,
@@ -1936,8 +1933,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'countdown',
     addedAt: '2026-10-17T18:21',
     title: 'Countdown',
-    description:
-      'Rolling digits that count down to a moment in a given time zone.',
+    description: 'Rolling digits that count down to a moment in a given time zone.',
     tech: 'Motion · Time',
     categories: ['data'],
     page: CountdownPage,
@@ -1946,8 +1942,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'metric-card',
     addedAt: '2026-10-17T18:21',
     title: 'Metric Card',
-    description:
-      'A KPI tile with an animated figure, context, and period change.',
+    description: 'A KPI tile with an animated figure, context, and period change.',
     tech: 'Motion · Data',
     categories: ['data', 'layout'],
     page: MetricCardPage,
@@ -1956,8 +1951,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'line-chart',
     addedAt: '2026-10-17T18:21',
     title: 'Line Chart',
-    description:
-      'Trends over time with a scrubbing crosshair and a dashed comparison series.',
+    description: 'Trends over time with a scrubbing crosshair and a dashed comparison series.',
     tech: 'SVG · Chart',
     categories: ['charts'],
     page: LineChartPage,
@@ -1966,8 +1960,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'treemap',
     addedAt: '2026-10-17T18:21',
     title: 'Treemap',
-    description:
-      'Nested rectangles sized by value and shaded by growth, with click to zoom.',
+    description: 'Nested rectangles sized by value and shaded by growth, with click to zoom.',
     tech: 'SVG · Chart',
     categories: ['charts'],
     page: TreemapPage,
@@ -1976,8 +1969,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'donut-chart',
     addedAt: '2026-10-17T18:21',
     title: 'Donut Chart',
-    description:
-      'Ring segments with a live total and a legend that toggles slices.',
+    description: 'Ring segments with a live total and a legend that toggles slices.',
     tech: 'SVG · Chart',
     categories: ['charts'],
     page: DonutChartPage,
@@ -1986,8 +1978,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'streamgraph',
     addedAt: '2026-10-17T18:21',
     title: 'Streamgraph',
-    description:
-      'Stacked series flowing around a center line to show volume and share.',
+    description: 'Stacked series flowing around a center line to show volume and share.',
     tech: 'SVG · Chart',
     categories: ['charts'],
     page: StreamgraphPage,
@@ -1996,8 +1987,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'brush-chart',
     addedAt: '2026-10-17T18:21',
     title: 'Brush Chart',
-    description:
-      'A detail chart driven by a draggable range window on an overview strip.',
+    description: 'A detail chart driven by a draggable range window on an overview strip.',
     tech: 'SVG · Chart',
     categories: ['charts', 'inputs'],
     page: BrushChartPage,
@@ -2006,8 +1996,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'waffle-chart',
     addedAt: '2026-10-17T18:22',
     title: 'Waffle Chart',
-    description:
-      'A 10 by 10 grid where every cell is one percent of the whole.',
+    description: 'A 10 by 10 grid where every cell is one percent of the whole.',
     tech: 'SVG · Chart',
     categories: ['charts'],
     page: WaffleChartPage,
@@ -2016,8 +2005,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'slope-chart',
     addedAt: '2026-10-17T18:21',
     title: 'Slope Chart',
-    description:
-      'Before and after values joined by lines to show rises, falls, and rank.',
+    description: 'Before and after values joined by lines to show rises, falls, and rank.',
     tech: 'SVG · Chart',
     categories: ['charts'],
     page: SlopeChartPage,
@@ -2026,8 +2014,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'sparkline',
     addedAt: '2026-10-17T18:21',
     title: 'Sparkline',
-    description:
-      'A compact trend line with a headline value, change, and scrubbing.',
+    description: 'A compact trend line with a headline value, change, and scrubbing.',
     tech: 'SVG · Chart',
     categories: ['charts', 'data'],
     page: SparklinePage,
@@ -2045,8 +2032,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'animated-counter',
     addedAt: '2026-10-17T18:21',
     title: 'Animated Counter',
-    description:
-      'A number that springs to each new value and counts up on view.',
+    description: 'A number that springs to each new value and counts up on view.',
     tech: 'Motion · Data',
     categories: ['data', 'animation'],
     page: AnimatedCounterPage,
@@ -2055,8 +2041,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'ridgeline',
     addedAt: '2026-10-17T18:21',
     title: 'Ridgeline',
-    description:
-      'Overlapping density curves that compare distributions on one axis.',
+    description: 'Overlapping density curves that compare distributions on one axis.',
     tech: 'SVG · Chart',
     categories: ['charts'],
     page: RidgelinePage,
@@ -2075,8 +2060,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'laser-flow',
     addedAt: '2026-10-17T18:36',
     title: 'Laser Flow',
-    description:
-      'A volumetric beam that pours onto a surface, spilling light, fog, and dust.',
+    description: 'A volumetric beam that pours onto a surface, spilling light, fog, and dust.',
     tech: 'WebGL · Shader',
     categories: ['effects'],
     page: LaserFlowPage,
@@ -2085,8 +2069,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'strands',
     addedAt: '2026-10-17T18:36',
     title: 'Strands',
-    description:
-      'Glowing ribbons weaving through a glass lens, with a click pulse.',
+    description: 'Glowing ribbons weaving through a glass lens, with a click pulse.',
     tech: 'WebGL · Shader',
     categories: ['effects'],
     page: StrandsPage,
@@ -2095,8 +2078,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'line-sidebar',
     addedAt: '2026-10-17T18:36',
     title: 'Line Sidebar',
-    description:
-      'Nav items lean toward the pointer with proximity falloff and stretching ticks.',
+    description: 'Nav items lean toward the pointer with proximity falloff and stretching ticks.',
     tech: 'React · Nav',
     categories: ['navigation'],
     page: LineSidebarPage,
@@ -2125,8 +2107,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'folder-float',
     addedAt: '2026-10-17T18:36',
     title: 'Folder Float',
-    description:
-      'Notes float out of a folder on a soft physics sim; drag them, then pick one.',
+    description: 'Notes float out of a folder on a soft physics sim; drag them, then pick one.',
     tech: 'Matter.js · Physics',
     categories: ['inputs', 'animation'],
     page: FolderFloatPage,
@@ -2135,8 +2116,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'comet-dial',
     addedAt: '2026-10-17T18:36',
     title: 'Comet Dial',
-    description:
-      'A rotary dial with a comet tail that coasts on momentum and springs into place.',
+    description: 'A rotary dial with a comet tail that coasts on momentum and springs into place.',
     tech: 'Motion · Control',
     categories: ['inputs'],
     page: CometDialPage,
@@ -2155,8 +2135,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'svg-filter-scroller',
     addedAt: '2026-10-20T21:59',
     title: 'SVG Filter Scroller',
-    description:
-      'Scroll velocity feeds an SVG displacement filter for chromatic, wavy type.',
+    description: 'Scroll velocity feeds an SVG displacement filter for chromatic, wavy type.',
     tech: 'CSS · SVG filter',
     categories: ['scroll', 'effects'],
     page: SvgFilterScrollerPage,
@@ -2165,8 +2144,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'css-sprite-scrubbing',
     addedAt: '2026-10-20T21:57',
     title: 'CSS Sprite Scrubbing',
-    description:
-      'A product frame sequence scrubbed by scroll timeline, with optional autoplay.',
+    description: 'A product frame sequence scrubbed by scroll timeline, with optional autoplay.',
     tech: 'CSS · View timeline',
     categories: ['scroll', 'media'],
     page: CssSpriteScrubbingPage,
@@ -2175,8 +2153,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'gsap-infinite-loop',
     addedAt: '2026-10-20T21:57',
     title: 'GSAP Infinite Loops Without DOM Shuffle',
-    description:
-      'Vertical word carousel that loops forever without cloning or shuffling the DOM.',
+    description: 'Vertical word carousel that loops forever without cloning or shuffling the DOM.',
     tech: 'GSAP · Timeline',
     categories: ['animation'],
     page: GsapInfiniteLoopPage,
@@ -2185,8 +2162,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'pixel-transition',
     addedAt: '2026-10-20T21:56',
     title: 'Pixel Transitions with Generated SVG Masks',
-    description:
-      'Image crossfade driven by generated SVG pixel-mask sprites.',
+    description: 'Image crossfade driven by generated SVG pixel-mask sprites.',
     tech: 'SVG · Mask',
     categories: ['effects', 'media'],
     page: PixelTransitionPage,
@@ -2195,8 +2171,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'canvas-snow-banner',
     addedAt: '2026-10-20T21:56',
     title: 'Canvas Snow Banner',
-    description:
-      'A canvas snow fall banner with wind sway, amount, and framerate controls.',
+    description: 'A canvas snow fall banner with wind sway, amount, and framerate controls.',
     tech: 'Canvas · GSAP',
     categories: ['effects', 'animation'],
     page: CanvasSnowBannerPage,
@@ -2205,8 +2180,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'canvas-pointer-lines',
     addedAt: '2026-10-20T21:56',
     title: 'Configurable Canvas Pointer Lines',
-    description:
-      'A grid of strokes that lean toward the pointer, with optional spotlight masking.',
+    description: 'A grid of strokes that lean toward the pointer, with optional spotlight masking.',
     tech: 'Canvas · Pointer',
     categories: ['effects', 'inputs'],
     page: CanvasPointerLinesPage,
@@ -2215,8 +2189,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'cuisine-selector',
     addedAt: '2026-10-20T21:56',
     title: 'Cuisine Selector with :has()',
-    description:
-      'Multi-select cuisine chips styled with CSS :has() for checked and focus states.',
+    description: 'Multi-select cuisine chips styled with CSS :has() for checked and focus states.',
     tech: 'CSS · :has()',
     categories: ['inputs'],
     page: CuisineSelectorPage,
@@ -2225,8 +2198,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'cooking-letters',
     addedAt: '2026-11-09T13:15',
     title: 'Cooking Letters',
-    description:
-      'Every letter is a tiny CSS cube that rolls over in a sine-staggered wave.',
+    description: 'Every letter is a tiny CSS cube that rolls over in a sine-staggered wave.',
     tech: 'CSS · 3D · Trig',
     categories: ['animation', 'effects'],
     page: CookingLettersPage,
@@ -2245,8 +2217,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'intelligent-text-reveals',
     addedAt: '2026-11-09T13:16',
     title: 'Intelligent Text Reveals',
-    description:
-      'Copy washes in behind a sweeping radial mask, then a signature draws itself in.',
+    description: 'Copy washes in behind a sweeping radial mask, then a signature draws itself in.',
     tech: 'CSS · Mask · @property',
     categories: ['animation', 'effects'],
     page: IntelligentTextRevealsPage,
@@ -2275,8 +2246,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'task-activity-timeline',
     addedAt: '2026-11-09T13:15',
     title: 'Task Activity Timeline',
-    description:
-      'Group work on one task as a day-by-hour heatmap or per-group 24-hour tracks.',
+    description: 'Group work on one task as a day-by-hour heatmap or per-group 24-hour tracks.',
     tech: 'Radix · Tabs · Timeline',
     categories: ['charts', 'data'],
     page: TaskActivityTimelinePage,
@@ -2295,8 +2265,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'wq-dashboard',
     addedAt: '2026-11-09T13:19',
     title: 'Role Dashboards',
-    description:
-      'Admin, teacher, and student LMS dashboards behind a segmented role tab list.',
+    description: 'Admin, teacher, and student LMS dashboards behind a segmented role tab list.',
     tech: 'Radix · Tabs · Dashboard',
     categories: ['data', 'layout'],
     page: WqDashboardPage,
@@ -2344,7 +2313,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
   {
     slug: '3d-theme-switch',
     addedAt: '2026-11-09T13:19',
-    title: 'Switchin\' Themes in 3D',
+    title: "Switchin' Themes in 3D",
     description:
       'A theme switch whose surface turns like a cube face via a chained View Transition.',
     tech: 'CSS · View Transitions',
@@ -2355,8 +2324,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'floating-squares-3d',
     addedAt: '2026-11-09T13:16',
     title: 'Floating Squares 3D',
-    description:
-      'Colourful squares drift across a tilted 3D plane with feathered edges.',
+    description: 'Colourful squares drift across a tilted 3D plane with feathered edges.',
     tech: 'CSS · 3D',
     categories: ['effects', 'animation'],
     page: FloatingSquares3DPage,
@@ -2395,8 +2363,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'liquid-slider',
     addedAt: '2026-11-09T13:17',
     title: 'Liquid Glass Slider',
-    description:
-      'A native range input whose thumb swells into a gooey glass lens on press.',
+    description: 'A native range input whose thumb swells into a gooey glass lens on press.',
     tech: 'CSS · SVG filter',
     categories: ['inputs', 'effects'],
     page: LiquidSliderPage,
@@ -2435,8 +2402,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'scroll-driven-video-masking',
     addedAt: '2026-11-09T13:15',
     title: 'Scroll-Driven Video Masking',
-    description:
-      'A sticky video shows through scribbles and text that scrolling draws over it.',
+    description: 'A sticky video shows through scribbles and text that scrolling draws over it.',
     tech: 'CSS · View timeline · Blend',
     categories: ['scroll', 'media'],
     page: ScrollDrivenVideoMaskingPage,
@@ -3196,7 +3162,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-11-12T09:07',
     title: 'Toggle Switch',
     description:
-      'An iOS-style switch whose knob stretches toward where it\'s going, then lands with a small bounce as the track fills.',
+      "An iOS-style switch whose knob stretches toward where it's going, then lands with a small bounce as the track fills.",
     tech: 'React · Motion',
     categories: ['inputs', 'animation'],
     page: ToggleSwitchPage,
@@ -3285,8 +3251,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'orbital-loading-ring',
     addedAt: '2026-11-12T21:11',
     title: 'Orbital Loading Ring',
-    description:
-      'A loading indicator with two counter-rotating orbits around a pulsing core.',
+    description: 'A loading indicator with two counter-rotating orbits around a pulsing core.',
     tech: 'React · CSS',
     categories: ['animation', 'effects'],
     page: OrbitalLoadingRingPage,
@@ -3936,7 +3901,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-11-14T12:35',
     title: 'Glyph Write',
     description:
-      'A filled logo glyph written stroke by stroke in the style of Apple\'s Hello screen, revealed through a mask so the final mark matches the traced shape.',
+      "A filled logo glyph written stroke by stroke in the style of Apple's Hello screen, revealed through a mask so the final mark matches the traced shape.",
     tech: 'React · Motion · SVG',
     categories: ['animation', 'effects'],
     page: GlyphWritePage,
@@ -4073,7 +4038,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'cutout-card',
     addedAt: '2026-11-21T15:37',
     title: 'Cutout Card',
-    description: 'A media card with badges set into concave cutouts and an action that fades up on hover or focus.',
+    description:
+      'A media card with badges set into concave cutouts and an action that fades up on hover or focus.',
     tech: 'React · Motion',
     categories: ['layout', 'media'],
     page: CutoutCardPage,
@@ -4111,7 +4077,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'gateway-endpoint-illustration',
     addedAt: '2026-11-21T15:39',
     title: 'Gateway Endpoint Illustration',
-    description: 'A decorative SVG of one endpoint fanning out through a hub to four model providers.',
+    description:
+      'A decorative SVG of one endpoint fanning out through a hub to four model providers.',
     tech: 'React · SVG',
     categories: ['effects', 'data'],
     page: GatewayEndpointIllustrationPage,
@@ -4149,7 +4116,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'mac-keyboard',
     addedAt: '2026-11-21T15:41',
     title: 'Mac Keyboard',
-    description: 'A laptop keyboard illustration with a function row and arrow cluster whose keys press on click.',
+    description:
+      'A laptop keyboard illustration with a function row and arrow cluster whose keys press on click.',
     tech: 'React · Tailwind',
     categories: ['inputs', 'media'],
     page: MacKeyboardPage,
@@ -4178,7 +4146,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'speech-bubble',
     addedAt: '2026-11-21T15:42',
     title: 'Speech Bubble',
-    description: 'A pill-shaped chat bubble with a curved tail and an optional blinking caret, recoloured through two CSS variables.',
+    description:
+      'A pill-shaped chat bubble with a curved tail and an optional blinking caret, recoloured through two CSS variables.',
     tech: 'React · Tailwind',
     categories: ['layout'],
     page: SpeechBubblePage,
@@ -4187,7 +4156,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'morphing-speech-bubble',
     addedAt: '2026-11-21T15:46',
     title: 'Morphing Speech Bubble',
-    description: 'An avatar whose speech bubble springs to the size of each new message while the text blurs from old to new.',
+    description:
+      'An avatar whose speech bubble springs to the size of each new message while the text blurs from old to new.',
     tech: 'React · Motion',
     categories: ['animation', 'layout'],
     page: MorphingSpeechBubblePage,
@@ -4196,7 +4166,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'star-border',
     addedAt: '2026-11-21T16:05',
     title: 'Star Border',
-    description: 'A button with a star of light running around its border, a quick lap on hover and a pulse from wherever you press.',
+    description:
+      'A button with a star of light running around its border, a quick lap on hover and a pulse from wherever you press.',
     tech: 'React · Canvas',
     categories: ['animation', 'effects'],
     page: StarBorderPage,
@@ -4205,7 +4176,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'blur-stack-title',
     addedAt: '2026-12-01T23:35',
     title: 'Blur Stack Title',
-    description: 'Stacked title words sharpen out of a heavy blur one after another, each stepped right, then blur away top first.',
+    description:
+      'Stacked title words sharpen out of a heavy blur one after another, each stepped right, then blur away top first.',
     tech: 'React · Motion',
     categories: ['animation', 'effects'],
     page: BlurStackTitlePage,
@@ -4214,7 +4186,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'typing-bubble',
     addedAt: '2026-12-01T23:36',
     title: 'Typing Bubble',
-    description: 'A media card with a glowing blue message bubble that types its caption out and grows a line at a time.',
+    description:
+      'A media card with a glowing blue message bubble that types its caption out and grows a line at a time.',
     tech: 'React · Motion',
     categories: ['animation', 'media'],
     page: TypingBubblePage,
@@ -4223,7 +4196,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'photos-viewer',
     addedAt: '2026-12-01T23:51',
     title: 'Photos Viewer',
-    description: 'The iOS Photos photo screen with glass buttons, a filmstrip that widens the current photo, and a press-and-hold menu.',
+    description:
+      'The iOS Photos photo screen with glass buttons, a filmstrip that widens the current photo, and a press-and-hold menu.',
     tech: 'React · Motion',
     categories: ['media', 'layout'],
     page: PhotosViewerPage,
@@ -4232,7 +4206,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'instagram-post',
     addedAt: '2026-12-01T23:52',
     title: 'Instagram Post',
-    description: 'An Instagram feed post with story ring, verified badge, counts and save; double-tap the photo for the heart burst.',
+    description:
+      'An Instagram feed post with story ring, verified badge, counts and save; double-tap the photo for the heart burst.',
     tech: 'React · Motion',
     categories: ['media', 'animation'],
     page: InstagramPostPage,
@@ -4241,7 +4216,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'petal-color-picker',
     addedAt: '2026-12-02T22:58',
     title: 'Petal Color Picker',
-    description: 'A toolbar button that blooms a glass flower of overlapping colour petals; petals grow on hover and the flower folds back into the button when you pick one.',
+    description:
+      'A toolbar button that blooms a glass flower of overlapping colour petals; petals grow on hover and the flower folds back into the button when you pick one.',
     tech: 'React · Motion',
     categories: ['inputs', 'animation'],
     page: PetalColorPickerPage,
@@ -4250,7 +4226,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'smear-card-stack',
     addedAt: '2026-12-02T22:59',
     title: 'Smear Card Stack',
-    description: 'A looping card stack: swipe or tap the top card off on a spring while the next flips over, or pull it to stretch a rainbow smear that springs back.',
+    description:
+      'A looping card stack: swipe or tap the top card off on a spring while the next flips over, or pull it to stretch a rainbow smear that springs back.',
     tech: 'React · Motion',
     categories: ['animation', 'effects'],
     page: SmearCardStackPage,
@@ -4269,7 +4246,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'swatch-ramp',
     addedAt: '2026-12-02T23:01',
     title: 'Swatch Ramp',
-    description: 'A ramp of overlapping grey swatches where the one under the pointer rises into a tilted card with its value and its neighbours step up with a falloff.',
+    description:
+      'A ramp of overlapping grey swatches where the one under the pointer rises into a tilted card with its value and its neighbours step up with a falloff.',
     tech: 'React · CSS transitions',
     categories: ['inputs', 'effects'],
     page: SwatchRampPage,
@@ -4278,7 +4256,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'product-picks',
     addedAt: '2026-12-02T23:00',
     title: 'Product Picks',
-    description: 'A row of product cards in a chat reply: picks turn green with a check, Buy slides in, and a checkout sheet springs up and ends in a completed line.',
+    description:
+      'A row of product cards in a chat reply: picks turn green with a check, Buy slides in, and a checkout sheet springs up and ends in a completed line.',
     tech: 'React · Motion',
     categories: ['inputs', 'animation'],
     page: ProductPicksPage,
@@ -4287,7 +4266,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'tree-sidebar',
     addedAt: '2026-12-02T23:00',
     title: 'Tree Sidebar',
-    description: 'A file-tree sidebar with curved indent guides where the hovered row cross-fades in a rounded highlight with its actions and chevrons fold groups with a quick height tween.',
+    description:
+      'A file-tree sidebar with curved indent guides where the hovered row cross-fades in a rounded highlight with its actions and chevrons fold groups with a quick height tween.',
     tech: 'React · Motion',
     categories: ['navigation', 'layout'],
     page: TreeSidebarPage,
@@ -4366,7 +4346,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'collapsing-app-header',
     addedAt: '2026-12-02T23:04',
     title: 'Collapsing App Header',
-    description: 'An iPhone app profile whose header fades and blurs under a frosted top bar as you scroll, tinting it with the icon’s colour, while a compact title and Follow pop into the bar.',
+    description:
+      'An iPhone app profile whose header fades and blurs under a frosted top bar as you scroll, tinting it with the icon’s colour, while a compact title and Follow pop into the bar.',
     tech: 'React · Motion',
     categories: ['scroll', 'navigation'],
     page: CollapsingAppHeaderPage,
@@ -4375,7 +4356,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'leak-alert',
     addedAt: '2026-12-02T23:05',
     title: 'Leak Alert',
-    description: 'An alert panel with a line-art pipe whose joint slides open on a loop while yellow particles pack the gap and spurt out of it.',
+    description:
+      'An alert panel with a line-art pipe whose joint slides open on a loop while yellow particles pack the gap and spurt out of it.',
     tech: 'React · Canvas',
     categories: ['animation', 'data'],
     page: LeakAlertPage,
@@ -4384,7 +4366,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'spatial-notes',
     addedAt: '2026-12-02T23:04',
     title: 'Spatial Notes',
-    description: 'A draggable board of notes where a document card grows into a full page and shrinks home, with an archive toast and a photo tidy.',
+    description:
+      'A draggable board of notes where a document card grows into a full page and shrinks home, with an archive toast and a photo tidy.',
     tech: 'React · Motion',
     categories: ['layout', 'animation'],
     page: SpatialNotesPage,
@@ -4403,7 +4386,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'post-deck',
     addedAt: '2026-12-02T23:05',
     title: 'Post Deck',
-    description: 'Blog post cards stacked in perspective that slide forward one by one as you scroll or drag the timeline, with a list view whose hover preview trails the cursor.',
+    description:
+      'Blog post cards stacked in perspective that slide forward one by one as you scroll or drag the timeline, with a list view whose hover preview trails the cursor.',
     tech: 'React · Motion',
     categories: ['media', 'scroll', 'layout'],
     page: PostDeckPage,
@@ -4412,7 +4396,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'chat-minimap',
     addedAt: '2026-12-02T23:09',
     title: 'Chat Minimap',
-    description: 'A chat transcript whose questions fly into a compact index above the composer while the rest blurs; pick one and the chat scrolls to it and highlights it.',
+    description:
+      'A chat transcript whose questions fly into a compact index above the composer while the rest blurs; pick one and the chat scrolls to it and highlights it.',
     tech: 'React · Motion',
     categories: ['navigation', 'animation'],
     page: ChatMinimapPage,
@@ -4431,7 +4416,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'reaction-bubble',
     addedAt: '2026-12-02T23:09',
     title: 'Reaction Bubble',
-    description: 'A black reaction bar under a purple bubble whose icon melts into the picked reaction through a goo filter, landing with a small overshoot.',
+    description:
+      'A black reaction bar under a purple bubble whose icon melts into the picked reaction through a goo filter, landing with a small overshoot.',
     tech: 'React · Motion · SVG filter',
     categories: ['inputs', 'animation'],
     page: ReactionBubblePage,
@@ -4440,7 +4426,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'card-zoom-transition',
     addedAt: '2026-12-02T23:07',
     title: 'Card Zoom Transition',
-    description: 'Writing cards that open into an article which grows out of the clicked card, its preview landing as the hero while the page fades, and shrinks back into the card on Back.',
+    description:
+      'Writing cards that open into an article which grows out of the clicked card, its preview landing as the hero while the page fades, and shrinks back into the card on Back.',
     tech: 'React · Motion · WAAPI',
     categories: ['navigation', 'animation'],
     page: CardZoomTransitionPage,
@@ -4459,7 +4446,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'build-preview-card',
     addedAt: '2026-12-02T23:12',
     title: 'Build Preview Card',
-    description: 'An editor card types pastel code-skeleton bars and scrolls, then slides to a wireframe whose boxes draw in dashed blue and settle grey, on a loop.',
+    description:
+      'An editor card types pastel code-skeleton bars and scrolls, then slides to a wireframe whose boxes draw in dashed blue and settle grey, on a loop.',
     tech: 'React · Motion',
     categories: ['animation', 'effects'],
     page: BuildPreviewCardPage,
@@ -4468,7 +4456,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'image-strip',
     addedAt: '2026-12-02T23:12',
     title: 'Image Strip',
-    description: 'A sideways strip of tall image panels you drag, flick or scroll; each panel swells near the focus and shrinks toward the edges as the row coasts past.',
+    description:
+      'A sideways strip of tall image panels you drag, flick or scroll; each panel swells near the focus and shrinks toward the edges as the row coasts past.',
     tech: 'React · Motion',
     categories: ['media', 'scroll', 'animation'],
     page: ImageStripPage,
@@ -4477,7 +4466,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'card-customizer',
     addedAt: '2026-12-02T23:12',
     title: 'Card Customizer',
-    description: 'A wallet card whose Customize button opens a swatch grid underneath; the card slides up to make room and recolours as you pick.',
+    description:
+      'A wallet card whose Customize button opens a swatch grid underneath; the card slides up to make room and recolours as you pick.',
     tech: 'React · Motion',
     categories: ['inputs', 'layout'],
     page: CardCustomizerPage,
@@ -4496,7 +4486,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'blob-card-rail',
     addedAt: '2026-12-02T23:15',
     title: 'Blob Card Rail',
-    description: 'A sideways card rail where a yellow disc swells and trails the cursor behind the bio text on a spring, and a big word morphs into the next letter by letter.',
+    description:
+      'A sideways card rail where a yellow disc swells and trails the cursor behind the bio text on a spring, and a big word morphs into the next letter by letter.',
     tech: 'React · Motion',
     categories: ['animation', 'effects', 'scroll'],
     page: BlobCardRailPage,
@@ -4515,7 +4506,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'split-match-cut',
     addedAt: '2026-12-02T23:11',
     title: 'Split Match Cut',
-    description: 'Two shots split by a hard vertical seam: the next shot slides in from the right, both halves hold, then the seam wipes across and hands the frame over, in a loop.',
+    description:
+      'Two shots split by a hard vertical seam: the next shot slides in from the right, both halves hold, then the seam wipes across and hands the frame over, in a loop.',
     tech: 'React · Motion',
     categories: ['media', 'animation', 'effects'],
     page: SplitMatchCutPage,
@@ -4524,7 +4516,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'video-card',
     addedAt: '2026-12-02T23:13',
     title: 'Video Card',
-    description: 'A video watch card with a match cut playing in it, where Subscribe morphs into Subscribed, liking fills the thumb and rolls the count, and “…more” opens the description.',
+    description:
+      'A video watch card with a match cut playing in it, where Subscribe morphs into Subscribed, liking fills the thumb and rolls the count, and “…more” opens the description.',
     tech: 'React · Motion',
     categories: ['media', 'animation'],
     page: VideoCardPage,
@@ -4533,7 +4526,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'pin-card',
     addedAt: '2026-12-02T23:14',
     title: 'Pin Card',
-    description: 'A tall pin with frosted back and visual-search buttons and a red Save that blurs into Saved, with a stacked title that sharpens in over its top edge.',
+    description:
+      'A tall pin with frosted back and visual-search buttons and a red Save that blurs into Saved, with a stacked title that sharpens in over its top edge.',
     tech: 'React · Motion',
     categories: ['media', 'animation'],
     page: PinCardPage,
@@ -4542,7 +4536,8 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     slug: 'shared-album-player',
     addedAt: '2026-12-02T23:15',
     title: 'Shared Album Player',
-    description: 'The iOS shared-album viewer around a clip, with play, mute, a draggable scrubber that advances while playing, a filmstrip that slides the current clip to the centre, and a comment bar.',
+    description:
+      'The iOS shared-album viewer around a clip, with play, mute, a draggable scrubber that advances while playing, a filmstrip that slides the current clip to the centre, and a comment bar.',
     tech: 'React · Motion',
     categories: ['media', 'navigation'],
     page: SharedAlbumPlayerPage,
