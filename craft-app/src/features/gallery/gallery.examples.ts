@@ -189,6 +189,7 @@ RadarChartPage,
   CollapsibleTocPage,
   VanishInputPage,
   ChapterPlayerPage,
+  HighlightsCarouselPage,
   StepPlayerPage,
   VoiceMessagePage,
   BarrelTimeInputPage,
@@ -437,6 +438,16 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Canvas 2D',
     categories: ['media', 'effects'],
     page: SlowShutterPage,
+  },
+  {
+    slug: 'highlights-carousel',
+    addedAt: '2026-12-31T22:00',
+    title: 'Highlights Carousel',
+    description:
+      'The highlights section of a product page: large dark cards with one line and one short clip each. The dots stretch with the scroll position, the long one is the clock, and the controls arrive as a drop that splits into a pill and a play button.',
+    tech: 'React · Motion',
+    categories: ['media', 'navigation', 'animation'],
+    page: HighlightsCarouselPage,
   },
   {
     slug: 'evenlearn-logo',
@@ -753,7 +764,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-21T03:03',
     title: 'Question Tour',
     description:
-      'One generated question asked four ways, with a progress stepper: recall on a flash card you drag four ways, the keyword as a blank, a multiple choice with two right answers, and a free answer scored against criteria.',
+      'One generated question asked four ways, each written word by word as it opens, with a progress stepper: recall on a flash card you drag four ways, the keyword as a blank, a multiple choice with two right answers, and a free answer scored against criteria.',
     tech: 'React · Motion',
     categories: ['inputs', 'navigation'],
     page: QuestionTourPage,
@@ -3729,7 +3740,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-16T09:00',
     title: 'Buddy Avatar',
     description:
-      'The head of the mushroom buddy as a profile picture, with twelve expressions and 37 colours each for the hat and the head. It stands still, follows the mouse, moves with its mood, or is drawn in lines first.',
+      'The head of the mushroom buddy as a profile picture, with seventeen expressions and 37 colours each for the hat and the head. It stands still, follows the mouse, moves with its mood, or is drawn in lines first.',
     tech: 'React · Three.js',
     categories: ['media', 'animation'],
     page: BuddyAvatarPage,
@@ -3749,7 +3760,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-15T23:33',
     title: 'Mushroom Buddy',
     description:
-      'A 3D vinyl toy in a ribbed wool hat, with twelve moods and 37 colours, that sweeps into a blueprint of the simple shapes it is built from, or is drawn line by line until light turns the drawing into the toy.',
+      'A 3D vinyl toy in a ribbed wool hat, with seventeen moods and 37 colours. A new hat, skin or character is drawn line by line until light turns the drawing into the toy, and the soft-blueprint look keeps every mood a drawing.',
     tech: 'React · Three.js',
     categories: ['animation', 'effects'],
     page: MushroomBuddyPage,

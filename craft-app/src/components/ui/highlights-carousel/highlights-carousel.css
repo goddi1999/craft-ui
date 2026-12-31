@@ -1,0 +1,116 @@
+/* The section's own colours, measured on the reference. Override them on the root to retint. */
+@layer components {
+  .highlights-carousel {
+    --highlights-background: #000000;
+    --highlights-foreground: #f5f5f7;
+    --highlights-link: #2997ff;
+    --highlights-ring: #0071e3;
+
+    --highlights-card: #1d1d1f;
+    --highlights-card-foreground: rgb(255 255 255 / 0.92);
+    --highlights-card-border: #424245;
+
+    --highlights-control: rgb(42 42 45);
+    --highlights-control-foreground: #f5f5f7;
+    --highlights-control-hover: rgb(73 73 76 / 0.726);
+    --highlights-control-pressed: rgb(57 57 60 / 0.742);
+
+    --highlights-dot: rgb(255 255 255 / 0.36);
+    --highlights-dot-hover: rgb(255 255 255 / 0.48);
+    --highlights-dot-active: #f5f5f7;
+  }
+}
+
+/* The controls arrive as one drop that splits into a pill and a round button. The springs write
+   these variables; without them everything stands in its final place. */
+.highlights-carousel [data-slot='highlights-controls'] {
+  transform: translateY(calc(var(--y, 0) * 1px));
+}
+
+.highlights-carousel [data-part='pill'],
+.highlights-carousel [data-part='button'] {
+  transform: translateX(calc(var(--x, 0) * 1px));
+}
+
+.highlights-carousel [data-slot='highlights-bubble'] {
+  width: calc(var(--width) * 1px);
+  height: calc(var(--height, 56) * 1px);
+  background-color: rgb(from var(--highlights-control) r g b / calc(1 - var(--alpha, 1) * 0.28));
+  backdrop-filter: blur(calc((2 - var(--alpha, 1)) * 7px));
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+}
+
+.highlights-carousel [data-slot='highlights-bubble']:not([style*='--width']) {
+  width: 100%;
+}
+
+.highlights-carousel [data-slot='highlights-drop'] {
+  width: calc(var(--width, 56) * 1px);
+  height: calc(var(--height, 56) * 1px);
+  transform: translateX(calc(var(--x, 0) * 1px)) scale(var(--scale, 1));
+}
+
+.highlights-carousel [data-slot='highlights-dot'] {
+  --width: var(--highlights-dot-width, 48px);
+  width: calc(8px + (var(--width) - 8px) * var(--expand, 0) * var(--intro, 1));
+  transform: translateX(calc(var(--x, 0) * 1px));
+}
+
+/* hidden until the entrance plays, still there for the keyboard and for screen readers */
+.highlights-carousel [data-intro='waiting'] {
+  opacity: 0;
+}
+
+.highlights-carousel [data-intro='playing'] [data-slot='highlights-dot'] {
+  animation: highlights-appear 100ms ease-in 740ms backwards;
+}
+
+.highlights-carousel [data-intro='playing'] [data-slot='highlights-play-icon'] {
+  animation:
+    highlights-appear 100ms ease-in 940ms backwards,
+    highlights-grow 200ms ease-out 940ms backwards;
+}
+
+/* title, link and cards rise one after the other */
+.highlights-carousel [data-reveal] {
+  --reveal-ease: cubic-bezier(0.455, 0.03, 0.515, 0.955);
+  opacity: 0;
+}
+
+.highlights-carousel[data-revealed] [data-reveal] {
+  opacity: 1;
+  animation:
+    highlights-appear 900ms var(--reveal-ease) calc(var(--order, 0) * 150ms) backwards,
+    highlights-rise 700ms var(--reveal-ease) calc(var(--order, 0) * 150ms) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .highlights-carousel [data-reveal],
+  .highlights-carousel [data-intro='waiting'] {
+    opacity: 1;
+  }
+
+  .highlights-carousel[data-revealed] [data-reveal],
+  .highlights-carousel [data-intro] [data-slot='highlights-dot'],
+  .highlights-carousel [data-intro] [data-slot='highlights-play-icon'] {
+    animation: none;
+  }
+}
+
+@keyframes highlights-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes highlights-grow {
+  from {
+    scale: 0.5;
+  }
+}
+
+@keyframes highlights-rise {
+  from {
+    translate: 0 30px;
+  }
+}

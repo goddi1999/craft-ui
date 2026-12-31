@@ -1,0 +1,1 @@
+export { HighlightsCarouselPage } from './page'
