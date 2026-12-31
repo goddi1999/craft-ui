@@ -23,26 +23,14 @@ export const REGION_HANDLES: readonly RegionHandle[] = [
 ]
 
 export const GOLDEN_RATIO = (1 + Math.sqrt(5)) / 2
-/** Width over height that a side settles on when it comes close. */
-const PROPORTIONS = [1, GOLDEN_RATIO, 1 / GOLDEN_RATIO]
 /** The first region's shorter side, as a share of the image's shorter side. */
 const DEFAULT_SHARE = 0.24
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
 
-/** What the size readout calls a rectangle's proportions, if they have a name. */
-export function proportionName({ width, height }: ImagePinSize) {
-  const near = (ratio: number) => Math.abs(width / height / ratio - 1) < 0.005
-  if (near(1)) return 'square'
-  if (near(GOLDEN_RATIO) || near(1 / GOLDEN_RATIO)) return 'golden'
-  return null
-}
-
 type ResizeOptions = {
   image: ImagePinSize
   min: number
-  /** How close to a square or a golden rectangle a side has to come to settle on it. */
-  snap: number
   /** Keep it square. */
   square: boolean
 }
@@ -52,7 +40,7 @@ export function resizeRect(
   start: RegionBox,
   { h, v }: RegionHandle,
   { x: dx, y: dy }: ImagePinPoint,
-  { image, min, snap, square }: ResizeOptions,
+  { image, min, square }: ResizeOptions,
 ): RegionBox {
   const right = start.x + start.width
   const bottom = start.y + start.height
@@ -66,10 +54,6 @@ export function resizeRect(
     const side = h && v ? Math.max(width, height) : h ? height : width
     if (h) width = clamp(side, min, v ? Math.min(maxWidth, maxHeight) : maxWidth)
     if (v) height = clamp(side, min, h ? Math.min(maxWidth, maxHeight) : maxHeight)
-  } else {
-    const ratio = PROPORTIONS.find((each) => Math.abs(width - height * each) < snap)
-    if (ratio && h) width = clamp(height * ratio, min, maxWidth)
-    else if (ratio) height = clamp(width / ratio, min, maxHeight)
   }
 
   return {
@@ -138,20 +122,4 @@ export function defaultRegion(
     },
     image,
   )
-}
-
-const BAND = { idle: 4, selected: 8 } as const
-const MAX_RADIUS = 20
-
-/** Thickness of the border and radius of the corner, for a box in screen pixels. */
-export function regionMetrics(
-  { width, height }: Pick<RegionBox, 'width' | 'height'>,
-  shape: ImagePinShape,
-  selected: boolean,
-) {
-  const side = Math.min(width, height)
-  return {
-    band: Math.min(selected ? BAND.selected : BAND.idle, side / 6),
-    radius: shape === 'circle' ? side / 2 : Math.min(MAX_RADIUS, side / 3),
-  }
 }

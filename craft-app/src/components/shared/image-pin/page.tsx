@@ -315,7 +315,7 @@ export function ImagePinPage() {
     <DemoPage
       eyebrow="ui / image-pin"
       title="Image Pin"
-      description="Click an image in the library to put it on the canvas (the round button on its corner expands a full preview), or drop your own. Draw rectangle and circle targets on it; while you size one, guide lines show its width, height and centre. Then switch to the pin tab and drag the pin from its dock onto the image to test the hit. The image always fits a screen-height frame, with a blurred fill behind it. Only the image part of the game: no questions, points or chat."
+      description="Click an image in the library to put it on the canvas (the round button on its corner expands a full preview), or drop your own. Draw rectangle and circle targets on it, then pull the handles to size them. Then switch to the pin tab and drag the pin from its dock onto the image to test the hit. The image always fits a screen-height frame, with a blurred fill behind it. Only the image part of the game: no questions, points or chat."
       align="stretch"
       settings={
         tab === 'pin' ? (

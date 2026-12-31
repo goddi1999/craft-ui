@@ -3931,7 +3931,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-11-17T14:22',
     title: 'Image Pin',
     description:
-      'Draw rectangle and circle targets on an image with guide lines while you size them, then drop a pin to test whether it lands inside one.',
+      'Draw rectangle and circle targets on an image and size them with handles, then drop a pin to test whether it lands inside one.',
     tech: 'React · SVG',
     categories: ['inputs', 'media'],
     page: ImagePinPage,

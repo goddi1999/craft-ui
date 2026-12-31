@@ -462,7 +462,7 @@ export function ImagePinBoard({
           >
             {showRegions && natural ? (
               <div aria-hidden className="pointer-events-none absolute inset-0">
-                {regions.map((region, index) => {
+                {regions.map((region) => {
                   const scale = fitted.width / natural.width;
                   const box = { width: region.width * scale, height: region.height * scale };
                   return (
@@ -474,8 +474,8 @@ export function ImagePinBoard({
                       <ImagePinRegionShape
                         box={box}
                         shape={resolveImagePinShape(region)}
-                        label={region.label || String(index + 1)}
-                        selected={hit?.id === region.id}
+                        scale={scale}
+                        state={hit?.id === region.id ? "selected" : "idle"}
                       />
                     </div>
                   );

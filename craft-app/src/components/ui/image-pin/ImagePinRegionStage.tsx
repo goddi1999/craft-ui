@@ -5,7 +5,6 @@ import {
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
 import useImage from 'use-image'
 
 import { Spinner } from '@/components/ui/spinner'
@@ -16,30 +15,22 @@ import {
   drawCircle,
   fitRegion,
   REGION_HANDLES,
-  regionMetrics,
   resizeCircle,
   resizeRect,
   type RegionBox,
   type RegionHandle,
 } from './image-pin.geometry'
 import type { ImagePinPoint, ImagePinRegion, ImagePinShape, ImagePinSize } from './image-pin.types'
+import { REGION_LOOK } from './image-pin.region-style'
 import { IMAGE_PIN_REGION_MIN_SIZE, resolveImagePinShape } from './image-pin.utils'
 import { ImagePinFrame } from './ImagePinFrame'
-import { ImagePinGuides } from './ImagePinGuides'
 import { ImagePinRegionShape } from './ImagePinRegionShape'
 
 /** All in screen pixels. */
 const MIN_SIDE = 24
-const SNAP = 6
 /** A press that moves less than this is a click. */
 const CLICK_SLOP = 6
 const KEY_STEP = 8
-/** Shorter sides have no room for a handle in their middle. */
-const EDGE_HANDLE_SIDE = 88
-/** Below this side the corner handles stand outside, so the region can still be grabbed. */
-const INSIDE_HANDLE_SIDE = 72
-/** How long the guides stay after a key has resized the region. */
-const GUIDE_LINGER = 900
 
 const ARROWS: Record<string, ImagePinPoint> = {
   ArrowLeft: { x: -1, y: 0 },
@@ -148,16 +139,10 @@ function RegionSurface({
   const gesture = useRef<Gesture | null>(null)
   // the region under the pointer as it is right now; it is handed on when the pointer lets go
   const [live, setLive] = useState<{ region: ImagePinRegion; kind: Gesture['kind'] } | null>(null)
-  const [keySized, setKeySized] = useState<{ id: string } | null>(null)
+  const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [message, setMessage] = useState('')
   /** The focus ring is for keys: a region under the mouse already shows its handles. */
   const [showsFocus, setShowsFocus] = useState(false)
-
-  useEffect(() => {
-    if (!keySized) return
-    const timer = setTimeout(() => setKeySized(null), GUIDE_LINGER)
-    return () => clearTimeout(timer)
-  }, [keySized])
 
   const scale = fitted.width / image.width
   const min = Math.max(IMAGE_PIN_REGION_MIN_SIZE, MIN_SIDE / scale)
@@ -236,14 +221,11 @@ function RegionSurface({
     if (kind === 'move') {
       return fitRegion({ ...region, x: region.x + by.x, y: region.y + by.y }, image)
     }
-    const options = { image, snap: SNAP / scale, square: event.shiftKey }
+    const options = { image, square: event.shiftKey }
     if (kind === 'draw') {
       if (circle) return { ...region, ...drawCircle(from, to, image) }
       const corner = { h: by.x < 0 ? -1 : 1, v: by.y < 0 ? -1 : 1 } as const
-      // a rectangle that has only just begun has no proportions to settle on
-      const started = Math.min(Math.abs(by.x), Math.abs(by.y)) * scale > MIN_SIDE
-      const snap = started ? options.snap : 0
-      return { ...region, ...resizeRect(region, corner, by, { ...options, snap, min: 0 }) }
+      return { ...region, ...resizeRect(region, corner, by, { ...options, min: 0 }) }
     }
     if (circle) {
       const x = region.x + region.width / 2
@@ -310,22 +292,15 @@ function RegionSurface({
           : resizeRect(region, { h: arrow.x ? 1 : 0, v: arrow.y ? 1 : 0 }, by, {
               image,
               min,
-              snap: 0,
               square: false,
             })
       next = { ...region, ...box }
-      setKeySized({ id: region.id })
     }
     commit(next)
     setMessage(describe(next, nameOf(region.id)))
   }
 
   const shown = regions.map((region) => (live?.region.id === region.id ? live.region : region))
-  const sized =
-    live && live.kind !== 'move'
-      ? live.region
-      : regions.find((region) => region.id === keySized?.id && region.id === selectedRegionId)
-
   return (
     <div
       ref={surfaceRef}
@@ -342,7 +317,7 @@ function RegionSurface({
         if (gesture.current) endGesture()
         else onSelectedRegionIdChange(null)
       }}
-      className="absolute inset-0 touch-none overflow-hidden select-none"
+      className="absolute inset-0 touch-none select-none"
     >
       <button
         ref={addRef}
@@ -360,13 +335,14 @@ function RegionSurface({
         const selected = region.id === selectedRegionId
         const box = toScreen(region)
         const shape = resolveImagePinShape(region)
-        const radius = regionMetrics(box, shape, selected).radius
         const name = nameOf(region.id)
         return (
           <div
             key={region.id}
             data-region={region.id}
-            className={cn('group absolute', selected && 'z-10')}
+            onPointerEnter={() => setHoveredId(region.id)}
+            onPointerLeave={() => setHoveredId(null)}
+            className={cn('absolute', selected && 'z-10')}
             style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
           >
             <button
@@ -377,20 +353,20 @@ function RegionSurface({
               onKeyDown={(event) => handleRegionKeyDown(event, region)}
               className={cn(
                 'absolute inset-0 cursor-move outline-none',
+                shape === 'circle' && 'rounded-full',
                 showsFocus && 'focus-visible:shadow-[0_0_0_2px_#fff,0_0_0_4px_#000]',
               )}
-              style={{ borderRadius: radius }}
             />
             <ImagePinRegionShape
               box={box}
+              scale={scale}
               shape={shape}
               label={name}
-              selected={selected}
-              className={cn(
-                !selected && 'group-hover:border-neutral-600/85 group-hover:bg-white/10',
-              )}
+              state={selected ? 'selected' : region.id === hoveredId ? 'hover' : 'idle'}
+              framed={selected}
+              halo
             />
-            {selected ? <RegionHandles box={box} shape={shape} /> : null}
+            {selected ? <RegionHandles box={box} /> : null}
           </div>
         )
       })}
@@ -400,32 +376,12 @@ function RegionSurface({
           <ImagePinRegionShape
             box={toScreen(live.region)}
             shape={drawMode}
-            label={nameOf(DRAFT)}
-            selected
+            scale={scale}
+            state="selected"
+            halo
           />
         </div>
       ) : null}
-
-      <AnimatePresence>
-        {sized ? (
-          <motion.div
-            key="guides"
-            aria-hidden
-            data-slot="image-pin-guides"
-            className="pointer-events-none absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: { duration: 0.12 } }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
-          >
-            <ImagePinGuides
-              box={toScreen(sized)}
-              surface={fitted}
-              shape={resolveImagePinShape(sized)}
-              size={sized}
-            />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
 
       <p role="status" className="sr-only">
         {message}
@@ -447,37 +403,36 @@ function cursorFor({ h, v }: RegionHandle) {
   return h === v ? 'cursor-nwse-resize' : 'cursor-nesw-resize'
 }
 
-/** White grips that sit in the middle of the band. Keys resize through the region itself. */
-function RegionHandles({ box, shape }: { box: RegionBox; shape: ImagePinShape }) {
-  const { band, radius } = regionMetrics(box, shape, true)
-  const small = Math.min(box.width, box.height) < INSIDE_HANDLE_SIDE
-  // how far the middle of the band is from the corner of the box, on the arc
-  const inset = small ? -6 : radius - (radius - band / 2) * Math.SQRT1_2
+/** White grips: round at the corners, pills on the sides. Keys resize through the region itself. */
+function RegionHandles({ box }: { box: RegionBox }) {
+  // a small region keeps room between its handles, so it can still be grabbed
+  const room = Math.max(14, Math.min(box.width, box.height) / 3)
+  const reach = `min(var(--reach), ${room}px)`
 
   return REGION_HANDLES.map((handle, index) => {
     const { h, v } = handle
-    if (!h && box.width < EDGE_HANDLE_SIDE) return null
-    if (!v && box.height < EDGE_HANDLE_SIDE) return null
-    const edge = !h || !v
-    const gap = edge ? band / 2 : inset
-    const at = (side: -1 | 0 | 1, length: number) =>
-      side < 0 ? gap : side > 0 ? length - gap : length / 2
     return (
       <span
         key={index}
         aria-hidden
         data-handle={index}
         className={cn(
-          'absolute grid size-6 -translate-1/2 place-items-center pointer-coarse:size-11',
+          'group absolute grid -translate-1/2 place-items-center [--reach:24px] pointer-coarse:[--reach:44px]',
           cursorFor(handle),
         )}
-        style={{ left: at(h, box.width), top: at(v, box.height) }}
+        style={{
+          left: (box.width * (h + 1)) / 2,
+          top: (box.height * (v + 1)) / 2,
+          width: reach,
+          height: reach,
+        }}
       >
         <span
           className={cn(
-            'rounded-full bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.16),0_1px_3px_rgb(0_0_0/0.3)]',
-            edge ? (h ? 'h-6 w-1' : 'h-1 w-6') : 'size-3',
+            'rounded-full border-2 bg-white group-hover:scale-112 group-active:scale-97',
+            h && v ? 'size-3.5' : h ? 'h-5.5 w-2.5' : 'h-2.5 w-5.5',
           )}
+          style={{ borderColor: REGION_LOOK.selected.stroke }}
         />
       </span>
     )

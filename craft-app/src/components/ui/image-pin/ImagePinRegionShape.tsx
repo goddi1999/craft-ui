@@ -1,58 +1,78 @@
-import type { ComponentProps, CSSProperties } from 'react'
+import {
+  REGION_CORNER_RADIUS,
+  REGION_DASH,
+  REGION_LOOK,
+  REGION_NUMBER,
+  REGION_STROKE,
+  regionNumberSize,
+  type RegionState,
+} from './image-pin.region-style'
+import type { ImagePinShape, ImagePinSize } from './image-pin.types'
 
-import { cn } from '@/lib/utils'
-
-import { regionMetrics, type RegionBox } from './image-pin.geometry'
-import type { ImagePinShape } from './image-pin.types'
-
-/** Below this side the number shrinks with the region. */
-const FULL_NUMBER = 48
-
-export type ImagePinRegionShapeProps = Omit<ComponentProps<'span'>, 'children'> & {
+export type ImagePinRegionShapeProps = {
   /** Screen pixels. */
-  box: Pick<RegionBox, 'width' | 'height'>
+  box: ImagePinSize
+  /** Screen pixels per image pixel. */
+  scale: number
   shape: ImagePinShape
-  label: string
-  selected?: boolean
+  state?: RegionState
+  /** The number in the middle. */
+  label?: string
+  /** The dashed line runs around the box instead of the shape, for a region with handles. */
+  framed?: boolean
+  /** A fine white glow that keeps the region visible on dark photos. */
+  halo?: boolean
 }
 
-/**
- * A target: a soft grey band with its number in the middle. A light hairline on both sides of the
- * band keeps it visible on dark and on bright photos. It fills its parent.
- */
+/** A target: a light wash with a dashed outline and its number in the middle. It fills its parent. */
 export function ImagePinRegionShape({
-  box,
+  box: { width, height },
+  scale,
   shape,
+  state = 'idle',
   label,
-  selected = false,
-  className,
-  style,
-  ...props
+  framed = false,
+  halo = false,
 }: ImagePinRegionShapeProps) {
-  const { band, radius } = regionMetrics(box, shape, selected)
-  const scale = Math.min(1, Math.min(box.width, box.height) / FULL_NUMBER)
-  const look: CSSProperties = { borderWidth: band, borderRadius: radius, ...style }
+  const { fill, stroke } = REGION_LOOK[state]
+  const line = { stroke, strokeWidth: REGION_STROKE, strokeDasharray: REGION_DASH }
+  const wash = {
+    fill,
+    ...(framed ? undefined : line),
+    style: halo ? { filter: 'drop-shadow(0 0 0.5px #fff)' } : undefined,
+  }
+  const fontSize = label ? regionNumberSize(label, { width, height }, shape) : 0
 
   return (
-    <span
+    <svg
+      aria-hidden
       data-slot="image-pin-region"
-      data-selected={selected || undefined}
-      className={cn(
-        'pointer-events-none absolute inset-0 border-solid bg-clip-padding',
-        'border-neutral-500/75 bg-white/5 data-selected:border-neutral-600/85 data-selected:bg-white/10',
-        'shadow-[0_0_0_1px_rgb(255_255_255/0.6),inset_0_0_0_1px_rgb(255_255_255/0.45),0_8px_24px_rgb(0_0_0/0.24)]',
-        'transition-colors duration-150',
-        className,
-      )}
-      style={look}
-      {...props}
+      data-state={state}
+      className="pointer-events-none absolute inset-0 size-full overflow-visible"
     >
-      <span
-        className="absolute top-1/2 left-1/2 grid h-7 min-w-7 -translate-1/2 shrink-0 place-items-center rounded-full bg-white/90 px-2 text-sm font-semibold whitespace-nowrap text-neutral-900 tabular-nums shadow-sm"
-        style={scale < 1 ? { transform: `scale(${scale})` } : undefined}
-      >
-        {label}
-      </span>
-    </span>
+      {shape === 'circle' ? (
+        <circle cx={width / 2} cy={height / 2} r={width / 2} {...wash} />
+      ) : (
+        <rect width={width} height={height} rx={REGION_CORNER_RADIUS * scale} {...wash} />
+      )}
+      {label ? (
+        <text
+          x={width / 2}
+          y={height / 2}
+          dy="0.29em"
+          textAnchor="middle"
+          fontFamily="Arial, sans-serif"
+          fontWeight={600}
+          fontSize={fontSize}
+          fill={REGION_NUMBER.color}
+          stroke={REGION_NUMBER.edge}
+          strokeWidth={fontSize * 0.03}
+          paintOrder="stroke"
+        >
+          {label}
+        </text>
+      ) : null}
+      {framed ? <rect width={width} height={height} fill="none" {...line} /> : null}
+    </svg>
   )
 }
