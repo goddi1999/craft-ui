@@ -134,7 +134,8 @@ export function createStage({
   let last = 0
   const loop = (time: number) => {
     frame = 0
-    const delta = Math.min((time - last) / 1000, MAX_STEP)
+    // after a pause the browser can hand over a time from before it, and springs explode backwards
+    const delta = Math.min(Math.max(time - last, 0) / 1000, MAX_STEP)
     last = time
     if (alive && held === null) advance(delta)
     rig.setAct(bodyNow())

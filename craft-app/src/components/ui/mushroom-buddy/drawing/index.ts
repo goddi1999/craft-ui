@@ -1,5 +1,6 @@
 export type { Contour } from './contours'
 export { createDrawing, type Drawing, type DrawingOptions } from './create-drawing'
-export { edgeForShader, NO_EDGE } from './drawing.motion'
+export type { DrawingKind } from './drawing.constants'
+export { edgeForShader, NO_EDGE, type Region } from './drawing.motion'
 export { paintDrawing, type DrawingFrame } from './paint-drawing'
 export { createPartTracer } from './part-tracer'

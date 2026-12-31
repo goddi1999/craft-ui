@@ -1,30 +1,15 @@
 import { animate } from 'motion/react'
 import * as THREE from 'three'
 
-import {
-  createDrawing,
-  createPartTracer,
-  edgeForShader,
-  NO_EDGE,
-  paintDrawing,
-  type Drawing,
-  type DrawingFrame,
-  type DrawingOptions,
-} from '../drawing'
+import { createPartTracer, type DrawingOptions } from '../drawing'
 import { createBuddy } from '../model/buddy'
 import { createRig } from '../motion/rig'
 import { BLUEPRINT_COLORS, PART_LABELS } from '../mushroom-buddy.constants'
-import type {
-  BuddyColor,
-  BuddyExpression,
-  BuddyEyeColor,
-  BuddySkin,
-  BuddyTheme,
-  BuddyView,
-  BuddyWalk,
-} from '../mushroom-buddy.types'
+import type { BuddyExpression, BuddyTheme, BuddyView, BuddyWalk } from '../mushroom-buddy.types'
+import { changeBetween, type Character } from './change'
+import { createEasel } from './easel'
 import { createLighting } from './lighting'
-import { createGroundMaterial, createMaterials, createUniforms } from './materials'
+import { createGroundMaterial, createMaterials, createUniforms, SURFACE_NAMES } from './materials'
 
 const FIELD_OF_VIEW = 20
 const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const
@@ -36,6 +21,8 @@ const GLIDE = 0.93
 const MAX_STEP = 1 / 30
 /** Seconds the calm face of a shock is shown where nothing may move. */
 const CALM_SHOCK = 1.2
+/** How fast it comes to rest for the pen, and gets going again. */
+const HOLD_EASE = 9
 
 type Angle = { turn: number; lift: number }
 const ANGLES: Record<Exclude<BuddyView, 'sheet'>, Angle> = {
@@ -149,65 +136,47 @@ export function createStage({ host, paper, board, expression, view, onAnchors }:
 
   // --- the buddy as a drawing ------------------------------------------------------------------
   const tracer = createPartTracer(renderer, scene, buddy.root)
-  const boardContext = board.getContext('2d')
-  let drawing: Drawing | null = null
-  /** The finished drawing, for those who see it stand still. */
-  let sketch: HTMLCanvasElement | null = null
+  /** The look that was asked for last, and the mood on show. */
+  let wanted: Character | null = null
+  let mood = expression
+  /** How fast it moves: 1 as ever, 0 while it holds still for the pen. */
+  let liveliness = 1
 
-  const traced = (turn: number) =>
-    viewsAt(turn).map((view) => {
-      aim(view.angle, view.width / view.height)
-      return { ...view, contours: tracer.trace(camera) }
-    })
-
-  /** Renders the toy and paints the drawing over it, on `context`. */
-  const paintOn = (context: CanvasRenderingContext2D, current: Drawing) => {
-    const ratio = renderer.getPixelRatio()
-    const { frame, edge, isDrawn, hasLight, turn } = current.at(size)
-    const views: DrawingFrame['views'] = traced(turn)
-    uniforms.uEdge.value.set(...(isDrawn ? edgeForShader(edge, size, { ratio }) : NO_EDGE))
-    viewsAt(turn).forEach(renderInto)
-    uniforms.uEdge.value.set(...NO_EDGE)
-    context.setTransform(ratio, 0, 0, ratio, 0, 0)
-    context.clearRect(0, 0, size.width, size.height)
-    paintDrawing(context, {
-      board: { ...size, corner: 0 },
-      views,
-      order: current.order,
-      frame,
-      edge,
-      hasLight,
-      paintShapes: () => context.drawImage(renderer.domElement, 0, 0, size.width, size.height),
-    })
+  const setMood = (next: BuddyExpression) => {
+    if (next === mood) return
+    mood = next
+    rig.setExpression(next)
   }
+  const setColors = ({ color, skin, eyeColor }: Character) =>
+    materials.setColors(color, skin, eyeColor)
 
-  const drawOnBoard = (current: Drawing) => {
-    if (!boardContext) return
-    if (!current.still) {
-      paintOn(boardContext, current)
-      return
-    }
-    if (!sketch) {
-      sketch = document.createElement('canvas')
-      sketch.width = board.width
-      sketch.height = board.height
-      const context = sketch.getContext('2d')
-      if (context) paintOn(context, current)
-    }
-    viewsAt(0).forEach(renderInto)
-    boardContext.setTransform(1, 0, 0, 1, 0, 0)
-    boardContext.clearRect(0, 0, board.width, board.height)
-    boardContext.globalAlpha = current.at(size).opacity
-    boardContext.drawImage(sketch, 0, 0)
-    boardContext.globalAlpha = 1
-  }
-
-  const clearBoard = () => {
-    drawing = null
-    sketch = null
-    boardContext?.setTransform(1, 0, 0, 1, 0, 0)
-    boardContext?.clearRect(0, 0, board.width, board.height)
-  }
+  const easel = createEasel({
+    board,
+    renderer,
+    uniforms,
+    materials,
+    size,
+    trace: (turn, isWanted) => {
+      if (!size.width || !size.height) return []
+      return viewsAt(turn).map((view) => {
+        aim(view.angle, view.width / view.height)
+        return { ...view, contours: tracer.trace(camera, isWanted) }
+      })
+    },
+    render: (turn) => viewsAt(turn).forEach(renderInto),
+    dress: (look, isHidden) => {
+      if (look.expression !== mood) {
+        setMood(look.expression)
+        // nobody sees it get there
+        if (isHidden) rig.settle()
+      }
+      rig.openEyes()
+      buddy.setPose(rig.pose(alive))
+      setColors(look)
+      materials.fade(1)
+    },
+    onChange: () => invalidate(),
+  })
 
   const point = new THREE.Vector3()
   const draw = () => {
@@ -223,12 +192,11 @@ export function createStage({ host, paper, board, expression, view, onAnchors }:
     // in the same frame as the canvas, so that the two edges of the sweep stay together
     paper.style.clipPath = `inset(0 ${(1 - sweep) * 100}% 0 0)`
 
-    if (drawing) {
-      drawOnBoard(drawing)
-      return
-    }
-    viewsAt(0).forEach(renderInto)
+    if (easel.isBusy()) easel.paint()
+    else viewsAt(0).forEach(renderInto)
     if (sheet || sweep === 0) return
+    aim(angle, width / height)
+    camera.updateMatrixWorld()
     onAnchors(
       PART_LABELS.map(({ part }) => {
         buddy.anchor(part, point).project(camera)
@@ -242,14 +210,16 @@ export function createStage({ host, paper, board, expression, view, onAnchors }:
   let last = 0
   const loop = (time: number) => {
     frame = 0
-    const delta = Math.min((time - last) / 1000, MAX_STEP)
-    if (drawing && !drawing.step(delta)) clearBoard()
+    // after a pause the browser can hand over a time from before it, and springs explode backwards
+    const delta = Math.min(Math.max(time - last, 0) / 1000, MAX_STEP)
+    easel.step(delta)
+    const goal = easel.needsStill() ? 0 : 1
+    liveliness += (goal - liveliness) * (1 - Math.exp(-HOLD_EASE * delta))
     if (alive) {
-      // it holds still for the pen, and wakes up as soon as the light has passed
-      if (!drawing) rig.step(delta)
+      rig.step(delta * liveliness)
       materials.fade(1 - Math.exp(-10 * delta))
     }
-    if ((alive || drawing) && visible) frame = requestAnimationFrame(loop)
+    if ((alive || easel.isMoving()) && visible) frame = requestAnimationFrame(loop)
     last = time
     draw()
   }
@@ -264,9 +234,7 @@ export function createStage({ host, paper, board, expression, view, onAnchors }:
     size.height = contentRect.height
     if (!size.width || !size.height) return
     renderer.setSize(size.width, size.height, false)
-    board.width = renderer.domElement.width
-    board.height = renderer.domElement.height
-    sketch = null
+    easel.resize(renderer.domElement.width, renderer.domElement.height)
     uniforms.uSweep.value = sweep * renderer.domElement.width
     // straight away, or the canvas would be empty until the next frame
     draw()
@@ -334,38 +302,48 @@ export function createStage({ host, paper, board, expression, view, onAnchors }:
 
   return {
     turnBy,
-    setExpression: (next: BuddyExpression) => {
+    /**
+     * Changes the hat, the skin, the eyes and the mood. `isDrawn` draws what is new; otherwise the
+     * colours fade and the mood is acted.
+     */
+    setCharacter: (next: Character, isDrawn: boolean) => {
       window.clearTimeout(calm)
-      rig.setExpression(next)
-      if (!alive) rig.settle()
+      const before = wanted
+      wanted = next
+      const change = before && changeBetween(before, next)
+      if (change && isDrawn && !easel.isSoft() && next.expression !== 'shocked') {
+        easel.request({ ...change, look: next, still: false })
+        return
+      }
+      if (!easel.amend(next)) {
+        setMood(next.expression)
+        if (change || !before) setColors(next)
+        if (!before || !alive) materials.fade(1)
+        if (!alive) rig.settle()
+      }
       invalidate()
     },
     /** Plays the shock take; where nothing may move, the stunned face is all there is. */
     shock: (done: () => void) => {
       window.clearTimeout(calm)
-      clearBoard()
+      easel.finish()
       if (alive) rig.shock(done)
       else calm = window.setTimeout(done, CALM_SHOCK * 1000)
       invalidate()
     },
-    /** Draws the buddy from the first helper line to the finished toy. A new drawing takes over. */
+    /** Draws the buddy from the first helper line to the finished toy. */
     drawBuddy: (options: DrawingOptions) => {
-      clearBoard()
-      if (!size.width || !size.height) return
-      rig.openEyes()
-      buddy.setPose(rig.pose(alive))
-      const contours = traced(0).flatMap((view) => view.contours)
-      drawing = createDrawing(contours, options)
-      invalidate()
+      if (!wanted) return
+      easel.request({ ...options, kind: 'character', surfaces: SURFACE_NAMES, look: wanted })
+    },
+    /** Turns the buddy into its own drawing, in any mood and pose, and back again. */
+    setSoftBlueprint: (on: boolean, isInstant: boolean) => {
+      if (!wanted) return
+      easel.setSoft(on, wanted, isInstant)
     },
     setWalk: (walk: BuddyWalk, pace: number) => {
       rig.setWalk(walk, pace)
       if (!alive) rig.settle()
-      invalidate()
-    },
-    setColors: (hat: BuddyColor, skin: BuddySkin, eye: BuddyEyeColor) => {
-      materials.setColors(hat, skin, eye)
-      if (!alive) materials.fade(1)
       invalidate()
     },
     setAnimated: (on: boolean) => {

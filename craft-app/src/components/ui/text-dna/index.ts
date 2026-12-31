@@ -1,4 +1,5 @@
 export { BlockType, type BlockTypeProps } from './BlockType'
+export { BlockWord, BlockWords, type BlockWordProps, type BlockWordsProps } from './BlockWords'
 export { CellText, type CellTextProps } from './CellText'
 export { GuideText, type GuideTextProps } from './GuideText'
 export { HangingText, type HangingTextProps } from './HangingText'

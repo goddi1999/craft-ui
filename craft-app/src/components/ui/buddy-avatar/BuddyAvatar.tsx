@@ -22,6 +22,7 @@ export function BuddyAvatar({
   background = true,
   label = 'Buddy',
   motion = 'still',
+  look = 'solid',
   angle = 'front',
   lookAt,
   draw,
@@ -41,6 +42,7 @@ export function BuddyAvatar({
     skin,
     eyeColor,
     motion: movement,
+    look,
     angle,
     lookAt,
     instant: reduced,
@@ -72,11 +74,12 @@ export function BuddyAvatar({
         skin,
         eyeColor,
         motion: movement,
+        look,
         angle,
         lookAt,
         instant: reduced,
       }),
-    [portrait, expression, color, skin, eyeColor, movement, angle, lookAt, reduced],
+    [portrait, expression, color, skin, eyeColor, movement, look, angle, lookAt, reduced],
   )
 
   const settled = useRef<HeadPortrait | null>(null)

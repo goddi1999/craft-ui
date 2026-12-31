@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, type LucideIcon } from 'lucide-react'
 
-import { PALETTE } from '@/lib/colors'
+import { PALETTE, type PaletteColor } from '@/lib/colors'
 
 import type {
   Grade,
@@ -100,6 +100,7 @@ export const GRADES: { label: Grade; due: string; direction: GradeDirection; ico
 
 export const CORRECT_COLOR = PALETTE.green
 export const WRONG_COLOR = PALETTE.red
+export const ACCENT: PaletteColor = 'royal'
 
 export const EASE_OUT = [0.23, 1, 0.32, 1] as const
 

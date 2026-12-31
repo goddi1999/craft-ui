@@ -28,7 +28,10 @@ function yarnAt(x: number, y: number) {
 const FIBRES = 5200
 
 /** Loose threads that stand off the wool and give it a soft outline. They grow on `surface`. */
-export function createFuzz(surface: THREE.BufferGeometry, uniforms: StageUniforms) {
+export function createFuzz(
+  surface: THREE.BufferGeometry,
+  uniforms: StageUniforms & { uDraft: { value: number } },
+) {
   const from = surface.getAttribute('position')
   const normals = surface.getAttribute('normal')
   const points: number[] = []
@@ -54,6 +57,7 @@ export function createFuzz(surface: THREE.BufferGeometry, uniforms: StageUniform
     uniforms: {
       uSweep: uniforms.uSweep,
       uEdge: uniforms.uEdge,
+      uDraft: uniforms.uDraft,
       uColor: { value: new THREE.Color() },
     },
     transparent: true,
@@ -69,12 +73,13 @@ export function createFuzz(surface: THREE.BufferGeometry, uniforms: StageUniform
     fragmentShader: /* glsl */ `
       uniform float uSweep;
       uniform vec3 uEdge;
+      uniform float uDraft;
       uniform vec3 uColor;
       varying float vTip;
       void main() {
         if (gl_FragCoord.x < uSweep) discard;
-        if (dot(vec3(gl_FragCoord.xy, 1.0), uEdge) > 0.0) discard;
-        gl_FragColor = vec4(uColor, 0.5 * (1.0 - vTip));
+        float shown = dot(vec3(gl_FragCoord.xy, 1.0), uEdge) > 0.0 ? 1.0 - uDraft : 1.0;
+        gl_FragColor = vec4(uColor, 0.5 * (1.0 - vTip) * shown);
         #include <colorspace_fragment>
       }
     `,

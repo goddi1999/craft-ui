@@ -39,7 +39,7 @@ const PAPER = [100, 20]
 /**
  * A vinyl toy in a round woollen hat, modelled in three.js from a handful of simple shapes. It has
  * seventeen moods, one of them a shock take, walks on the spot in five ways, sits or lies down,
- * and can turn into the blueprint of those shapes.
+ * and can turn into the blueprint of those shapes, or into its own drawing on a dark board.
  * Drag it, or use the arrow keys, to turn it.
  */
 export function MushroomBuddy({
@@ -48,6 +48,7 @@ export function MushroomBuddy({
   onShockEnd,
   draw,
   onDrawEnd,
+  drawChanges = false,
   walk = 'none',
   pace = 1,
   color = 'amber',
@@ -108,9 +109,13 @@ export function MushroomBuddy({
   const over = useEffectEvent((seconds: number) =>
     reduced || settled.current !== stage ? 0 : seconds,
   )
-  useEffect(() => stage?.setColors(color, skin, eyeColor), [stage, color, skin, eyeColor])
   useEffect(() => stage?.setAnimated(alive), [stage, alive])
-  useEffect(() => stage?.setExpression(expression), [stage, expression])
+  const isDrawn = useEffectEvent(() => drawChanges && !reduced && settled.current === stage)
+  // all at once, so that the stage can tell a new hat from a new character
+  useEffect(
+    () => stage?.setCharacter({ color, skin, eyeColor, expression }, isDrawn()),
+    [stage, color, skin, eyeColor, expression],
+  )
   const ended = useEffectEvent(() => onShockEnd?.())
   useEffect(() => {
     // not the buddy that arrives shocked: only a change sets the take off
@@ -126,6 +131,7 @@ export function MushroomBuddy({
   useEffect(() => stage?.setWalk(walk, pace), [stage, walk, pace])
   useEffect(() => stage?.setTheme(theme), [stage, theme])
   useEffect(() => stage?.setBlueprint(look === 'blueprint', over(SWEEP)), [stage, look])
+  useEffect(() => stage?.setSoftBlueprint(look === 'soft-blueprint', over(1) === 0), [stage, look])
   useEffect(() => stage?.setOpen(open, over(OPEN)), [stage, open])
   useEffect(() => stage?.setView(view, over(TURN)), [stage, view])
   useEffect(() => {

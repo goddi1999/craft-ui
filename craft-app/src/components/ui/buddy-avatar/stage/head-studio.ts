@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/mushroom-buddy/stage'
 
 import { AVATAR_TURNS } from '../buddy-avatar.constants'
-import type { AvatarAngle, AvatarMotion, GazePoint } from '../buddy-avatar.types'
+import type { AvatarAngle, AvatarLook, AvatarMotion, GazePoint } from '../buddy-avatar.types'
 import { gazeAt, trackPointer } from './gaze'
 
 export type HeadLook = {
@@ -35,6 +35,7 @@ export type HeadLook = {
   skin: BuddySkin
   eyeColor: BuddyEyeColor
   motion: AvatarMotion
+  look: AvatarLook
   /** Left out, it is seen from the front. */
   angle?: AvatarAngle
   /** Where `follow` looks instead of at the mouse. */
@@ -78,6 +79,8 @@ const SHEET = 1280
 const SMALL_STEP = 1 / 32
 const MAX_STEP = 1 / 24
 const COLOR_EASE = 14
+/** Heads that stay a drawing are painted a few per frame, or a long list of them would stutter. */
+const SKETCHES_PER_FRAME = 4
 
 /** Rounded corners of the avatar around a canvas, in px. */
 const cornerOf = (canvas: HTMLCanvasElement) => {
@@ -196,11 +199,11 @@ function createHeadStudio() {
     const pixels = sizeOf(portrait)
     const side = canvas.clientWidth
     const board = { width: side, height: side }
-    const { frame, edge, isDrawn, hasLight, turn } = drawing.at(board)
-    pose(portrait, turn)
+    const { frame, edge, cover, hasLight } = drawing.at(board)
+    pose(portrait, drawing.turn())
     const contours: Contour[] = tracer.trace(camera)
     uniforms.uEdge.value.set(
-      ...(isDrawn ? edgeForShader(edge, board, { ratio: pixels / side }) : NO_EDGE),
+      ...(cover === 1 ? edgeForShader(edge, board, { ratio: pixels / side }) : NO_EDGE),
     )
     render(portrait, 0, 0, pixels)
     uniforms.uEdge.value.set(...NO_EDGE)
@@ -214,8 +217,10 @@ function createHeadStudio() {
     paintDrawing(context, {
       board: { ...board, corner: cornerOf(canvas) },
       views: [{ left: 0, top: 0, ...board, contours }],
-      order: drawing.order,
+      order: drawing.order(),
       frame,
+      plan: drawing.plan(),
+      hasBoard: true,
       edge,
       hasLight,
       paintShapes: paintHead,
@@ -232,7 +237,7 @@ function createHeadStudio() {
       paintOn(context, portrait, drawing)
       return
     }
-    if (!portrait.sketch) {
+    if (!portrait.sketch && drawing.isCovered()) {
       portrait.sketch = document.createElement('canvas')
       portrait.sketch.width = portrait.sketch.height = canvas.width
       const sketching = portrait.sketch.getContext('2d')
@@ -240,26 +245,51 @@ function createHeadStudio() {
     }
     draw([portrait])
     context.globalAlpha = drawing.at({ width: 1, height: 1 }).opacity
-    context.drawImage(portrait.sketch, 0, 0)
+    if (portrait.sketch) context.drawImage(portrait.sketch, 0, 0)
     context.globalAlpha = 1
   }
 
   /** Draws a head from the first helper line to the finished picture. */
   const startDrawing = (portrait: Portrait, options: DrawingOptions) => {
-    portrait.rig.openEyes()
-    pose(portrait)
-    portrait.drawing = createDrawing(tracer.trace(camera), options)
+    const held = portrait.look.look === 'soft-blueprint'
+    // with nothing allowed to move, a head that is a drawing already stays as it is
+    if (held && options.still) return
+    portrait.drawing = createDrawing({
+      ...options,
+      held,
+      isCovered: portrait.drawing?.isResting(),
+      onCovered: () => {
+        portrait.rig.openEyes()
+        pose(portrait)
+        return tracer.trace(camera)
+      },
+    })
     portrait.sketch = null
+    invalidate()
+  }
+
+  /** Turns a head into its own drawing, or lets the light turn it back. */
+  const setSoft = (portrait: Portrait, on: boolean, isInstant: boolean) => {
+    const { drawing } = portrait
+    if (isInstant) portrait.drawing = null
+    if (!on) drawing?.release()
+    else if (!isInstant && drawing?.isBeforeLight()) drawing.hold()
+    else {
+      startDrawing(portrait, { still: false })
+      if (isInstant) portrait.drawing?.finishLines()
+    }
+    portrait.stale = true
     invalidate()
   }
 
   const loop = (time: number) => {
     frame = 0
-    const delta = (time - last) / 1000
+    const delta = Math.max(time - last, 0) / 1000
     last = time
     for (const portrait of portraits) {
       const { look, rig, palette, goal, canvas, drawing } = portrait
-      if (portrait.visible && drawing) {
+      if (portrait.visible && drawing && !drawing.isResting()) {
+        portrait.stale = true
         if (drawing.step(Math.min(delta, MAX_STEP))) continue
         // the light has passed: one more picture without lines, and it moves again
         portrait.drawing = null
@@ -281,12 +311,24 @@ function createHeadStudio() {
       ({ canvas, visible, stale, drawing }) => visible && stale && !drawing && canvas.width > 0,
     )
     if (queue.length > 0) draw(queue)
-    for (const portrait of [...portraits])
-      if (portrait.visible && portrait.drawing) drawLines(portrait, portrait.drawing)
+    let sketches = 0
+    for (const portrait of [...portraits]) {
+      const { visible, stale, drawing } = portrait
+      if (!visible || !stale || !drawing) continue
+      if (drawing.isResting() && ++sketches > SKETCHES_PER_FRAME) continue
+      drawLines(portrait, drawing)
+      portrait.stale = false
+      // to the back of the queue, as above
+      if (portraits.delete(portrait)) portraits.add(portrait)
+    }
     if (
       [...portraits].some(
         ({ visible, stale, restless, drawing, look }) =>
-          visible && (stale || restless || drawing !== null || look.motion !== 'still'),
+          visible &&
+          (stale ||
+            restless ||
+            (drawing !== null && !drawing.isResting()) ||
+            look.motion !== 'still'),
       )
     )
       frame = requestAnimationFrame(loop)
@@ -308,6 +350,7 @@ function createHeadStudio() {
     portraits,
     draw,
     startDrawing,
+    setSoft,
     invalidate,
     dispose: () => {
       cancelAnimationFrame(frame)
@@ -329,7 +372,7 @@ let studio: ReturnType<typeof createHeadStudio> | undefined
  * page, so every portrait uses the same one and copies its picture out. Throws without WebGL.
  */
 export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
-  const { portraits, draw, startDrawing, invalidate } = (studio ??= createHeadStudio())
+  const { portraits, draw, startDrawing, setSoft, invalidate } = (studio ??= createHeadStudio())
   const rig = createRig(look.expression)
   // every other one starts half a step later, so that the work is spread over the frames
   const waited = portraits.size % 2 ? SMALL_STEP / 2 : 0
@@ -347,6 +390,7 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
     sketch: null,
   }
   portraits.add(portrait)
+  if (look.look === 'soft-blueprint') setSoft(portrait, true, true)
 
   const refresh = () => {
     portrait.stale = true
@@ -361,7 +405,7 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
     portrait.sketch = null
     canvas.dataset.drawn = 'true'
     // a new size empties the canvas, so one that was on show is filled straight away
-    if (resized && portrait.visible) draw([portrait])
+    if (resized && portrait.visible && !portrait.drawing) draw([portrait])
     else refresh()
   })
   resize.observe(canvas)
@@ -374,6 +418,8 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
   return {
     update: (next: HeadLook) => {
       if (next.expression !== portrait.look.expression) rig.setExpression(next.expression)
+      const wasSoft = portrait.look.look === 'soft-blueprint'
+      const isSoft = next.look === 'soft-blueprint'
       portrait.look = next
       portrait.goal = paletteOf(next.color, next.skin, next.eyeColor)
       portrait.restless = !next.instant
@@ -381,6 +427,7 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
         rig.settle()
         portrait.palette = paletteOf(next.color, next.skin, next.eyeColor)
       }
+      if (isSoft !== wasSoft) setSoft(portrait, isSoft, next.instant)
       refresh()
     },
     drawHead: (options: DrawingOptions) => startDrawing(portrait, options),

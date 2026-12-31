@@ -1,5 +1,7 @@
 import type { ComponentProps, ReactNode } from 'react'
 
+import type { PaletteColor } from '@/lib/colors'
+
 export type Grade = 'Nochmal' | 'Schwer' | 'Gut' | 'Leicht'
 
 /** Which way the flash card is dragged for a grade. */
@@ -58,6 +60,8 @@ export type QuestionTourProps = Omit<ComponentProps<'div'>, 'children'> & {
    * stands out, and turns into this one when it is checked. @default 'bold'
    */
   weight?: QuestionWeight
+  /** Colour of the caret that writes each question as it opens. @default 'royal' */
+  accent?: PaletteColor
   /**
    * A picture along the bottom, under the buttons, so that no text ever stands on it.
    * It fills its box: pass something with `className="absolute inset-0"`. With it the tour takes
@@ -80,4 +84,5 @@ export type StepProps = {
   correctColor: string
   wrongColor: string
   weight: QuestionWeight
+  accent: PaletteColor
 }

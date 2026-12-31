@@ -1,8 +1,8 @@
 import { clamp } from '@/lib/film'
 
 import type { Contour } from './contours'
-import { BEAT, BOARD, DRAWING_INKS, LIGHT_BARS, POINT } from './drawing.constants'
-import { between, drawnAt, easeOut, slantAt, type Board } from './drawing.motion'
+import { BOARD, DRAWING_INKS, LIGHT_BARS, POINT } from './drawing.constants'
+import { between, drawnAt, easeOut, slantAt, type Board, type DrawingPlan } from './drawing.motion'
 
 /** One picture of the buddy on the board, and the outlines seen in it. */
 export type DrawingView = {
@@ -22,10 +22,13 @@ export type DrawingFrame = {
   /** Shapes in the order in which they are drawn. */
   order: readonly number[]
   frame: number
+  plan: DrawingPlan
+  /** Turned off, only the lines are painted, over the toy that they belong to. */
+  hasBoard: boolean
   /** Where the light stands; see `edgeAt`. */
   edge: number
   hasLight: boolean
-  /** Paints the shaded shapes over the whole board; only what lies inside an outline is kept. */
+  /** Paints the shaded shapes over the board; only what lies inside an outline is kept. */
   paintShapes: () => void
 }
 
@@ -34,15 +37,24 @@ const turnOf = (order: readonly number[], part: number) => {
   return turn < 0 ? order.length : turn
 }
 
-/** Follows an outline up to a `share` of its length. */
-function follow(context: CanvasRenderingContext2D, view: DrawingView, contour: Contour, share = 1) {
-  const { left, top, height } = view
-  context.beginPath()
-  for (const { x, y, at } of contour.points) {
-    if (at > share) break
-    context.lineTo(left + x * height, top + y * height)
-  }
+/** Adds an outline to the path, up to a `share` of its length. */
+function outline(
+  context: CanvasRenderingContext2D,
+  { left, top, height }: DrawingView,
+  { points }: Contour,
+  share: number,
+) {
+  points.forEach(({ x, y, at }, i) => {
+    if (at > share) return
+    if (i === 0) context.moveTo(left + x * height, top + y * height)
+    else context.lineTo(left + x * height, top + y * height)
+  })
   if (share === 1) context.closePath()
+}
+
+function follow(context: CanvasRenderingContext2D, view: DrawingView, contour: Contour, share = 1) {
+  context.beginPath()
+  outline(context, view, contour, share)
 }
 
 /** Between two helper lines, in heights of the picture. */
@@ -94,7 +106,7 @@ function guidesOf(contours: readonly Contour[], order: readonly number[]) {
  */
 export function paintDrawing(
   context: CanvasRenderingContext2D,
-  { board, views, order, frame, edge, hasLight, paintShapes }: DrawingFrame,
+  { board, views, order, frame, plan, hasBoard, edge, hasLight, paintShapes }: DrawingFrame,
 ) {
   const { width, height, corner } = board
   const unit = Math.min(width, height) / BOARD
@@ -113,23 +125,28 @@ export function paintDrawing(
   context.lineTo(0, height * 3)
   context.clip()
 
-  context.globalAlpha = between(frame, 0, BEAT.board)
-  context.fillStyle = DRAWING_INKS.ground
-  context.fillRect(0, 0, width, height)
+  if (hasBoard) {
+    context.globalAlpha = between(frame, 0, plan.cover)
+    context.fillStyle = DRAWING_INKS.ground
+    context.fillRect(0, 0, width, height)
+  }
 
   // helper lines
-  const drawn = easeOut(between(frame, 0, BEAT.guides))
-  const later = easeOut(between(frame, BEAT.guidesLater, BEAT.guidesLater + BEAT.guides))
+  const drawn = easeOut(between(frame, plan.guidesAt, plan.guidesAt + plan.guides))
+  const laterAt = plan.guidesAt + plan.guidesLater
+  const later = easeOut(between(frame, laterAt, laterAt + plan.guides))
   context.strokeStyle = DRAWING_INKS.line
   context.lineWidth = line * 0.8
-  context.globalAlpha = 0.32 * later
-  context.beginPath()
-  for (const step of [-1.5, -0.5, 0.5, 1.5]) {
-    const middle = height / 2 + step * 125 * (height / BOARD)
-    context.moveTo(0, slantAt(middle, 0, board))
-    context.lineTo(width, slantAt(middle, width, board))
+  if (hasBoard) {
+    context.globalAlpha = 0.32 * later
+    context.beginPath()
+    for (const step of [-1.5, -0.5, 0.5, 1.5]) {
+      const middle = height / 2 + step * 125 * (height / BOARD)
+      context.moveTo(0, slantAt(middle, 0, board))
+      context.lineTo(width, slantAt(middle, width, board))
+    }
+    context.stroke()
   }
-  context.stroke()
   for (const view of views) {
     if (view.contours.length === 0) continue
     const { box, inside } = guidesOf(view.contours, order)
@@ -146,7 +163,7 @@ export function paintDrawing(
       }
       context.stroke()
     }
-    rule(inside, later, 0.36)
+    if (hasBoard) rule(inside, later, 0.36)
     rule(box, drawn, 0.75)
   }
 
@@ -154,7 +171,9 @@ export function paintDrawing(
   context.lineJoin = 'round'
   for (const view of views) {
     for (const contour of view.contours) {
-      const shade = between(drawnAt(frame, turnOf(order, contour.part)), 0.7, 1)
+      // on the toy itself the shapes are shaded already
+      if (!hasBoard) break
+      const shade = between(drawnAt(frame, turnOf(order, contour.part), plan), 0.7, 1)
       if (shade === 0) continue
       context.save()
       follow(context, view, contour)
@@ -163,14 +182,20 @@ export function paintDrawing(
       paintShapes()
       context.restore()
     }
-    context.strokeStyle = DRAWING_INKS.shape
     context.fillStyle = DRAWING_INKS.ground
     for (const contour of view.contours) {
-      const share = drawnAt(frame, turnOf(order, contour.part))
+      const share = drawnAt(frame, turnOf(order, contour.part), plan)
       if (share === 0) continue
-      context.globalAlpha = 1
-      context.lineWidth = line
       follow(context, view, contour, share)
+      context.globalAlpha = 1
+      if (!hasBoard) {
+        // a dark rim, or a white line would be lost on a light page
+        context.strokeStyle = DRAWING_INKS.ground
+        context.lineWidth = line * 3.4
+        context.stroke()
+      }
+      context.strokeStyle = DRAWING_INKS.shape
+      context.lineWidth = line
       context.stroke()
       if (!hasPoints) continue
       for (const { x, y, at } of contour.anchors) {
@@ -190,6 +215,13 @@ export function paintDrawing(
   context.restore()
 
   if (hasLight) {
+    if (!hasBoard) {
+      // the light falls on what is new, not on the page around it
+      context.beginPath()
+      for (const view of views)
+        for (const contour of view.contours) outline(context, view, contour, 1)
+      context.clip()
+    }
     context.strokeStyle = DRAWING_INKS.light
     for (const bar of LIGHT_BARS) {
       context.globalAlpha = bar.opacity

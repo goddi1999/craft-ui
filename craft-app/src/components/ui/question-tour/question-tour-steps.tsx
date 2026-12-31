@@ -4,6 +4,7 @@ import { useRef, useState, type CSSProperties } from 'react'
 
 import { BlankText, type BlankTextHandle } from '@/components/ui/blank-text'
 import { InputDissolution, type InputDissolutionHandle } from '@/components/ui/input-dissolution'
+import { BlockType, BlockWord, BlockWords } from '@/components/ui/text-dna'
 import { cn } from '@/lib/utils'
 
 import { FlashCard } from './flash-card'
@@ -64,6 +65,7 @@ export function RecallStep({
   correctColor,
   wrongColor,
   weight,
+  accent,
 }: StepProps) {
   const [shown, setShown] = useState(false)
   const [grade, setGrade] = useState<Grade | null>(null)
@@ -99,7 +101,11 @@ export function RecallStep({
               <span className={EYEBROW}>{question.topic.join(' · ')}</span>
             )
           }
-          front={<p className={cn(QUESTION, WEIGHT_CLASS[weight])}>{question.core.prompt}</p>}
+          front={
+            <p className={cn(QUESTION, WEIGHT_CLASS[weight])}>
+              <BlockType accent={accent}>{question.core.prompt}</BlockType>
+            </p>
+          }
           back={
             <motion.div
               initial={{ opacity: 0, filter: 'blur(4px)' }}
@@ -165,10 +171,11 @@ export function KeywordStep({
   correctColor,
   wrongColor,
   weight,
+  accent,
 }: StepProps) {
   const blank = useRef<BlankTextHandle>(null)
   const [answered, setAnswered] = useState(false)
-  const { text, index } = withKeyword(question.core.oneSentence, question.keyword.text)
+  const { text, words, index } = withKeyword(question.core.oneSentence, question.keyword.text)
   const accepted = [question.keyword.text, ...question.keyword.aliases]
 
   return (
@@ -179,30 +186,34 @@ export function KeywordStep({
           // a changed answer has to be checked again
           onInput={() => setAnswered(false)}
         >
-          <BlankText
-            ref={blank}
-            text={text}
-            defaultBlank={index}
-            selectable={false}
-            variant="underline"
-            resultMotion="letters"
-            placeholder="Keyword gesucht"
-            correctColor={correctColor}
-            wrongColor={wrongColor}
-            className={cn(
-              'justify-center text-center text-lg leading-8 text-balance sm:text-2xl',
-              // what you type takes the other weight until it is checked
-              weight === 'bold'
-                ? 'font-semibold [&_[data-slot=blank][data-status=idle]]:font-normal'
-                : 'font-normal [&_[data-slot=blank][data-status=idle]]:font-semibold',
-            )}
-            isCorrect={(value) => accepted.some((word) => plain(word) === plain(value))}
-            onCheck={({ correct }) => {
-              setAnswered(true)
-              onResult(correct ? 'right' : 'wrong')
-            }}
-            onContinue={onNext}
-          />
+          {/* the blank has a caret of its own, so this one leaves with the last word */}
+          <BlockWords count={words.length} accent={accent} isCaretLeft={false}>
+            <BlankText
+              ref={blank}
+              text={text}
+              defaultBlank={index}
+              selectable={false}
+              variant="underline"
+              resultMotion="letters"
+              placeholder="Keyword gesucht"
+              correctColor={correctColor}
+              wrongColor={wrongColor}
+              className={cn(
+                'justify-center text-center text-lg leading-8 text-balance sm:text-2xl',
+                // what you type takes the other weight until it is checked
+                weight === 'bold'
+                  ? 'font-semibold [&_[data-slot=blank][data-status=idle]]:font-normal'
+                  : 'font-normal [&_[data-slot=blank][data-status=idle]]:font-semibold',
+              )}
+              isCorrect={(value) => accepted.some((word) => plain(word) === plain(value))}
+              onCheck={({ correct }) => {
+                setAnswered(true)
+                onResult(correct ? 'right' : 'wrong')
+              }}
+              onContinue={onNext}
+              renderWord={(word) => <BlockWord>{word}</BlockWord>}
+            />
+          </BlockWords>
         </div>
       </DeckCard>
       <div className={ACTION_ROW}>
@@ -233,6 +244,7 @@ export function ChoiceStep({
   correctColor,
   wrongColor,
   weight,
+  accent,
 }: StepProps) {
   const reduce = useReducedMotion() ?? false
   const { prompt, correct, distractors } = question.choices
@@ -250,7 +262,9 @@ export function ChoiceStep({
   const questionCard = (
     <GrowIn className="rounded-3xl bg-muted px-5 py-4 text-center sm:py-6">
       <span className={EYEBROW}>{correct.length} richtige Antworten</span>
-      <p className={cn('mt-2', QUESTION, WEIGHT_CLASS[weight])}>{prompt}</p>
+      <p className={cn('mt-2', QUESTION, WEIGHT_CLASS[weight])}>
+        <BlockType accent={accent}>{prompt}</BlockType>
+      </p>
     </GrowIn>
   )
 
@@ -372,6 +386,7 @@ export function FreeTextStep({
   correctColor,
   wrongColor,
   weight,
+  accent,
 }: StepProps) {
   const field = useRef<InputDissolutionHandle>(null)
   const [value, setValue] = useState('')
@@ -383,7 +398,7 @@ export function FreeTextStep({
         <div className="flex grow flex-col items-center justify-center gap-3 text-center">
           <span className={EYEBROW}>Freie Antwort</span>
           <p className={cn('text-3xl leading-10 text-balance', WEIGHT_CLASS[weight])}>
-            {question.core.prompt}
+            <BlockType accent={accent}>{question.core.prompt}</BlockType>
           </p>
           <p className={cn('text-sm leading-5 text-muted-foreground', KEYBOARD_ONLY)}>
             Shift + Enter beginnt eine neue Zeile

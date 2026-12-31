@@ -28,7 +28,11 @@ export function createPartTracer(
   }
 
   return {
-    trace: (camera: THREE.PerspectiveCamera): Contour[] => {
+    /** `isWanted` leaves out the outlines of other shapes, which still hide what is behind them. */
+    trace: (
+      camera: THREE.PerspectiveCamera,
+      isWanted: (shape: THREE.Mesh) => boolean = () => true,
+    ): Contour[] => {
       const width = Math.round(DETAIL * camera.aspect)
       target.setSize(width, DETAIL)
 
@@ -40,7 +44,7 @@ export function createPartTracer(
         part += 1
         parts.add(child)
         const { material } = child
-        child.material = flatOf(part)
+        child.material = flatOf(isWanted(child) ? part : 0)
         undo.push(() => (child.material = material))
       })
       scene.traverse((child) => {

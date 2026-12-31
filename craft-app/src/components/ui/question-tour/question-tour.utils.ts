@@ -8,16 +8,20 @@ export const plain = (text: string) =>
     .replace(/[\s\u00a0-]+/g, ' ')
     .trim()
 
-/** The sentence with the keyword glued by no-break spaces, and the keyword's word index in it. */
+/** Splits at spaces, but not at a no-break space, as the blank does. */
+const toWords = (text: string) => text.split(/[^\S\u00a0]+/).filter(Boolean)
+
+/** The sentence with the keyword glued by no-break spaces, its words, and where the keyword is. */
 export function withKeyword(sentence: string, keyword: string) {
   // a sentence may start with the keyword, so its case can differ; the sentence keeps its own
   const at = sentence.toLowerCase().indexOf(keyword.toLowerCase())
-  if (at < 0) return { text: sentence, index: null }
+  if (at < 0) return { text: sentence, words: toWords(sentence), index: null }
   const end = at + keyword.length
   const glued = sentence.slice(at, end).replace(/ /g, '\u00a0')
   const text = sentence.slice(0, at) + glued + sentence.slice(end)
-  const index = text.split(/[^\S\u00a0]+/).findIndex((word) => word.includes(glued))
-  return { text, index: index < 0 ? null : index }
+  const words = toWords(text)
+  const index = words.findIndex((word) => word.includes(glued))
+  return { text, words, index: index < 0 ? null : index }
 }
 
 export function sameSet(a: readonly string[], b: readonly string[]) {

@@ -17,6 +17,8 @@ import {
   type QuestionWeight,
 } from '@/components/ui/question-tour'
 
+import { pickColors } from '@/lib/colors'
+
 import { QuestionEditor } from './question-editor'
 import { QUESTION_TEMPLATES, TEMPLATE_NAMES, type QuestionTemplate } from './question-templates'
 
@@ -26,6 +28,17 @@ const COLORS = Object.fromEntries(Object.entries(BOT_COLORS).slice(0, 24)) as Re
   string
 >
 type ColorName = keyof typeof BOT_COLORS
+const ACCENTS = pickColors([
+  'royal',
+  'purple',
+  'pink',
+  'coral',
+  'tangerine',
+  'green',
+  'turquoise',
+  'sky',
+])
+type AccentName = keyof typeof ACCENTS
 const NO_BACKDROP = 'none'
 type DrawnTheme = keyof typeof HILL_THEMES
 type BackdropName = DrawnTheme | typeof NO_BACKDROP
@@ -86,6 +99,13 @@ const PROPS: DemoPropDoc[] = [
       'Weight of the question text. What you type into the blank takes the other weight until it is checked.',
   },
   {
+    name: 'accent',
+    type: 'PaletteColor',
+    default: "'royal'",
+    description:
+      'Colour of the caret that writes each question, word by word, as it opens. Any name from lib/colors.',
+  },
+  {
     name: 'backdrop',
     type: 'ReactNode',
     description:
@@ -97,6 +117,7 @@ const DEFAULTS = {
   showStepper: true,
   focus: true,
   weight: 'bold' as QuestionWeight,
+  accent: 'royal' as AccentName,
   correct: 'green' as ColorName,
   wrong: 'red' as ColorName,
   backdrop: 'winter' as BackdropName,
@@ -104,7 +125,7 @@ const DEFAULTS = {
 
 export function QuestionTourPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { showStepper, focus, weight, correct, wrong, backdrop } = settings.values
+  const { showStepper, focus, weight, accent, correct, wrong, backdrop } = settings.values
   const [template, setTemplate] = useState<QuestionTemplate>('Pflege')
   const [question, setQuestion] = useState<LearningQuestion>(QUESTION_TEMPLATES[template])
   // a picked template also refills the editor, even when it is the same one again
@@ -127,7 +148,7 @@ export function QuestionTourPage() {
       bleed={backdrop !== NO_BACKDROP}
       eyebrow="ui / question-tour"
       title="Question Tour"
-      description="One generated question, asked four ways. Step through it: recall on a flash card you drag any way and that leaves towards its grade, the keyword as a blank whose letters hop when right and that shakes when wrong, a multiple choice whose answers stack under the question (or float around it with focus mode off), and a free answer scored against criteria. Every step takes the same height, so nothing jumps. Enter checks, Enter again moves on. The checks are simple stand-ins to show the flow."
+      description="One generated question, asked four ways, each written word by word as it opens. Step through it: recall on a flash card you drag any way and that leaves towards its grade, the keyword as a blank whose letters hop when right and that shakes when wrong, a multiple choice whose answers stack under the question (or float around it with focus mode off), and a free answer scored against criteria. Every step takes the same height, so nothing jumps. Enter checks, Enter again moves on. The checks are simple stand-ins to show the flow."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoControlGroup
@@ -160,6 +181,12 @@ export function QuestionTourPage() {
             onChange={(value) => settings.set('weight', value)}
           />
           <DemoSwatches
+            label="Akzent"
+            colors={ACCENTS}
+            value={accent}
+            onChange={(value) => settings.set('accent', value)}
+          />
+          <DemoSwatches
             label="Richtig"
             colors={COLORS}
             value={correct}
@@ -177,6 +204,7 @@ export function QuestionTourPage() {
       docs={{
         paths: [
           'src/components/ui/question-tour/',
+          'src/components/ui/text-dna/',
           'src/components/ui/blank-text/',
           'src/components/ui/input-dissolution/',
           'src/components/ui/stepper.tsx',
@@ -186,12 +214,13 @@ export function QuestionTourPage() {
           backdrop === NO_BACKDROP
             ? `import { QuestionTour } from '@/components/ui/question-tour'
 
-<QuestionTour question={question} />`
+<QuestionTour question={question} accent="${accent}" />`
             : `import { HillScene } from '@/components/ui/hill-scene'
 import { QuestionTour } from '@/components/ui/question-tour'
 
 <QuestionTour
   question={question}
+  accent="${accent}"
   backdrop={
     <HillScene
       theme="${backdrop}"
@@ -210,6 +239,7 @@ import { QuestionTour } from '@/components/ui/question-tour'
         question={question}
         showStepper={showStepper}
         weight={weight}
+        accent={accent}
         correctColor={COLORS[correct]}
         wrongColor={COLORS[wrong]}
         choiceLayout={focus ? 'stack' : 'orbit'}

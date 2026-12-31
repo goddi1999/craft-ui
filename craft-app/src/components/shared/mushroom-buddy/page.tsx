@@ -17,6 +17,7 @@ import {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
   BUDDY_EYE_COLORS,
+  BUDDY_LOOKS,
   BUDDY_SKINS,
   BUDDY_VIEWS,
   BUDDY_WALKS,
@@ -31,10 +32,12 @@ import {
   type BuddyWalk,
 } from '@/components/ui/mushroom-buddy'
 
-const LOOKS: BuddyLook[] = ['solid', 'blueprint']
+import { ExpressionSheet } from './ExpressionSheet'
+
 const THEMES = Object.keys(BLUEPRINT_COLORS) as BuddyTheme[]
 
 const DEFAULTS = {
+  drawChanges: true,
   expression: 'happy' as BuddyExpression,
   walk: 'none' as BuddyWalk,
   pace: 1,
@@ -77,7 +80,15 @@ const PROPS: DemoPropDoc[] = [
   {
     name: 'onDrawEnd',
     type: '() => void',
-    description: 'Called when a drawing is finished, not when it is cut short.',
+    description:
+      'Called when a drawing that `draw` asked for is finished, not when it is cut short.',
+  },
+  {
+    name: 'drawChanges',
+    type: 'boolean',
+    default: 'false',
+    description:
+      'Draws what changes: a new hat, skin or eyes on the toy itself, and a whole new character on a dark board. Turned off, the colours fade.',
   },
   {
     name: 'walk',
@@ -112,9 +123,10 @@ const PROPS: DemoPropDoc[] = [
   },
   {
     name: 'look',
-    type: "'solid' | 'blueprint'",
+    type: BUDDY_LOOKS.map((name) => `'${name}'`).join(' | '),
     default: "'solid'",
-    description: 'The toy, or the shapes it is built from. A change sweeps across the picture.',
+    description:
+      'The toy, the shapes it is built from on paper, or soft-blueprint: a shaded chalk drawing on a dark board that is alive in every mood.',
   },
   {
     name: 'theme',
@@ -165,6 +177,11 @@ export function MushroomBuddyPage() {
     set('expression', next)
   }
 
+  const handleSketch = (next: BuddyExpression) => {
+    handleExpression(next)
+    set('look', 'soft-blueprint')
+  }
+
   const handlePick = ({
     color,
     skin,
@@ -180,7 +197,7 @@ export function MushroomBuddyPage() {
     <DemoPage
       eyebrow="ui / mushroom-buddy"
       title="Mushroom Buddy"
-      description="A vinyl toy in a ribbed wool hat, built in three.js, with seventeen moods, from happy to asleep, one of them a shock take, five walks on the spot, and a way to sit and to lie down. Watch him being drawn in lines, change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
+      description="A vinyl toy in a ribbed wool hat, built in three.js, with seventeen moods, from happy to asleep, one of them a shock take, five walks on the spot, and a way to sit and to lie down. Change the hat, the skin or the whole character, and the new part is drawn in lines before light turns it into the toy. Or keep the drawing: soft-blueprint shows every mood in chalk on a dark board."
       align="stretch"
       bleed
       settings={
@@ -237,7 +254,7 @@ export function MushroomBuddyPage() {
           />
           <DemoControlGroup
             title="Look"
-            options={LOOKS}
+            options={BUDDY_LOOKS}
             value={values.look}
             onChange={(next) => set('look', next)}
           />
@@ -257,6 +274,11 @@ export function MushroomBuddyPage() {
             </>
           )}
           <DemoSwitch
+            label="Draw changes"
+            checked={values.drawChanges}
+            onCheckedChange={(next) => set('drawChanges', next)}
+          />
+          <DemoSwitch
             label="Take apart"
             checked={values.open}
             onCheckedChange={(next) => set('open', next)}
@@ -274,7 +296,7 @@ export function MushroomBuddyPage() {
           component: 'MushroomBuddy',
           from: '@/components/ui/mushroom-buddy',
           props: values,
-          defaults: DEFAULTS,
+          defaults: { ...DEFAULTS, drawChanges: false },
         }),
         props: PROPS,
       }}
@@ -287,8 +309,12 @@ export function MushroomBuddyPage() {
           onShockEnd={handleShockEnd}
           className="max-sm:aspect-[4/5]"
         />
-        <div className="p-4">
+        <div className="flex flex-col gap-8 p-4">
           <BuddyPresetPicker look={values} onPick={handlePick} />
+          <ExpressionSheet
+            picked={values.look === 'soft-blueprint' ? values.expression : null}
+            onPick={handleSketch}
+          />
         </div>
       </div>
     </DemoPage>

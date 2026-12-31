@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/stepper'
 import { cn } from '@/lib/utils'
 
-import { BLOOM_LABELS, CORRECT_COLOR, STEPS, WRONG_COLOR } from './question-tour.constants'
+import { ACCENT, BLOOM_LABELS, CORRECT_COLOR, STEPS, WRONG_COLOR } from './question-tour.constants'
 import { Backdrop, Press } from './question-tour-parts'
 import type {
   QuestionComponent,
@@ -30,7 +30,8 @@ const STEP_VIEWS: Record<QuestionComponent, (props: StepProps) => ReactNode> = {
 
 /**
  * One generated question, asked by each component it lists in turn. A stepper on top moves
- * between them and marks each as right or wrong once it was answered.
+ * between them and marks each as right or wrong once it was answered. Each question is written
+ * word by word as it opens.
  */
 export function QuestionTour({
   question,
@@ -40,6 +41,7 @@ export function QuestionTour({
   correctColor = CORRECT_COLOR,
   wrongColor = WRONG_COLOR,
   weight = 'bold',
+  accent = ACCENT,
   backdrop,
   className,
   ...props
@@ -129,6 +131,7 @@ export function QuestionTour({
             correctColor={correctColor}
             wrongColor={wrongColor}
             weight={weight}
+            accent={accent}
             onNext={next}
             onResult={(result) => setResults((now) => ({ ...now, [current]: result }))}
           />

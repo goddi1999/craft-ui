@@ -10,7 +10,12 @@ import {
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { AVATAR_MOTIONS, BuddyAvatar, type AvatarMotion } from '@/components/ui/buddy-avatar'
+import {
+  AVATAR_MOTIONS,
+  BuddyAvatar,
+  type AvatarLook,
+  type AvatarMotion,
+} from '@/components/ui/buddy-avatar'
 import {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
@@ -29,7 +34,10 @@ const SIZES = ['sm', 'md', 'lg'] as const
 const SHAPES = ['circle', 'rounded'] as const
 type Shape = (typeof SHAPES)[number]
 
+const LOOKS: AvatarLook[] = ['solid', 'soft-blueprint']
+
 const DEFAULTS = {
+  look: 'solid' as AvatarLook,
   expression: 'happy' as BuddyExpression,
   color: 'amber' as BuddyColor,
   skin: 'ink' as BuddySkin,
@@ -100,6 +108,13 @@ const PROPS: DemoPropDoc[] = [
     description: 'Called when a drawing is finished, not when it is cut short.',
   },
   {
+    name: 'look',
+    type: LOOKS.map((name) => `'${name}'`).join(' | '),
+    default: "'solid'",
+    description:
+      'soft-blueprint shows the head as a shaded chalk drawing on a dark board, in every mood.',
+  },
+  {
     name: 'motion',
     type: "'still' | 'follow' | 'mood'",
     default: "'still'",
@@ -135,11 +150,17 @@ export function BuddyAvatarPage() {
     <DemoPage
       eyebrow="ui / buddy-avatar"
       title="Buddy Avatar"
-      description="Only the head of the mushroom buddy, seen from the front, as a profile picture. Twelve expressions, 37 colours for the hat, and 18 skin colours on top of those for the head. It stands still until you let it follow the mouse or move with its mood, or watch it being drawn in lines."
+      description="Only the head of the mushroom buddy, seen from the front, as a profile picture. Seventeen expressions, 37 colours for the hat, and 18 skin colours on top of those for the head. It stands still until you let it follow the mouse or move with its mood, or watch it being drawn in lines."
       align="stretch"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
           <DemoAction onClick={() => setDrawings((count) => count + 1)}>Draw him</DemoAction>
+          <DemoControlGroup
+            title="Look"
+            options={LOOKS}
+            value={values.look}
+            onChange={(next) => set('look', next)}
+          />
           <DemoControlGroup
             title="Motion"
             options={AVATAR_MOTIONS}

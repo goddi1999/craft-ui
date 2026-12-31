@@ -5,6 +5,7 @@ import type {
   BUDDY_COLORS,
   BUDDY_EXPRESSIONS,
   BUDDY_EYE_COLORS,
+  BUDDY_LOOKS,
   BUDDY_PRESETS,
   BUDDY_SKINS,
   BUDDY_VIEWS,
@@ -19,7 +20,7 @@ export type BuddyPreset = keyof typeof BUDDY_PRESETS
 export type BuddyTheme = keyof typeof BLUEPRINT_COLORS
 export type BuddyView = (typeof BUDDY_VIEWS)[number]
 export type BuddyWalk = (typeof BUDDY_WALKS)[number]
-export type BuddyLook = 'solid' | 'blueprint'
+export type BuddyLook = (typeof BUDDY_LOOKS)[number]
 
 export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color'> & {
   /** Changes the eyes, the bill and how the whole body stands and moves. @default 'happy' */
@@ -33,8 +34,13 @@ export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color
    * then light that turns the drawing into the toy.
    */
   draw?: number
-  /** Called when a drawing is finished, not when it is cut short. */
+  /** Called when a drawing that `draw` asked for is finished, not when it is cut short. */
   onDrawEnd?: () => void
+  /**
+   * Draws what changes: a new hat, skin or eyes on the toy itself, and a whole new character on a
+   * dark board. Turned off, the colours fade. With reduced motion they change at once. @default false
+   */
+  drawChanges?: boolean
   /** Walks or runs on the spot, sits down or lies on its back, and keeps the face of its mood. @default 'none' */
   walk?: BuddyWalk
   /** How fast it walks or stirs: 1 as drawn, 2 twice as fast. @default 1 */
@@ -45,7 +51,10 @@ export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color
   skin?: BuddySkin
   /** `auto` is black on a light body and white on a dark one. @default 'auto' */
   eyeColor?: BuddyEyeColor
-  /** The toy, or the shapes it is built from; a change sweeps across the picture. @default 'solid' */
+  /**
+   * The toy, the shapes it is built from on paper, or `soft-blueprint`: the buddy as a shaded chalk
+   * drawing on a dark board, alive and in any mood. @default 'solid'
+   */
   look?: BuddyLook
   /** Paper and ink of the blueprint. @default 'blue' */
   theme?: BuddyTheme

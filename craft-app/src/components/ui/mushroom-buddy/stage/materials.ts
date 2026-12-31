@@ -52,7 +52,7 @@ const blueprint = (fill: number) => /* glsl */ `
   if (dot(vec3(gl_FragCoord.xy, 1.0), uEdge) > 0.0) {
     float turned = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
     float chalk = 0.09 + gridLines(vGrid) * 0.17 + turned * turned * 0.1;
-    gl_FragColor = vec4(mix(uBoard, uChalk, chalk), 1.0);
+    gl_FragColor = mix(gl_FragColor, vec4(mix(uBoard, uChalk, chalk), 1.0), uDraft);
   }
 `
 
@@ -67,9 +67,10 @@ const EYES = MARK_INKS
 
 const brightness = ({ r, g, b }: THREE.Color) => r * 0.2126 + g * 0.7152 + b * 0.0722
 
-const SURFACE_NAMES = ['body', 'hat', 'bill', 'eye', 'mouth'] as const
+export const SURFACE_NAMES = ['body', 'hat', 'bill', 'eye', 'mouth'] as const
+export type SurfaceName = (typeof SURFACE_NAMES)[number]
 /** The colour of every surface. */
-export type BuddyPalette = Record<(typeof SURFACE_NAMES)[number], THREE.Color>
+export type BuddyPalette = Record<SurfaceName, THREE.Color>
 
 export function paletteOf(
   hatColor: BuddyColor,
@@ -100,8 +101,22 @@ export function mixPalette(from: BuddyPalette, to: BuddyPalette, share: number) 
 export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
   const wool = createWool(anisotropy)
 
+  /** How much each surface is a drawing in front of the light, 0 to 1. */
+  const drafts = {
+    body: { value: 1 },
+    hat: { value: 1 },
+    bill: { value: 1 },
+    eye: { value: 1 },
+    mouth: { value: 1 },
+    accent: { value: 1 },
+  } satisfies Record<SurfaceName | 'accent', { value: number }>
+
   /** A matt surface that can also draw itself as a blueprint. `fill` is its ink on paper. */
-  const vinyl = (fill: number, values: THREE.MeshPhysicalMaterialParameters = {}) => {
+  const vinyl = (
+    name: keyof typeof drafts,
+    fill: number,
+    values: THREE.MeshPhysicalMaterialParameters = {},
+  ) => {
     const material = new THREE.MeshPhysicalMaterial({
       side: THREE.DoubleSide,
       roughness: 0.62,
@@ -110,14 +125,14 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
       ...values,
     })
     material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms)
+      Object.assign(shader.uniforms, uniforms, { uDraft: drafts[name] })
       shader.vertexShader =
         `attribute vec2 aGrid;\nvarying vec2 vGrid;\n${shader.vertexShader}`.replace(
           '#include <begin_vertex>',
           '#include <begin_vertex>\n  vGrid = aGrid;',
         )
       shader.fragmentShader =
-        `uniform float uSweep;\nuniform vec3 uInk;\nuniform vec3 uPaper;\nuniform vec3 uEdge;\nuniform vec3 uBoard;\nuniform vec3 uChalk;\nvarying vec2 vGrid;\n${GRID}\n${shader.fragmentShader}`.replace(
+        `uniform float uSweep;\nuniform vec3 uInk;\nuniform vec3 uPaper;\nuniform vec3 uEdge;\nuniform vec3 uBoard;\nuniform vec3 uChalk;\nuniform float uDraft;\nvarying vec2 vGrid;\n${GRID}\n${shader.fragmentShader}`.replace(
           '#include <dithering_fragment>',
           `#include <dithering_fragment>\n${blueprint(fill)}`,
         )
@@ -127,8 +142,8 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
     return material
   }
 
-  const body = vinyl(0)
-  const hat = vinyl(0, {
+  const body = vinyl('body', 0)
+  const hat = vinyl('hat', 0, {
     map: wool.map,
     bumpMap: wool.bumpMap,
     bumpScale: 5,
@@ -136,13 +151,13 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
     sheen: 1,
     sheenRoughness: 0.45,
   })
-  const bill = vinyl(0)
+  const bill = vinyl('bill', 0)
   // matt: without a specular layer neither the lights nor the studio show up in the eyes
-  const eye = vinyl(0.9, { roughness: 1, specularIntensity: 0, sheen: 0 })
-  const mouth = vinyl(0.9, { roughness: 0.7, sheen: 0 })
+  const eye = vinyl('eye', 0.9, { roughness: 1, specularIntensity: 0, sheen: 0 })
+  const mouth = vinyl('mouth', 0.9, { roughness: 0.7, sheen: 0 })
   const surfaces = { body, hat, bill, eye, mouth }
   // glossy, like the tears and Zs of a 3D emoji; always blue
-  const accent = vinyl(0.9, { color: BUDDY_ACCENT, roughness: 0.3, sheen: 0 })
+  const accent = vinyl('accent', 0.9, { color: BUDDY_ACCENT, roughness: 0.3, sheen: 0 })
   let targets = paletteOf('ink', 'ink')
 
   const shown = paletteOf('ink', 'ink')
@@ -160,7 +175,7 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
     accent,
     /** Loose fibres in the colour of the hat, as a child for the shape they grow on. */
     fuzzOn: (surface: THREE.BufferGeometry) => {
-      const { geometry, material } = createFuzz(surface, uniforms)
+      const { geometry, material } = createFuzz(surface, { ...uniforms, uDraft: drafts.hat })
       fuzz = material
       const fibres = new THREE.LineSegments(geometry, material)
       fibres.frustumCulled = false
@@ -168,6 +183,12 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
     },
     setColors: (hatColor: BuddyColor, skin: BuddySkin, eyeColor: BuddyEyeColor) => {
       targets = paletteOf(hatColor, skin, eyeColor)
+    },
+    /** Which surfaces the light turns from a drawing into the toy, and how far they are one. */
+    setDraft: (names: readonly SurfaceName[], amount: number) => {
+      SURFACE_NAMES.forEach((name) => (drafts[name].value = names.includes(name) ? amount : 0))
+      // tears and Zs are drawn along with the whole buddy only
+      drafts.accent.value = names.length === SURFACE_NAMES.length ? amount : 0
     },
     /** Moves the colours a `share` of the way to the new ones. */
     fade: (share: number) => {

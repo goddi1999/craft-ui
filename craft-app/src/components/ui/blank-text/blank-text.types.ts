@@ -1,4 +1,4 @@
-import type { ComponentProps, Ref } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 
 import type { BLANK_COLORS } from './blank-text.constants'
 
@@ -75,5 +75,7 @@ export type BlankTextProps = Omit<ComponentProps<'p'>, 'children' | 'ref'> & {
   reason?: BlankReason | ((answer: string) => BlankReason | undefined)
   /** Ms the pointer rests on the blank before the reason opens. @default 700 */
   reasonDelay?: number
+  /** Wraps each word, and the blank, with its punctuation, e.g. to let them arrive one by one. */
+  renderWord?: (word: ReactNode, index: number) => ReactNode
   ref?: Ref<BlankTextHandle>
 }

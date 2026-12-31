@@ -145,7 +145,8 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
   const loop = (time: number) => {
     frame = 0
     if (alive) {
-      const delta = Math.min((time - last) / 1000, MAX_STEP)
+      // after a pause the browser can hand over a time from before it, and springs explode backwards
+      const delta = Math.min(Math.max(time - last, 0) / 1000, MAX_STEP)
       rig.step(delta)
       materials.fade(1 - Math.exp(-10 * delta))
       if (visible) frame = requestAnimationFrame(loop)

@@ -83,6 +83,12 @@ export const BUDDY_WALKS = [
 /** Tears and the Zs of sleep. */
 export const BUDDY_ACCENT = PALETTE.blue
 
+/**
+ * How a buddy is shown. `blueprint` is technical: flat shapes with their names, on paper.
+ * `soft-blueprint` is the drawing that it is made from: shaded, with outlines, on a dark board.
+ */
+export const BUDDY_LOOKS = ['solid', 'blueprint', 'soft-blueprint'] as const
+
 export const BUDDY_VIEWS = ['angle', 'front', 'side', 'back', 'sheet'] as const
 
 /** Paper and ink per theme, shared with the controller blueprints. */

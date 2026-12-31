@@ -41,6 +41,7 @@ export function BlankText({
   resultMotion = 'box',
   placeholder = '',
   onContinue,
+  renderWord = (word) => word,
   ref,
   className,
   ...props
@@ -76,46 +77,55 @@ export function BlankText({
     >
       {tokens.map((token, index) => (
         <span key={`${index}-${token.word}`} className="max-w-full whitespace-nowrap">
-          <span className="group-data-muted/blank-text:text-(--blank-muted)">{token.lead}</span>
-          {index === blank ? (
-            <Blank
-              // a fresh blank for each word, so text typed for one never carries to the next
-              key={index}
-              handle={ref}
-              answer={token.word}
-              matchCase={matchCase}
-              isCorrect={isCorrect}
-              variant={variant}
-              correct={blankColor(correctColor)}
-              wrong={blankColor(wrongColor)}
-              caret={blankColor(caretColor).color}
-              animateIn={tapped === index}
-              resultMotion={resultMotion}
-              placeholder={placeholder}
-              onContinue={onContinue}
-              reason={typeof reason === 'function' ? reason(token.word) : reason}
-              reasonDelay={reasonDelay}
-              onCheck={(value, correct) => {
-                const result = { index, answer: token.word, value, correct }
-                setMessage(correct ? 'Correct' : 'Not quite, try again')
-                onCheck?.(result)
-                return result
-              }}
-              onRestore={() => setBlank(null)}
-            />
-          ) : selectable ? (
-            <button
-              type="button"
-              onClick={() => setBlank(index)}
-              aria-label={`Turn “${token.word}” into the blank`}
-              className="-mx-[0.18em] rounded-[0.3em] px-[0.18em] group-data-muted/blank-text:text-(--blank-muted) outline-none select-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {token.word}
-            </button>
-          ) : (
-            <span className="group-data-muted/blank-text:text-(--blank-muted)">{token.word}</span>
+          {renderWord(
+            <>
+              <span className="group-data-muted/blank-text:text-(--blank-muted)">{token.lead}</span>
+              {index === blank ? (
+                <Blank
+                  // a fresh blank for each word, so text typed for one never carries to the next
+                  key={index}
+                  handle={ref}
+                  answer={token.word}
+                  matchCase={matchCase}
+                  isCorrect={isCorrect}
+                  variant={variant}
+                  correct={blankColor(correctColor)}
+                  wrong={blankColor(wrongColor)}
+                  caret={blankColor(caretColor).color}
+                  animateIn={tapped === index}
+                  resultMotion={resultMotion}
+                  placeholder={placeholder}
+                  onContinue={onContinue}
+                  reason={typeof reason === 'function' ? reason(token.word) : reason}
+                  reasonDelay={reasonDelay}
+                  onCheck={(value, correct) => {
+                    const result = { index, answer: token.word, value, correct }
+                    setMessage(correct ? 'Correct' : 'Not quite, try again')
+                    onCheck?.(result)
+                    return result
+                  }}
+                  onRestore={() => setBlank(null)}
+                />
+              ) : selectable ? (
+                <button
+                  type="button"
+                  onClick={() => setBlank(index)}
+                  aria-label={`Turn “${token.word}” into the blank`}
+                  className="-mx-[0.18em] rounded-[0.3em] px-[0.18em] group-data-muted/blank-text:text-(--blank-muted) outline-none select-none transition-colors duration-150 [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] hover:bg-foreground/[0.05] focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {token.word}
+                </button>
+              ) : (
+                <span className="group-data-muted/blank-text:text-(--blank-muted)">
+                  {token.word}
+                </span>
+              )}
+              <span className="group-data-muted/blank-text:text-(--blank-muted)">
+                {token.trail}
+              </span>
+            </>,
+            index,
           )}
-          <span className="group-data-muted/blank-text:text-(--blank-muted)">{token.trail}</span>
         </span>
       ))}
       <span className="sr-only" aria-live="polite">

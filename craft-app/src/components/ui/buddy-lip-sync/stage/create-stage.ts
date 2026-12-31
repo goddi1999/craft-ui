@@ -181,7 +181,8 @@ export function createLipSyncStage({
     frame = 0
     const values = read()
     if (alive) {
-      const delta = Math.min((time - last) / 1000, MAX_STEP)
+      // after a pause the browser can hand over a time from before it, and springs explode backwards
+      const delta = Math.min(Math.max(time - last, 0) / 1000, MAX_STEP)
       if (!accented && values.jaw > ACCENT.on) {
         accented = true
         lean = lean > 0 ? -1 : 1

@@ -5,6 +5,7 @@ import type {
   BuddyColor,
   BuddyExpression,
   BuddyEyeColor,
+  BuddyLook,
   BuddySkin,
 } from '@/components/ui/mushroom-buddy'
 
@@ -13,6 +14,9 @@ import type { buddyAvatarVariants } from './buddy-avatar.variants'
 
 export type AvatarMotion = (typeof AVATAR_MOTIONS)[number]
 export type AvatarAngle = (typeof AVATAR_ANGLES)[number]
+
+/** The looks of `MushroomBuddy` without the technical one, which needs a whole body. */
+export type AvatarLook = Exclude<BuddyLook, 'blueprint'>
 
 /** A place in the window, in px, as in `clientX` and `clientY`. */
 export type GazePoint = { x: number; y: number }
@@ -29,6 +33,11 @@ export type BuddyAvatarProps = Omit<ComponentProps<'span'>, 'children' | 'color'
     skin?: BuddySkin
     /** `auto` is black on a light head and white on a dark one. @default 'auto' */
     eyeColor?: BuddyEyeColor
+    /**
+     * `soft-blueprint` shows the head as a shaded chalk drawing on a dark board, in any mood, as in
+     * `MushroomBuddy`. A change draws it, or lets the light turn it back. @default 'solid'
+     */
+    look?: AvatarLook
     /** Seen from the front, half turned, or from the side. @default 'front' */
     angle?: AvatarAngle
     /** Who this is, for screen readers. Pass '' when the name is written next to it. */
