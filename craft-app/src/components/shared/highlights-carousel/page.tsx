@@ -33,16 +33,13 @@ type Source = (typeof SOURCES)[number]
 
 const SOURCE_LABELS: Record<Source, string> = {
   craft: 'Craft UI',
-  reference: 'Reference (only on this computer)',
+  reference: 'Reference',
 }
 
 const MEDIA = ['videos', 'pictures'] as const
 
-// the preview script must not photograph the reference: its picture would be published
-const showsReference = REFERENCE_SET !== null && !navigator.webdriver
-
 const DEFAULTS = {
-  source: (showsReference ? 'reference' : 'craft') as Source,
+  source: 'reference' as Source,
   media: 'videos' as (typeof MEDIA)[number],
   duration: 6.15,
   autoPlay: true,
@@ -152,7 +149,8 @@ function SlideMedia({ slide, isStatic }: { slide: HighlightsSlide; isStatic: boo
 export function HighlightsCarouselPage() {
   const settings = useDemoSettings(DEFAULTS)
   const { source, media, duration, autoPlay } = settings.values
-  const set = source === 'reference' && REFERENCE_SET ? REFERENCE_SET : CRAFT_SET
+  const set = source === 'reference' ? REFERENCE_SET : CRAFT_SET
+  const hasClips = set.slides.some((slide) => slide.clip)
 
   const usage = toUsageSnippet({
     component: 'HighlightsCarousel',
@@ -174,22 +172,23 @@ export function HighlightsCarouselPage() {
       layout="fullscreen"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
-          {REFERENCE_SET ? (
+          <DemoControlGroup
+            title="Content"
+            options={SOURCES}
+            value={source}
+            onChange={(next) => settings.set('source', next)}
+            format={(option) => SOURCE_LABELS[option]}
+          />
+
+          {hasClips ? (
             <DemoControlGroup
-              title="Content"
-              options={SOURCES}
-              value={source}
-              onChange={(next) => settings.set('source', next)}
-              format={(option) => SOURCE_LABELS[option]}
+              title="Media"
+              options={MEDIA}
+              value={media}
+              onChange={(next) => settings.set('media', next)}
+              format={(option) => (option === 'videos' ? 'Videos' : 'Pictures only')}
             />
           ) : null}
-          <DemoControlGroup
-            title="Media"
-            options={MEDIA}
-            value={media}
-            onChange={(next) => settings.set('media', next)}
-            format={(option) => (option === 'videos' ? 'Videos' : 'Pictures only')}
-          />
           <DemoSlider
             label="Time per slide"
             value={duration}

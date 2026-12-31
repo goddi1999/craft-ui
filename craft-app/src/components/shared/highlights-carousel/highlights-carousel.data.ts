@@ -76,10 +76,60 @@ export const CRAFT_SET: HighlightsSet = {
   ],
 }
 
+const laptopPicture = (number: number): MediaFile => ({
+  src: `${base}/laptop-${number}.jpg`,
+  narrowSrc: `${base}/laptop-${number}-small.jpg`,
+})
+
+/** The layout of the reference with drawings of our own, so that it works everywhere. */
+const LAPTOP_SET: HighlightsSet = {
+  title: 'The highlights.',
+  link: 'Watch the film',
+  slides: [
+    {
+      label: 'Display',
+      caption:
+        'Display. Our brightest hills yet. Deep blacks, warm greens, and clouds you can touch.',
+      placement: 'left',
+      picture: laptopPicture(1),
+    },
+    {
+      label: 'Touch',
+      caption: 'Touch. Put a finger on the road.',
+      placement: 'top',
+      picture: laptopPicture(2),
+    },
+    {
+      label: 'Chips',
+      caption: 'C1 Pro and C1 Max.\nQuick enough for every idea.',
+      placement: 'top',
+      picture: laptopPicture(3),
+    },
+    {
+      label: 'Code',
+      caption: 'A good place to write code.\nWith someone who reads along.',
+      placement: 'top',
+      picture: laptopPicture(4),
+    },
+    {
+      label: 'Battery',
+      caption: 'All day, and the evening too.\nWork, play and draw. Anywhere.',
+      placement: 'top-right',
+      picture: laptopPicture(5),
+    },
+    {
+      label: 'Now playing',
+      caption: 'Now playing.\nWhat is going on, at a glance.',
+      placement: 'top',
+      picture: laptopPicture(6),
+    },
+  ],
+}
+
 type ReferenceTexts = { title: string; link: string; captions: string[] }
 
 // The page this was measured on. Its films and texts are not ours to publish, so the folder is
-// ignored by git: this set only exists where someone has put the files there.
+// ignored by git: where the files are missing, our own drawings take their place.
 const texts = import.meta.glob<ReferenceTexts>('./local/texts.json', {
   eager: true,
   import: 'default',
@@ -122,4 +172,5 @@ function readReferenceSet(): HighlightsSet | null {
   }
 }
 
-export const REFERENCE_SET = readReferenceSet()
+// the preview script must not photograph the original: its picture would be published
+export const REFERENCE_SET = (navigator.webdriver ? null : readReferenceSet()) ?? LAPTOP_SET
