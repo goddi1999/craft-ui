@@ -5,8 +5,8 @@ import { cn } from '@/lib/utils'
 
 import { SCENE_FADE } from './chapter-player.constants'
 import type { ChapterPlayerProps } from './chapter-player.types'
-import { chapterAt, formatTime } from './chapter-player.utils'
-import { ChapterButtons, ChapterSteps, PauseMark, Scrubber } from './chapter-player-parts'
+import { chapterAt, formatSeconds, formatTime } from './chapter-player.utils'
+import { ChapterButtons, ChapterSteps, PauseMark, PlayButton, Scrubber } from './chapter-player-parts'
 import { useChapterClock } from './use-chapter-clock'
 
 /**
@@ -30,6 +30,8 @@ export function ChapterPlayer({
   label = 'Chapter player',
   onChapterChange,
   onTimeChange,
+  stage = true,
+  precise = false,
   speed = 1,
   active: isActive = true,
   still = 0,
@@ -67,10 +69,12 @@ export function ChapterPlayer({
       onChapterChange?.(index)
     }
 
+    // tenths are written in every frame; the slider's value for screen readers once a second
+    if (precise && elapsed.current) elapsed.current.textContent = formatSeconds(time)
     const whole = Math.floor(time)
     if (whole !== second.current && slider.current) {
       second.current = whole
-      if (elapsed.current) elapsed.current.textContent = formatTime(time)
+      if (!precise && elapsed.current) elapsed.current.textContent = formatTime(time)
       slider.current.setAttribute('aria-valuenow', String(whole))
       slider.current.setAttribute(
         'aria-valuetext',
@@ -107,6 +111,7 @@ export function ChapterPlayer({
       className={cn('flex w-full max-w-3xl flex-col', className)}
       {...props}
     >
+{stage && (
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-black shadow-[0_30px_60px_-30px_rgb(0_0_0/0.45),0_0_0_1px_rgb(0_0_0/0.04)] dark:shadow-[0_30px_60px_-30px_rgb(0_0_0/0.9),0_0_0_1px_rgb(255_255_255/0.06)]">
         {children !== undefined ? (
           // a stage of your own: the player only keeps time and passes the chapter down
@@ -157,6 +162,7 @@ export function ChapterPlayer({
         </button>
         )}
       </div>
+)}
 
       {/* the theme's accent hook: inside it `--primary` is that colour, for the buttons and labels */}
       <div data-accent={color === 'neutral' ? undefined : color}>
@@ -173,12 +179,17 @@ export function ChapterPlayer({
             chapters={sorted}
             active={active}
             reduced={reduced}
+            precise={precise}
             onSelect={(index) => clock.seek(sorted[index].start)}
           />
         )}
 
+        <div className="flex items-start gap-3">
+{!stage && <PlayButton playing={clock.playing} onToggle={clock.toggle} />}
+<div className="min-w-0 flex-1">
         <Scrubber
           duration={duration}
+          marks={precise ? starts : undefined}
           label="Seek"
           sliderRef={slider}
           playheadRef={playhead}
@@ -193,6 +204,8 @@ export function ChapterPlayer({
             if (resumeAfterScrub.current) clock.setPlaying(true)
           }}
         />
+</div>
+</div>
       </div>
     </div>
   )

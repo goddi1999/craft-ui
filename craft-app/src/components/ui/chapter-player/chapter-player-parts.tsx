@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react'
+import { Pause, Play } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent, type Ref } from 'react'
 
@@ -14,7 +14,7 @@ import {
   TICK_GAP,
 } from './chapter-player.constants'
 import type { Chapter, ChapterPlayerColor, PauseMarkPlace } from './chapter-player.types'
-import { clamp, formatTime } from './chapter-player.utils'
+import { clamp, formatSeconds, formatTime } from './chapter-player.utils'
 
 type ChapterNavProps = {
   chapters: Chapter[]
@@ -42,7 +42,13 @@ function useCentreActive(active: number, reduced: boolean, selector: string) {
 const ROW = '-mx-4 overflow-x-auto overscroll-x-contain px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
 
 /** The chapters as plain buttons; the current one is the default button in the theme accent. */
-export function ChapterButtons({ chapters, active, reduced, onSelect }: ChapterNavProps) {
+export function ChapterButtons({
+  chapters,
+  active,
+  reduced,
+  precise,
+  onSelect,
+}: ChapterNavProps & { precise: boolean }) {
   const row = useCentreActive(active, reduced, ':scope > button')
   return (
     <div
@@ -64,6 +70,11 @@ export function ChapterButtons({ chapters, active, reduced, onSelect }: ChapterN
           >
             {/* long chapter names end in an ellipsis instead of stretching the row */}
             <span className="truncate">{chapter.label}</span>
+            {precise && (
+              <span className="font-normal tabular-nums opacity-60">
+                {formatSeconds(chapter.start)}
+              </span>
+            )}
           </Button>
         )
       })}
@@ -119,8 +130,11 @@ export function Scrubber({
   onScrubStart,
   onScrubEnd,
   getTime,
+  marks,
 }: {
   duration: number
+  /** Seconds to mark on the ruler, in tenths. Without them it is plain and counts whole seconds. */
+  marks?: number[]
   label: string
   sliderRef: Ref<HTMLDivElement>
   playheadRef: Ref<HTMLDivElement>
@@ -183,7 +197,7 @@ export function Scrubber({
   return (
     <div className="grid grid-cols-[auto_1fr_auto] items-start gap-3 sm:gap-4">
       <span ref={elapsedRef} className="min-w-[4ch] pt-1.5 text-xs font-semibold text-foreground tabular-nums">
-        0:00
+        {marks ? formatSeconds(0) : '0:00'}
       </span>
       <div
         ref={sliderRef}
@@ -209,6 +223,14 @@ export function Scrubber({
               backgroundImage: `repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px ${TICK_GAP}px)`,
             }}
           />
+          {marks?.map((at) => (
+            <span
+              key={at}
+              aria-hidden
+              className="absolute -top-0.5 h-3.5 w-0.5 -translate-x-1/2 rounded-full bg-primary"
+              style={{ left: `${(at / duration) * 100}%` }}
+            />
+          ))}
         </div>
         {/* full-width layer moved by its own width, so translateX(40%) lands at 40% of the ruler */}
         <div
@@ -222,11 +244,27 @@ export function Scrubber({
         </div>
       </div>
       <span className="pt-1.5 text-xs font-semibold text-muted-foreground tabular-nums">
-        {formatTime(duration)}
+        {marks ? formatSeconds(duration) : formatTime(duration)}
       </span>
     </div>
   )
 }
+
+type PlayButtonProps = { playing: boolean; onToggle: () => void }
+
+/** Play and pause beside the ruler, for a player without a stage to tap. */
+export const PlayButton = ({ playing, onToggle }: PlayButtonProps) => (
+  <Button
+    type="button"
+    variant="secondary"
+    size="icon"
+    aria-label={playing ? 'Pause' : 'Play'}
+    onClick={onToggle}
+    className="size-11 shrink-0 rounded-full active:scale-[0.97]"
+  >
+    {playing ? <Pause className="fill-current" /> : <Play className="fill-current" />}
+  </Button>
+)
 
 /** A quiet play mark on the stage, shown only while paused. */
 export function PauseMark({ playing, place }: { playing: boolean; place: PauseMarkPlace }) {

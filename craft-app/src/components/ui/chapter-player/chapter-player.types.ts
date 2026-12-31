@@ -61,6 +61,13 @@ export type ChapterPlayerProps = Omit<ComponentProps<'div'>, 'children' | 'color
    * DOM or a canvas here, not to state.
    */
   onTimeChange?: (time: number) => void
+  /**
+   * Off, only the chapters and the ruler are drawn, with a play button, for a picture that stands
+   * elsewhere and listens to `onTimeChange`. @default true
+   */
+  stage?: boolean
+  /** Shows tenths of a second and when each chapter starts, for short films. @default false */
+  precise?: boolean
   /** 1 is normal speed. Not for `src`. @default 1 */
   speed?: number
   /** Time only runs while this is true, e.g. while the player is on screen. Not for `src`. @default true */
