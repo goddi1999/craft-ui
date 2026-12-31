@@ -26,6 +26,7 @@ export function FilmPlayer({
   speed = 1,
   controls = 'bar',
   caption,
+  overlay,
   children,
   className,
   ...props
@@ -90,18 +91,26 @@ export function FilmPlayer({
       ref={root}
       data-slot="film-player"
       data-playing={clock.playing}
-      className={cn('w-full overflow-hidden rounded-2xl bg-neutral-950 text-neutral-100', className)}
+      className={cn(
+        'w-full overflow-hidden rounded-2xl bg-neutral-950 text-neutral-100',
+        className,
+      )}
       {...props}
     >
-      <svg
-        role="img"
-        aria-label={label}
-        viewBox={crop.join(' ')}
-        className="block w-full"
-        style={{ aspectRatio: `${crop[2]} / ${crop[3]}`, background: INKS.black }}
-      >
-        <FilmContext value={film}>{children}</FilmContext>
-      </svg>
+      <FilmContext value={film}>
+        <div className="relative">
+          <svg
+            role="img"
+            aria-label={label}
+            viewBox={crop.join(' ')}
+            className="block w-full"
+            style={{ aspectRatio: `${crop[2]} / ${crop[3]}`, background: INKS.black }}
+          >
+            {children}
+          </svg>
+          {overlay}
+        </div>
+      </FilmContext>
       <figcaption className="flex items-center gap-3 border-t border-white/12 px-3 py-2">
         {playButton}
         {isBar ? (

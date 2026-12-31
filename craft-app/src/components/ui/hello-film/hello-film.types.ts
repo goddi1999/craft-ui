@@ -28,6 +28,8 @@ export type FilmPlayerProps = Omit<ComponentProps<'figure'>, 'children'> & {
   controls?: 'bar' | 'button'
   /** Stands next to the play button when `controls` is `button`. */
   caption?: ReactNode
+  /** Lies exactly over the picture, for parts that are drawn on a canvas. They use `usePart` too. */
+  overlay?: ReactNode
   /** The parts of the film. Each draws itself. */
   children: ReactNode
 }

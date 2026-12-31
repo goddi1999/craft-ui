@@ -1,6 +1,16 @@
 import { animate } from 'motion/react'
 import * as THREE from 'three'
 
+import {
+  createDrawing,
+  createPartTracer,
+  edgeForShader,
+  NO_EDGE,
+  paintDrawing,
+  type Drawing,
+  type DrawingFrame,
+  type DrawingOptions,
+} from '../drawing'
 import { createBuddy } from '../model/buddy'
 import { createRig } from '../motion/rig'
 import { BLUEPRINT_COLORS, PART_LABELS } from '../mushroom-buddy.constants'
@@ -41,6 +51,8 @@ type StageOptions = {
   host: HTMLElement
   /** The sheet of paper behind the blueprint; it is revealed along with the sweep. */
   paper: HTMLElement
+  /** Lies over everything; the buddy is drawn on it, line by line. */
+  board: HTMLCanvasElement
   expression: BuddyExpression
   view: BuddyView
   /** Where each label should point, in px, after every frame that shows the blueprint. */
@@ -53,7 +65,7 @@ export type BuddyStage = ReturnType<typeof createStage>
  * The scene behind `MushroomBuddy`. While it is animated and on screen it draws every frame, and
  * otherwise only when something has changed. Throws when the browser has no WebGL.
  */
-export function createStage({ host, paper, expression, view, onAnchors }: StageOptions) {
+export function createStage({ host, paper, board, expression, view, onAnchors }: StageOptions) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -77,7 +89,7 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
   const rig = createRig(expression)
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 100)
 
-  // --- drawing ---------------------------------------------------------------------------------
+  // --- picture ---------------------------------------------------------------------------------
   const size = { width: 0, height: 0 }
   let angle: Angle = { ...ANGLES[view === 'sheet' ? 'front' : view] }
   let sheet = view === 'sheet'
@@ -109,11 +121,92 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
     lighting.turn(a)
   }
 
-  const renderInto = (view: Angle, x: number, y: number, width: number, height: number) => {
-    aim(view, width / height)
-    renderer.setViewport(x, y, width, height)
-    renderer.setScissor(x, y, width, height)
+  /** Every picture of the buddy on the canvas, turned by some degrees; `top` counts from above. */
+  const viewsAt = (turn: number) => {
+    const { width, height } = size
+    if (!sheet)
+      return [{ angle: { ...angle, turn: angle.turn + turn }, left: 0, top: 0, width, height }]
+    // four in a row, or two by two in a narrow picture
+    const columns = width / height > 1.2 ? 4 : 2
+    const [w, h] = [width / columns, height / (4 / columns)]
+    return SHEET.map((view, i) => ({
+      angle: { ...view, turn: view.turn + turn },
+      left: (i % columns) * w,
+      top: Math.floor(i / columns) * h,
+      width: w,
+      height: h,
+    }))
+  }
+  type View = ReturnType<typeof viewsAt>[number]
+
+  const renderInto = ({ angle, left, top, width, height }: View) => {
+    const bottom = size.height - top - height
+    aim(angle, width / height)
+    renderer.setViewport(left, bottom, width, height)
+    renderer.setScissor(left, bottom, width, height)
     renderer.render(scene, camera)
+  }
+
+  // --- the buddy as a drawing ------------------------------------------------------------------
+  const tracer = createPartTracer(renderer, scene, buddy.root)
+  const boardContext = board.getContext('2d')
+  let drawing: Drawing | null = null
+  /** The finished drawing, for those who see it stand still. */
+  let sketch: HTMLCanvasElement | null = null
+
+  const traced = (turn: number) =>
+    viewsAt(turn).map((view) => {
+      aim(view.angle, view.width / view.height)
+      return { ...view, contours: tracer.trace(camera) }
+    })
+
+  /** Renders the toy and paints the drawing over it, on `context`. */
+  const paintOn = (context: CanvasRenderingContext2D, current: Drawing) => {
+    const ratio = renderer.getPixelRatio()
+    const { frame, edge, isDrawn, hasLight, turn } = current.at(size)
+    const views: DrawingFrame['views'] = traced(turn)
+    uniforms.uEdge.value.set(...(isDrawn ? edgeForShader(edge, size, { ratio }) : NO_EDGE))
+    viewsAt(turn).forEach(renderInto)
+    uniforms.uEdge.value.set(...NO_EDGE)
+    context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    context.clearRect(0, 0, size.width, size.height)
+    paintDrawing(context, {
+      board: { ...size, corner: 0 },
+      views,
+      order: current.order,
+      frame,
+      edge,
+      hasLight,
+      paintShapes: () => context.drawImage(renderer.domElement, 0, 0, size.width, size.height),
+    })
+  }
+
+  const drawOnBoard = (current: Drawing) => {
+    if (!boardContext) return
+    if (!current.still) {
+      paintOn(boardContext, current)
+      return
+    }
+    if (!sketch) {
+      sketch = document.createElement('canvas')
+      sketch.width = board.width
+      sketch.height = board.height
+      const context = sketch.getContext('2d')
+      if (context) paintOn(context, current)
+    }
+    viewsAt(0).forEach(renderInto)
+    boardContext.setTransform(1, 0, 0, 1, 0, 0)
+    boardContext.clearRect(0, 0, board.width, board.height)
+    boardContext.globalAlpha = current.at(size).opacity
+    boardContext.drawImage(sketch, 0, 0)
+    boardContext.globalAlpha = 1
+  }
+
+  const clearBoard = () => {
+    drawing = null
+    sketch = null
+    boardContext?.setTransform(1, 0, 0, 1, 0, 0)
+    boardContext?.clearRect(0, 0, board.width, board.height)
   }
 
   const point = new THREE.Vector3()
@@ -130,18 +223,12 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
     // in the same frame as the canvas, so that the two edges of the sweep stay together
     paper.style.clipPath = `inset(0 ${(1 - sweep) * 100}% 0 0)`
 
-    if (sheet) {
-      // four in a row, or two by two in a narrow picture
-      const columns = width / height > 1.2 ? 4 : 2
-      const rows = 4 / columns
-      const [w, h] = [width / columns, height / rows]
-      SHEET.forEach((view, i) =>
-        renderInto(view, (i % columns) * w, (rows - 1 - Math.floor(i / columns)) * h, w, h),
-      )
+    if (drawing) {
+      drawOnBoard(drawing)
       return
     }
-    renderInto(angle, 0, 0, width, height)
-    if (sweep === 0) return
+    viewsAt(0).forEach(renderInto)
+    if (sheet || sweep === 0) return
     onAnchors(
       PART_LABELS.map(({ part }) => {
         buddy.anchor(part, point).project(camera)
@@ -155,12 +242,14 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
   let last = 0
   const loop = (time: number) => {
     frame = 0
+    const delta = Math.min((time - last) / 1000, MAX_STEP)
+    if (drawing && !drawing.step(delta)) clearBoard()
     if (alive) {
-      const delta = Math.min((time - last) / 1000, MAX_STEP)
-      rig.step(delta)
+      // it holds still for the pen, and wakes up as soon as the light has passed
+      if (!drawing) rig.step(delta)
       materials.fade(1 - Math.exp(-10 * delta))
-      if (visible) frame = requestAnimationFrame(loop)
     }
+    if ((alive || drawing) && visible) frame = requestAnimationFrame(loop)
     last = time
     draw()
   }
@@ -175,6 +264,9 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
     size.height = contentRect.height
     if (!size.width || !size.height) return
     renderer.setSize(size.width, size.height, false)
+    board.width = renderer.domElement.width
+    board.height = renderer.domElement.height
+    sketch = null
     uniforms.uSweep.value = sweep * renderer.domElement.width
     // straight away, or the canvas would be empty until the next frame
     draw()
@@ -251,8 +343,19 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
     /** Plays the shock take; where nothing may move, the stunned face is all there is. */
     shock: (done: () => void) => {
       window.clearTimeout(calm)
+      clearBoard()
       if (alive) rig.shock(done)
       else calm = window.setTimeout(done, CALM_SHOCK * 1000)
+      invalidate()
+    },
+    /** Draws the buddy from the first helper line to the finished toy. A new drawing takes over. */
+    drawBuddy: (options: DrawingOptions) => {
+      clearBoard()
+      if (!size.width || !size.height) return
+      rig.openEyes()
+      buddy.setPose(rig.pose(alive))
+      const contours = traced(0).flatMap((view) => view.contours)
+      drawing = createDrawing(contours, options)
       invalidate()
     },
     setWalk: (walk: BuddyWalk, pace: number) => {
@@ -315,6 +418,7 @@ export function createStage({ host, paper, expression, view, onAnchors }: StageO
       host.removeEventListener('pointermove', handleMove)
       host.removeEventListener('pointerup', handleUp)
       host.removeEventListener('pointercancel', handleUp)
+      tracer.dispose()
       buddy.dispose()
       materials.dispose()
       ground.geometry.dispose()

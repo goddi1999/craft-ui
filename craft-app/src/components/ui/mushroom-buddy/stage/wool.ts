@@ -51,7 +51,11 @@ export function createFuzz(surface: THREE.BufferGeometry, uniforms: StageUniform
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
   geometry.setAttribute('aTip', new THREE.Float32BufferAttribute(tips, 1))
   const material = new THREE.ShaderMaterial({
-    uniforms: { uSweep: uniforms.uSweep, uColor: { value: new THREE.Color() } },
+    uniforms: {
+      uSweep: uniforms.uSweep,
+      uEdge: uniforms.uEdge,
+      uColor: { value: new THREE.Color() },
+    },
     transparent: true,
     depthWrite: false,
     vertexShader: /* glsl */ `
@@ -64,10 +68,12 @@ export function createFuzz(surface: THREE.BufferGeometry, uniforms: StageUniform
     `,
     fragmentShader: /* glsl */ `
       uniform float uSweep;
+      uniform vec3 uEdge;
       uniform vec3 uColor;
       varying float vTip;
       void main() {
         if (gl_FragCoord.x < uSweep) discard;
+        if (dot(vec3(gl_FragCoord.xy, 1.0), uEdge) > 0.0) discard;
         gl_FragColor = vec4(uColor, 0.5 * (1.0 - vTip));
         #include <colorspace_fragment>
       }

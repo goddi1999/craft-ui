@@ -28,6 +28,13 @@ export type MushroomBuddyProps = Omit<ComponentProps<'div'>, 'children' | 'color
   replay?: number
   /** Called when a shock take has played to its end, not when it is cut short. */
   onShockEnd?: () => void
+  /**
+   * Draws the buddy on a dark board each time it changes: helper lines, outlines with their points,
+   * then light that turns the drawing into the toy.
+   */
+  draw?: number
+  /** Called when a drawing is finished, not when it is cut short. */
+  onDrawEnd?: () => void
   /** Walks or runs on the spot, sits down or lies on its back, and keeps the face of its mood. @default 'none' */
   walk?: BuddyWalk
   /** How fast it walks or stirs: 1 as drawn, 2 twice as fast. @default 1 */

@@ -12,4 +12,4 @@ export { useTextMotion } from './use-text-motion'
 // the letters as outlines and how they bend, for scenes in SVG
 export { MONO_GLYPHS, SANS_GLYPHS } from './glyphs'
 export { morphPath, toOutline, type Outline } from './morph'
-export { between, easeInOut, easeOut, lerp, round } from './text-dna.utils'
+export { between, easeInOut, easeOut, lerp, round, toPieces } from './text-dna.utils'

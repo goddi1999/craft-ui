@@ -1,0 +1,1 @@
+export { LogoGatePage } from './page'

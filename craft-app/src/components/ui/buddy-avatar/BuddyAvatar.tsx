@@ -24,6 +24,8 @@ export function BuddyAvatar({
   motion = 'still',
   angle = 'front',
   lookAt,
+  draw,
+  onDrawEnd,
   className,
   style,
   ...props
@@ -76,6 +78,16 @@ export function BuddyAvatar({
       }),
     [portrait, expression, color, skin, eyeColor, movement, angle, lookAt, reduced],
   )
+
+  const settled = useRef<HeadPortrait | null>(null)
+  const drawn = useEffectEvent(() =>
+    portrait?.drawHead({ still: reduced, onEnd: () => onDrawEnd?.() }),
+  )
+  useEffect(() => {
+    // the first number is where counting starts, not a wish to be drawn
+    if (draw !== undefined && settled.current === portrait) drawn()
+    settled.current = portrait
+  }, [portrait, draw])
 
   return (
     <span

@@ -46,6 +46,8 @@ export function MushroomBuddy({
   expression = 'happy',
   replay,
   onShockEnd,
+  draw,
+  onDrawEnd,
   walk = 'none',
   pace = 1,
   color = 'amber',
@@ -63,6 +65,7 @@ export function MushroomBuddy({
 }: MushroomBuddyProps) {
   const host = useRef<HTMLDivElement>(null)
   const paper = useRef<HTMLDivElement>(null)
+  const board = useRef<HTMLCanvasElement>(null)
   const lines = useRef<SVGSVGElement>(null)
   const [stage, setStage] = useState<BuddyStage | null>(null)
   const [failed, setFailed] = useState(false)
@@ -77,10 +80,11 @@ export function MushroomBuddy({
     // three.js loads with the first buddy, so other pages never pay for it
     import('./stage')
       .then(({ createStage }) => {
-        if (!mounted || !host.current || !paper.current) return
+        if (!mounted || !host.current || !paper.current || !board.current) return
         created = createStage({
           host: host.current,
           paper: paper.current,
+          board: board.current,
           ...first(),
           onAnchors: (points) =>
             points.forEach(({ x, y }, i) => {
@@ -112,6 +116,13 @@ export function MushroomBuddy({
     // not the buddy that arrives shocked: only a change sets the take off
     if (expression === 'shocked' && settled.current === stage) stage?.shock(() => ended())
   }, [stage, expression, replay])
+  const drawn = useEffectEvent(() =>
+    stage?.drawBuddy({ still: reduced, onEnd: () => onDrawEnd?.() }),
+  )
+  useEffect(() => {
+    // the first number is where counting starts, not a wish to be drawn
+    if (draw !== undefined && settled.current === stage) drawn()
+  }, [stage, draw])
   useEffect(() => stage?.setWalk(walk, pace), [stage, walk, pace])
   useEffect(() => stage?.setTheme(theme), [stage, theme])
   useEffect(() => stage?.setBlueprint(look === 'blueprint', over(SWEEP)), [stage, look])
@@ -173,6 +184,7 @@ export function MushroomBuddy({
         shown={labels && look === 'blueprint' && view !== 'sheet' && stage !== null}
         linesRef={lines}
       />
+      <canvas ref={board} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
     </div>
   )
 }

@@ -7,14 +7,22 @@ import type {
   BuddySkin,
 } from '@/components/ui/mushroom-buddy'
 import {
+  createDrawing,
   createHead,
   createLighting,
   createMaterials,
+  createPartTracer,
   createRig,
   createUniforms,
+  edgeForShader,
   mixPalette,
+  NO_EDGE,
+  paintDrawing,
   paletteOf,
   type BuddyPalette,
+  type Contour,
+  type Drawing,
+  type DrawingOptions,
 } from '@/components/ui/mushroom-buddy/stage'
 
 import { AVATAR_TURNS } from '../buddy-avatar.constants'
@@ -49,6 +57,10 @@ type Portrait = {
   restless: boolean
   /** Seconds since its last movement. */
   waited: number
+  /** While the head is drawn, line by line. */
+  drawing: Drawing | null
+  /** The finished drawing, for those who see it stand still. */
+  sketch: HTMLCanvasElement | null
 }
 
 const FIELD_OF_VIEW = 14
@@ -67,6 +79,13 @@ const SMALL_STEP = 1 / 32
 const MAX_STEP = 1 / 24
 const COLOR_EASE = 14
 
+/** Rounded corners of the avatar around a canvas, in px. */
+const cornerOf = (canvas: HTMLCanvasElement) => {
+  const { borderTopLeftRadius } = getComputedStyle(canvas.parentElement ?? canvas)
+  const value = Number.parseFloat(borderTopLeftRadius)
+  return borderTopLeftRadius.endsWith('%') ? (value / 100) * canvas.clientWidth : value
+}
+
 /** One head in one scene, which changes its face and colours for each portrait in turn. */
 function createHeadStudio() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
@@ -78,7 +97,8 @@ function createHeadStudio() {
 
   const scene = new THREE.Scene()
   const lighting = createLighting(renderer, scene, { middle: 0, reach: 2.4, shadowSize: 512 })
-  const materials = createMaterials(createUniforms(), renderer.capabilities.getMaxAnisotropy())
+  const uniforms = createUniforms()
+  const materials = createMaterials(uniforms, renderer.capabilities.getMaxAnisotropy())
   const head = createHead(materials, { coarse: true })
   head.object.position.y = -NECK
   const neck = new THREE.Group()
@@ -91,6 +111,7 @@ function createHeadStudio() {
   const away = FRAME.size / 2 / Math.tan(THREE.MathUtils.degToRad(FIELD_OF_VIEW / 2))
   camera.position.set(0, FRAME.middle, away)
 
+  const tracer = createPartTracer(renderer, scene, neck)
   const portraits = new Set<Portrait>()
   let frame = 0
   let last = 0
@@ -98,11 +119,11 @@ function createHeadStudio() {
   const sizeOf = ({ canvas }: Portrait) =>
     Math.max(canvas.width, Math.min(canvas.width * 2, SMOOTH_PIXELS))
 
-  /** Draws one head into a square of the sheet; `y` counts from its bottom. */
-  const render = ({ canvas, look, rig, palette }: Portrait, x: number, y: number, size: number) => {
+  /** Puts the head into the pose of a portrait, turned by some more degrees. */
+  const pose = ({ look, rig }: Portrait, more = 0) => {
     const { body, ...face } = rig.pose(look.motion !== 'still')
     const turn = (degrees: number) => THREE.MathUtils.degToRad(degrees * CALM)
-    const side = THREE.MathUtils.degToRad(AVATAR_TURNS[look.angle ?? 'front'])
+    const side = THREE.MathUtils.degToRad(AVATAR_TURNS[look.angle ?? 'front'] + more)
     neck.rotation.set(
       turn(body.headPitch),
       turn(body.headYaw) + side,
@@ -110,6 +131,10 @@ function createHeadStudio() {
     )
     neck.position.y = NECK + body.lift * 0.3
     head.setFace(face)
+  }
+
+  /** Draws one head into a square of the sheet; `y` counts from its bottom. */
+  const render = ({ canvas, palette }: Portrait, x: number, y: number, size: number) => {
     // loose fibres are one pixel thin, which is too thick on a small picture
     head.fuzz.visible = canvas.width >= SMOOTH_PIXELS
     materials.paint(palette)
@@ -134,6 +159,7 @@ function createHeadStudio() {
       const size = sizeOf(portrait)
       if (row.x + size > sheet) Object.assign(row, { x: 0, y: row.y + row.height, height: 0 })
       if (row.y + size > sheet) break
+      pose(portrait)
       render(portrait, row.x, row.y, size)
       placed.push({ portrait, x: row.x, y: row.y, size })
       row.x += size
@@ -164,12 +190,82 @@ function createHeadStudio() {
     }
   }
 
+  /** Renders one head and paints its drawing over it, on `context`. */
+  const paintOn = (context: CanvasRenderingContext2D, portrait: Portrait, drawing: Drawing) => {
+    const { canvas } = portrait
+    const pixels = sizeOf(portrait)
+    const side = canvas.clientWidth
+    const board = { width: side, height: side }
+    const { frame, edge, isDrawn, hasLight, turn } = drawing.at(board)
+    pose(portrait, turn)
+    const contours: Contour[] = tracer.trace(camera)
+    uniforms.uEdge.value.set(
+      ...(isDrawn ? edgeForShader(edge, board, { ratio: pixels / side }) : NO_EDGE),
+    )
+    render(portrait, 0, 0, pixels)
+    uniforms.uEdge.value.set(...NO_EDGE)
+    const paintHead = () =>
+      context.drawImage(renderer.domElement, 0, sheet - pixels, pixels, pixels, 0, 0, side, side)
+    const ratio = canvas.width / side
+    context.setTransform(ratio, 0, 0, ratio, 0, 0)
+    context.imageSmoothingQuality = 'high'
+    context.clearRect(0, 0, side, side)
+    if (!drawing.still) paintHead()
+    paintDrawing(context, {
+      board: { ...board, corner: cornerOf(canvas) },
+      views: [{ left: 0, top: 0, ...board, contours }],
+      order: drawing.order,
+      frame,
+      edge,
+      hasLight,
+      paintShapes: paintHead,
+    })
+    context.setTransform(1, 0, 0, 1, 0, 0)
+  }
+
+  /** A head that is being drawn has the sheet for itself. */
+  const drawLines = (portrait: Portrait, drawing: Drawing) => {
+    const { canvas } = portrait
+    const context = canvas.getContext('2d')
+    if (!context || canvas.clientWidth === 0) return
+    if (!drawing.still) {
+      paintOn(context, portrait, drawing)
+      return
+    }
+    if (!portrait.sketch) {
+      portrait.sketch = document.createElement('canvas')
+      portrait.sketch.width = portrait.sketch.height = canvas.width
+      const sketching = portrait.sketch.getContext('2d')
+      if (sketching) paintOn(sketching, portrait, drawing)
+    }
+    draw([portrait])
+    context.globalAlpha = drawing.at({ width: 1, height: 1 }).opacity
+    context.drawImage(portrait.sketch, 0, 0)
+    context.globalAlpha = 1
+  }
+
+  /** Draws a head from the first helper line to the finished picture. */
+  const startDrawing = (portrait: Portrait, options: DrawingOptions) => {
+    portrait.rig.openEyes()
+    pose(portrait)
+    portrait.drawing = createDrawing(tracer.trace(camera), options)
+    portrait.sketch = null
+    invalidate()
+  }
+
   const loop = (time: number) => {
     frame = 0
     const delta = (time - last) / 1000
     last = time
     for (const portrait of portraits) {
-      const { look, rig, palette, goal, canvas } = portrait
+      const { look, rig, palette, goal, canvas, drawing } = portrait
+      if (portrait.visible && drawing) {
+        if (drawing.step(Math.min(delta, MAX_STEP))) continue
+        // the light has passed: one more picture without lines, and it moves again
+        portrait.drawing = null
+        portrait.sketch = null
+        portrait.stale = true
+      }
       if (!portrait.visible || (look.motion === 'still' && !portrait.restless)) continue
       portrait.waited += delta
       if (canvas.width < SMOOTH_PIXELS && portrait.waited < SMALL_STEP) continue
@@ -182,13 +278,15 @@ function createHeadStudio() {
       portrait.restless = moving
     }
     const queue = [...portraits].filter(
-      ({ canvas, visible, stale }) => visible && stale && canvas.width > 0,
+      ({ canvas, visible, stale, drawing }) => visible && stale && !drawing && canvas.width > 0,
     )
     if (queue.length > 0) draw(queue)
+    for (const portrait of [...portraits])
+      if (portrait.visible && portrait.drawing) drawLines(portrait, portrait.drawing)
     if (
       [...portraits].some(
-        ({ visible, stale, restless, look }) =>
-          visible && (stale || restless || look.motion !== 'still'),
+        ({ visible, stale, restless, drawing, look }) =>
+          visible && (stale || restless || drawing !== null || look.motion !== 'still'),
       )
     )
       frame = requestAnimationFrame(loop)
@@ -209,10 +307,12 @@ function createHeadStudio() {
   return {
     portraits,
     draw,
+    startDrawing,
     invalidate,
     dispose: () => {
       cancelAnimationFrame(frame)
       pointer.dispose()
+      tracer.dispose()
       head.dispose()
       materials.dispose()
       lighting.dispose()
@@ -229,7 +329,7 @@ let studio: ReturnType<typeof createHeadStudio> | undefined
  * page, so every portrait uses the same one and copies its picture out. Throws without WebGL.
  */
 export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
-  const { portraits, draw, invalidate } = (studio ??= createHeadStudio())
+  const { portraits, draw, startDrawing, invalidate } = (studio ??= createHeadStudio())
   const rig = createRig(look.expression)
   // every other one starts half a step later, so that the work is spread over the frames
   const waited = portraits.size % 2 ? SMALL_STEP / 2 : 0
@@ -243,6 +343,8 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
     stale: true,
     restless: false,
     waited,
+    drawing: null,
+    sketch: null,
   }
   portraits.add(portrait)
 
@@ -256,6 +358,7 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
     if (size === canvas.width) return
     const resized = canvas.dataset.drawn === 'true'
     canvas.width = canvas.height = size
+    portrait.sketch = null
     canvas.dataset.drawn = 'true'
     // a new size empties the canvas, so one that was on show is filled straight away
     if (resized && portrait.visible) draw([portrait])
@@ -280,6 +383,7 @@ export function addPortrait(canvas: HTMLCanvasElement, look: HeadLook) {
       }
       refresh()
     },
+    drawHead: (options: DrawingOptions) => startDrawing(portrait, options),
     remove: () => {
       resize.disconnect()
       onScreen.disconnect()

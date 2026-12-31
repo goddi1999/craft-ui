@@ -69,6 +69,17 @@ const PROPS: DemoPropDoc[] = [
     description: 'Called when a shock take has played to its end, not when it is cut short.',
   },
   {
+    name: 'draw',
+    type: 'number',
+    description:
+      'Draws the buddy on a dark board each time it changes, as Logo Blueprint draws a logo: helper lines, outlines with their points, then light.',
+  },
+  {
+    name: 'onDrawEnd',
+    type: '() => void',
+    description: 'Called when a drawing is finished, not when it is cut short.',
+  },
+  {
     name: 'walk',
     type: BUDDY_WALKS.map((name) => `'${name}'`).join(' | '),
     default: "'none'",
@@ -136,6 +147,7 @@ export function MushroomBuddyPage() {
   const settings = useDemoSettings(DEFAULTS)
   const { values, set } = settings
   const [replay, setReplay] = useState(0)
+  const [drawings, setDrawings] = useState(0)
   /** The mood to go back to after a shock that the button set off. */
   const before = useRef<BuddyExpression | null>(null)
 
@@ -168,11 +180,12 @@ export function MushroomBuddyPage() {
     <DemoPage
       eyebrow="ui / mushroom-buddy"
       title="Mushroom Buddy"
-      description="A vinyl toy in a ribbed wool hat, built in three.js, with seventeen moods, from happy to asleep, one of them a shock take, five walks on the spot, and a way to sit and to lie down. Change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
+      description="A vinyl toy in a ribbed wool hat, built in three.js, with seventeen moods, from happy to asleep, one of them a shock take, five walks on the spot, and a way to sit and to lie down. Watch him being drawn in lines, change the colours, drag it around, or sweep over to the blueprint to see the simple shapes it is built from."
       align="stretch"
       bleed
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoAction onClick={() => setDrawings((count) => count + 1)}>Draw him</DemoAction>
           <DemoAction onClick={handleShock}>Shocked</DemoAction>
           <DemoControlGroup
             title="Expression"
@@ -270,6 +283,7 @@ export function MushroomBuddyPage() {
         <MushroomBuddy
           {...values}
           replay={replay}
+          draw={drawings}
           onShockEnd={handleShockEnd}
           className="max-sm:aspect-[4/5]"
         />

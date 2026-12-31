@@ -23,7 +23,7 @@ export function useFilmStage() {
  * part can be taken out of the film and played, dragged and reversed by itself. Outside `from` and
  * `to` the group is hidden and nothing is drawn.
  */
-export function usePart<Group extends SVGGElement = SVGGElement>(
+export function usePart<Group extends SVGElement | HTMLElement = SVGGElement>(
   from: number,
   to: number,
   draw: (frame: number, group: Group) => void,

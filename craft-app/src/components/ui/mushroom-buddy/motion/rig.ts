@@ -137,6 +137,10 @@ export function createRig(first: BuddyExpression) {
       blinkClock = BLINK.length
       take.play(done)
     },
+    /** No blink for now, so that a buddy that is held still does not stand there with its eyes shut. */
+    openEyes: () => {
+      blinkClock = BLINK.length
+    },
     setWalk: (next: BuddyWalk, speed = 1) => {
       walk = next
       pace = speed

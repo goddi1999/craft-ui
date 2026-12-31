@@ -38,6 +38,13 @@ export type BuddyAvatarProps = Omit<ComponentProps<'span'>, 'children' | 'color'
      * itself all the time. People who prefer reduced motion always see `still`. @default 'still'
      */
     motion?: AvatarMotion
+    /**
+     * Draws the head on a dark board each time it changes: helper lines, outlines with their
+     * points, then light that turns the drawing into the picture.
+     */
+    draw?: number
+    /** Called when a drawing is finished. */
+    onDrawEnd?: () => void
     /** With `follow`: look here instead of at the mouse, e.g. at the field someone types in. */
     lookAt?: GazePoint
   }

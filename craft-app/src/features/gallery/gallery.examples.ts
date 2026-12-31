@@ -12,6 +12,8 @@ import {
   GlyphRosePage,
   HelloFilmPage,
   TextDnaPage,
+  LogoGatePage,
+  LogoBlueprintPage,
   ShotListPage,
   SlowShutterPage,
   GlowDashboardPage,
@@ -434,6 +436,26 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Canvas 2D',
     categories: ['media', 'effects'],
     page: SlowShutterPage,
+  },
+  {
+    slug: 'logo-blueprint',
+    addedAt: '2026-12-31T20:00',
+    title: 'Logo Blueprint',
+    description:
+      'How a logo is constructed: helper lines run out, a pen draws each outline and sets its points, and a bar of light fills it, or a pile of sand builds it grain by grain. Plays the mark, the whole name, or one after the other.',
+    tech: 'React · SVG',
+    categories: ['animation', 'effects'],
+    page: LogoBlueprintPage,
+  },
+  {
+    slug: 'logo-gate',
+    addedAt: '2026-12-31T18:00',
+    title: 'Logo Gate',
+    description:
+      'A logo opens a film and closes it. Two halves swing shut, light shows their construction and the word rises. Later the same halves close over the scene like a gate and shrink back into the logo.',
+    tech: 'React · SVG',
+    categories: ['animation', 'effects'],
+    page: LogoGatePage,
   },
   {
     slug: 'text-dna',
@@ -3696,7 +3718,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-16T09:00',
     title: 'Buddy Avatar',
     description:
-      'The head of the mushroom buddy as a profile picture, with twelve expressions and 37 colours each for the hat and the head. It stands still, follows the mouse or moves with its mood.',
+      'The head of the mushroom buddy as a profile picture, with twelve expressions and 37 colours each for the hat and the head. It stands still, follows the mouse, moves with its mood, or is drawn in lines first.',
     tech: 'React · Three.js',
     categories: ['media', 'animation'],
     page: BuddyAvatarPage,
@@ -3716,7 +3738,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-15T23:33',
     title: 'Mushroom Buddy',
     description:
-      'A 3D vinyl toy in a ribbed wool hat, with twelve moods and 37 colours, that sweeps into a blueprint of the simple shapes it is built from.',
+      'A 3D vinyl toy in a ribbed wool hat, with twelve moods and 37 colours, that sweeps into a blueprint of the simple shapes it is built from, or is drawn line by line until light turns the drawing into the toy.',
     tech: 'React · Three.js',
     categories: ['animation', 'effects'],
     page: MushroomBuddyPage,
@@ -4284,7 +4306,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-02T23:06',
     title: 'Knowledge Graph',
     description:
-      'An Obsidian-style force graph of linked notes: hover lights a note’s neighbours in purple, click glides it to the centre and swaps the detail panel, drag pulls the web around.',
+      'An Obsidian-style force graph of linked notes: every note is a coloured disc with its icon and name, in any palette colour. Hover keeps its neighbours and dims the rest, click glides it to the centre and swaps the detail panel, drag pulls the web around.',
     tech: 'React · SVG',
     categories: ['data', 'animation'],
     page: KnowledgeGraphPage,

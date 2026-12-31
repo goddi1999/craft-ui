@@ -4,7 +4,15 @@ import { MARK_INKS, SURFACE_DARKS } from '@/lib/colors'
 
 import { BUDDY_ACCENT, BUDDY_SKINS } from '../mushroom-buddy.constants'
 import type { BuddyColor, BuddyEyeColor, BuddySkin } from '../mushroom-buddy.types'
+import { NO_EDGE } from '../drawing/drawing.motion'
+import { DRAWING_INKS } from '../drawing/drawing.constants'
 import { createFuzz, createWool } from './wool'
+
+const readHex = (into: THREE.Vector3, hex: string) => {
+  const value = Number.parseInt(hex.slice(1), 16)
+  return into.set((value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255)
+}
+const hexVector = (hex: string) => readHex(new THREE.Vector3(), hex)
 
 /** Values shared by every material of one stage. */
 export const createUniforms = () => ({
@@ -12,8 +20,22 @@ export const createUniforms = () => ({
   uSweep: { value: 0 },
   uInk: { value: new THREE.Vector3(1, 1, 1) },
   uPaper: { value: new THREE.Vector3() },
+  /** Below this slanted edge the buddy is still a drawing; see `edgeForShader`. */
+  uEdge: { value: new THREE.Vector3(...NO_EDGE) },
+  uBoard: { value: hexVector(DRAWING_INKS.ground) },
+  uChalk: { value: hexVector(DRAWING_INKS.shape) },
 })
 export type StageUniforms = ReturnType<typeof createUniforms>
+
+/** Lines along the shape's own grid, 0 to 1. */
+const GRID = /* glsl */ `
+  float gridLines(vec2 grid) {
+    vec2 perPixel = max(fwidth(grid), vec2(1e-5));
+    vec2 toLine = abs(fract(grid - 0.5) - 0.5) / perPixel;
+    vec2 room = 1.0 - smoothstep(0.12, 0.4, perPixel);
+    return max((1.0 - min(toLine.x, 1.0)) * room.x, (1.0 - min(toLine.y, 1.0)) * room.y);
+  }
+`
 
 /*
  * Runs last, on display colours. Lines follow each shape's own grid and stay one pixel wide at any
@@ -21,21 +43,18 @@ export type StageUniforms = ReturnType<typeof createUniforms>
  */
 const blueprint = (fill: number) => /* glsl */ `
   if (gl_FragCoord.x < uSweep) {
-    vec2 perPixel = max(fwidth(vGrid), vec2(1e-5));
-    vec2 toLine = abs(fract(vGrid - 0.5) - 0.5) / perPixel;
-    vec2 room = 1.0 - smoothstep(0.12, 0.4, perPixel);
-    float grid = max((1.0 - min(toLine.x, 1.0)) * room.x, (1.0 - min(toLine.y, 1.0)) * room.y);
+    float grid = gridLines(vGrid);
     float facing = abs(dot(normalize(vNormal), normalize(vViewPosition)));
     float rim = smoothstep(0.34, 0.1, facing);
     float ink = max(max(grid * 0.5, rim * 0.95), ${fill.toFixed(2)}) + pow(1.0 - facing, 3.0) * 0.12;
     gl_FragColor = vec4(mix(uPaper, uInk, min(ink, 1.0)), 1.0);
   }
+  if (dot(vec3(gl_FragCoord.xy, 1.0), uEdge) > 0.0) {
+    float turned = 1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition)));
+    float chalk = 0.09 + gridLines(vGrid) * 0.17 + turned * turned * 0.1;
+    gl_FragColor = vec4(mix(uBoard, uChalk, chalk), 1.0);
+  }
 `
-
-const readHex = (into: THREE.Vector3, hex: string) => {
-  const value = Number.parseInt(hex.slice(1), 16)
-  into.set((value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255)
-}
 
 /** True black swallows every shadow, so as surfaces the darkest colours are lighter. */
 const SURFACES: Record<BuddySkin, string> = {
@@ -98,7 +117,7 @@ export function createMaterials(uniforms: StageUniforms, anisotropy: number) {
           '#include <begin_vertex>\n  vGrid = aGrid;',
         )
       shader.fragmentShader =
-        `uniform float uSweep;\nuniform vec3 uInk;\nuniform vec3 uPaper;\nvarying vec2 vGrid;\n${shader.fragmentShader}`.replace(
+        `uniform float uSweep;\nuniform vec3 uInk;\nuniform vec3 uPaper;\nuniform vec3 uEdge;\nuniform vec3 uBoard;\nuniform vec3 uChalk;\nvarying vec2 vGrid;\n${GRID}\n${shader.fragmentShader}`.replace(
           '#include <dithering_fragment>',
           `#include <dithering_fragment>\n${blueprint(fill)}`,
         )

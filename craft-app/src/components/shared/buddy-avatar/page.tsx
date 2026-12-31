@@ -1,4 +1,7 @@
+import { useState } from 'react'
+
 import {
+  DemoAction,
   DemoControlGroup,
   DemoSettings,
   DemoSwatches,
@@ -86,6 +89,17 @@ const PROPS: DemoPropDoc[] = [
     description: "Who it is, for screen readers. Pass '' when the name is written next to it.",
   },
   {
+    name: 'draw',
+    type: 'number',
+    description:
+      'Draws the head on a dark board each time it changes, as Logo Blueprint draws a logo: helper lines, outlines with their points, then light.',
+  },
+  {
+    name: 'onDrawEnd',
+    type: '() => void',
+    description: 'Called when a drawing is finished, not when it is cut short.',
+  },
+  {
     name: 'motion',
     type: "'still' | 'follow' | 'mood'",
     default: "'still'",
@@ -104,6 +118,7 @@ export function BuddyAvatarPage() {
   const settings = useDemoSettings(DEFAULTS)
   const { values, set } = settings
   const { expression, ...look } = values
+  const [drawings, setDrawings] = useState(0)
 
   const handlePick = ({
     color,
@@ -120,10 +135,11 @@ export function BuddyAvatarPage() {
     <DemoPage
       eyebrow="ui / buddy-avatar"
       title="Buddy Avatar"
-      description="Only the head of the mushroom buddy, seen from the front, as a profile picture. Twelve expressions, 37 colours for the hat, and 18 skin colours on top of those for the head. It stands still until you let it follow the mouse or move with its mood."
+      description="Only the head of the mushroom buddy, seen from the front, as a profile picture. Twelve expressions, 37 colours for the hat, and 18 skin colours on top of those for the head. It stands still until you let it follow the mouse or move with its mood, or watch it being drawn in lines."
       align="stretch"
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoAction onClick={() => setDrawings((count) => count + 1)}>Draw him</DemoAction>
           <DemoControlGroup
             title="Motion"
             options={AVATAR_MOTIONS}
@@ -181,9 +197,9 @@ export function BuddyAvatarPage() {
     >
       <div className="flex w-full flex-col gap-10 py-4">
         <div className="flex flex-wrap items-end justify-center gap-6">
-          <BuddyAvatar {...values} className="size-56" />
+          <BuddyAvatar {...values} draw={drawings} className="size-56" />
           {SIZES.toReversed().map((size) => (
-            <BuddyAvatar key={size} {...values} size={size} label="" />
+            <BuddyAvatar key={size} {...values} draw={drawings} size={size} label="" />
           ))}
         </div>
 
