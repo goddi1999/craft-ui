@@ -57,6 +57,10 @@ Pinned upstream skills (hashes): [`skills-lock.json`](../../skills-lock.json).
 | [`tokenize`](./tokenize/SKILL.md) | W3C design tokens in three tiers, built into CSS variables | Setting up or migrating tokens, theming brands or modes |
 | [`where-it-breaks`](./where-it-breaks/SKILL.md)               | Lists concrete failure modes + fixes, then a surviving design                    | Critical failure-mode critique of an idea or folder                  |
 | [`write-skill`](./write-skill/SKILL.md) | Writes, splits, merges or prunes skills so each does one job | Creating, reviewing or restructuring a skill |
+| [`cinetic-studio`](./cinetic-studio/SKILL.md) | Directs, animates, scores and finishes moving text and graphic stories (MIT) | Kinetic type, visual stories, product ads, reviewing an edit |
+| [`hyperframes`](./hyperframes/SKILL.md) | Renders HTML to video, frame by frame (Apache 2.0) | Any video from code |
+| [`hyperframes-registry`](./hyperframes-registry/SKILL.md) | About 450 ready-made HyperFrames blocks and components | Before building a named effect, title or caption by hand |
+| [`motionmaxxing`](./motionmaxxing/SKILL.md) | Directs and builds launch and brand films from one idea (Apache 2.0, bundled parts in its NOTICE) | A launch video or brand film |
 
 ## Quick router
 
@@ -98,4 +102,7 @@ Pinned upstream skills (hashes): [`skills-lock.json`](../../skills-lock.json).
 | Package README                   | `readme`                               |
 | Motion looks stiff or floaty     | `animation-diagnosis`                  |
 | Animate a character / logo       | `animation-principles`                 |
+| Launch video or brand film       | `motionmaxxing`                        |
+| Moving text, graphic stories     | `cinetic-studio`                       |
+| Video from code, ready-made parts | `hyperframes` + `hyperframes-registry` |
 | Writing / splitting a skill      | `write-skill`                          |
