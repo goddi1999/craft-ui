@@ -1,4 +1,4 @@
-import type { ComponentProps, Ref } from 'react'
+import type { ComponentProps, ReactNode, Ref } from 'react'
 
 import type {
   MACBOOK_FILMS,
@@ -51,6 +51,25 @@ export type MacBookModelHandle = {
   getCamera: () => MacBookCamera | undefined
 }
 
+/** What a live component on the display has to take. Spread it onto the component. */
+export type MacBookScreenProps = {
+  /** Call it with the canvas right after each frame is drawn. */
+  onFrame: (canvas: HTMLCanvasElement) => void
+  /** Off when nothing may move. */
+  autoPlay: boolean
+  className: string
+}
+
+/** One choice for the display: a picture, a live component, or neither for the display's own light. */
+export type MacBookDisplay = {
+  id: string
+  label: string
+  /** A small picture for the button. Without one it is the wallpaper. */
+  thumbnail?: string
+  wallpaper?: string
+  screen?: (props: MacBookScreenProps) => ReactNode
+}
+
 export type MacBookModelProps = Omit<ComponentProps<'div'>, 'children' | 'ref'> & {
   /** @default '14' */
   size?: MacBookSize
@@ -66,6 +85,8 @@ export type MacBookModelProps = Omit<ComponentProps<'div'>, 'children' | 'ref'> 
   onCameraChange?: (camera: MacBookCamera) => void
   /** A picture for the display. Without one, the display shows its own moving light. */
   wallpaper?: string
+  /** Something that draws on a canvas, shown live on the display. It wins over `wallpaper`. */
+  screen?: (props: MacBookScreenProps) => ReactNode
   /** A white-on-black picture of a mark for the lid. Without one, the lid is plain. */
   logo?: string
   /** Off, changes happen at once and nothing moves. @default true */
@@ -80,6 +101,10 @@ export type MacBookShowcaseProps = Omit<ComponentProps<'div'>, 'children'> &
   Pick<MacBookModelProps, 'wallpaper' | 'logo' | 'animated'> & {
     defaultSize?: MacBookSize
     defaultFinish?: MacBookFinish
+    /** What the display can show. With two or more there is a row to choose from. */
+    displays?: readonly MacBookDisplay[]
+    /** The `id` it starts with. Without one, the first. */
+    defaultDisplay?: string
     /** The spec sheet slides in from the side. @default false */
     defaultSpecsOpen?: boolean
   }

@@ -42,6 +42,8 @@ export type ButterflyBloomProps = Omit<ComponentProps<'div'>, 'children' | 'ref'
   speed?: number
   /** The open wings keep breathing after the end. @default true */
   breathe?: boolean
+  /** Off, only the picture is drawn, over the whole element: no panel and no floor. @default true */
+  room?: boolean
   /** Folder with the cut-out parts. @default '/butterfly-bloom' */
   src?: string
   /** What the picture shows, for screen readers. */
@@ -50,5 +52,7 @@ export type ButterflyBloomProps = Omit<ComponentProps<'div'>, 'children' | 'ref'
   onTimeChange?: (second: number) => void
   /** Called when it starts, and when it ends or is paused. */
   onPlayingChange?: (playing: boolean) => void
+  /** Called with the canvas right after each frame is drawn, the only time it can be copied. */
+  onFrame?: (canvas: HTMLCanvasElement) => void
   ref?: Ref<ButterflyBloomHandle>
 }

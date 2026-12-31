@@ -17,10 +17,12 @@ export function ButterflyBloom({
   loop = false,
   speed = 1,
   breathe = true,
+  room = true,
   src = '/butterfly-bloom',
   label = 'A butterfly with green, pink and violet wings unfolds on a display in a dark room.',
   onTimeChange,
   onPlayingChange,
+  onFrame,
   className,
   ref,
   ...props
@@ -33,6 +35,8 @@ export function ButterflyBloom({
   const handleTime = useEffectEvent((second: number) => onTimeChange?.(second))
   const handlePlaying = useEffectEvent((playing: boolean) => onPlayingChange?.(playing))
 
+  const handleFrame = useEffectEvent((canvas: HTMLCanvasElement) => onFrame?.(canvas))
+
   useEffect(() => {
     let mounted = true
     let created: BloomStage | undefined
@@ -43,6 +47,8 @@ export function ButterflyBloom({
         return createStage({
           host: host.current,
           src,
+          hasRoom: room,
+          onFrame: (canvas) => handleFrame(canvas),
           onTime: (second) => handleTime(second),
           onPlaying: (playing) => handlePlaying(playing),
         })
@@ -60,7 +66,7 @@ export function ButterflyBloom({
       created?.dispose()
       setStage(null)
     }
-  }, [src])
+  }, [src, room])
 
   useEffect(() => stage?.setSpeed(speed), [stage, speed])
   useEffect(() => stage?.setLoop(loop && !reduced), [stage, loop, reduced])

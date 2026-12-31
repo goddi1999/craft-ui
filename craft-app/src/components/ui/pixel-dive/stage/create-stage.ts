@@ -6,7 +6,7 @@ import { DURATION, GATHER, LIGHT, LOOP_HOLD, sample, zoomAt } from '../pixel-div
 import type { DiveEase } from '../pixel-dive.types'
 import { createBeads } from './beads'
 import { createCutMaterial } from './cut-material'
-import { createRoom } from './room'
+import { coverScreen, createRoom } from './room'
 import { createMoment, SIZE, toScene } from './shared'
 
 /** Field of view inside the picture: enough for a turned object to have depth. */
@@ -18,6 +18,9 @@ const MIRROR = { width: 512, height: 334 }
 type StageOptions = {
   host: HTMLElement
   src: string
+  /** Off, the picture covers the canvas by itself. */
+  hasRoom: boolean
+  onFrame: (canvas: HTMLCanvasElement) => void
   onProgress: (share: number) => void
   onTime: (second: number) => void
   onPlaying: (playing: boolean) => void
@@ -30,7 +33,15 @@ export type DiveStage = Awaited<ReturnType<typeof createStage>>
  * texture. So it has the full sharpness of the screen at every zoom. Every frame is worked out from
  * one number, the second. Rejects without WebGL or when an object cannot be loaded.
  */
-export async function createStage({ host, src, onProgress, onTime, onPlaying }: StageOptions) {
+export async function createStage({
+  host,
+  src,
+  hasRoom,
+  onFrame,
+  onProgress,
+  onTime,
+  onPlaying,
+}: StageOptions) {
   const renderer = new THREE.WebGLRenderer({ antialias: true })
   const manager = new THREE.LoadingManager()
   manager.onProgress = (_url, loaded, total) => onProgress(loaded / total)
@@ -150,7 +161,7 @@ export async function createStage({ host, src, onProgress, onTime, onPlaying }: 
     if (!width) return
     const zoom = zoomAt(second, ease)
     pose(zoom)
-    const panel = room.place(width, height, zoom)
+    const panel = hasRoom ? room.place(width, height, zoom) : coverScreen(width, height, zoom)
 
     // the beads look through this copy, so it may not hold them while they are drawn into it
     beads.visible = false
@@ -162,7 +173,7 @@ export async function createStage({ host, src, onProgress, onTime, onPlaying }: 
     beads.visible = true
 
     renderer.clear()
-    renderer.render(below, room.camera)
+    if (hasRoom) renderer.render(below, room.camera)
 
     const [left, top] = [Math.max(panel.left, 0), Math.max(panel.top, 0)]
     const [right, bottom] = [
@@ -174,7 +185,8 @@ export async function createStage({ host, src, onProgress, onTime, onPlaying }: 
     renderer.setScissor(left, height - bottom, Math.max(right - left, 0), Math.max(bottom - top, 0))
     renderer.render(picture, inner)
     renderer.setScissorTest(false)
-    renderer.render(above, room.camera)
+    if (hasRoom) renderer.render(above, room.camera)
+    onFrame(renderer.domElement)
   }
 
   let frame = 0

@@ -221,3 +221,11 @@ export function placeCamera(camera: THREE.PerspectiveCamera, aspect: number) {
   camera.projectionMatrix.elements[9] = (middle - EYE) / (half * away)
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
 }
+
+/** Close enough that the standing panel fills the screen, with its round corners just outside. */
+export function coverCamera(camera: THREE.PerspectiveCamera, aspect: number) {
+  const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+  camera.aspect = aspect
+  camera.position.set(0, HEIGHT / 2, (Math.min(HEIGHT, WIDTH / aspect) / 2 - CORNER * 0.4) / half)
+  camera.updateProjectionMatrix()
+}

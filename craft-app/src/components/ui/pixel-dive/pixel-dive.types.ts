@@ -24,6 +24,8 @@ export type PixelDiveProps = Omit<ComponentProps<'div'>, 'children' | 'ref'> & {
   speed?: number
   /** Goes dark at the end. Off, the close-up stays and its beads keep floating. @default true */
   fade?: boolean
+  /** Off, only the picture is drawn, over the whole element: no display and no floor. @default true */
+  room?: boolean
   /** The easing of the dive. Left out, it is the curve measured in the reference. */
   ease?: DiveEase
   /** Folder with the cut-out objects. @default '/pixel-dive' */
@@ -34,5 +36,7 @@ export type PixelDiveProps = Omit<ComponentProps<'div'>, 'children' | 'ref'> & {
   onTimeChange?: (second: number) => void
   /** Called when it starts, and when it ends or is paused. */
   onPlayingChange?: (playing: boolean) => void
+  /** Called with the canvas right after each frame is drawn, the only time it can be copied. */
+  onFrame?: (canvas: HTMLCanvasElement) => void
   ref?: Ref<PixelDiveHandle>
 }

@@ -12,6 +12,7 @@ import type {
   MacBookView,
 } from '../macbook-pro.types'
 import { setDisplayPicture } from './display-material'
+import { createLivePicture } from './live-picture'
 import { createMaterials } from './materials'
 import { createMeasure } from './measure'
 import { createFloor } from './floor'
@@ -34,6 +35,11 @@ const RIM = [0.22, 2.1] as const
 /** How bright the display's own light is, and the colour of it without a picture. */
 const GLOW = 3.2
 const GLOW_COLOUR = '#a9c8ff'
+/** How fast the room follows a new picture, how often it looks at a moving one, in milliseconds, and
+ * the mean brightness from which such a picture lights the room fully. */
+const GLOW_FADE = 7
+const GLOW_EVERY = 200
+const GLOW_FULL = 0.12
 /** How bright the letters on the keys are when the light under them is on. */
 const KEY_LIGHT = 0.4
 const MAX_STEP = 1 / 30
@@ -100,7 +106,9 @@ export function createStage({
   let measure = createMeasure(dimensions)
   const floor = createFloor()
   scene.add(model.object, measure.object, floor.object)
-  const glowColour = new THREE.Color(GLOW_COLOUR)
+  /** The light of the display as it is, and as it will be. */
+  const glow = { colour: new THREE.Color(GLOW_COLOUR), level: 1 }
+  const nextGlow = { colour: new THREE.Color(GLOW_COLOUR), level: 1 }
 
   // --- where the camera is, and where it is going ------------------------------------------------
   const poseOf = (name: MacBookView) => poseFrom(VIEWS[name], dimensions)
@@ -167,8 +175,8 @@ export function createStage({
       THREE.MathUtils.smoothstep(pose.lid, 2, 14) * THREE.MathUtils.clamp(pose.screen, 0, 1)
     materials.keys.emissiveIntensity = KEY_LIGHT * THREE.MathUtils.clamp(pose.keys, 0, 1)
     materials.display.uniforms.uPower.value = power
-    model.glow.intensity = power * GLOW
-    model.glow.color.copy(glowColour)
+    model.glow.intensity = power * GLOW * glow.level
+    model.glow.color.copy(glow.colour)
     const studio = THREE.MathUtils.clamp(pose.studio, 0, 1)
     scene.environmentIntensity = THREE.MathUtils.lerp(...ROOM, studio)
     key.intensity = THREE.MathUtils.lerp(...KEY, studio)
@@ -253,6 +261,9 @@ export function createStage({
     const blending = materials.step(delta)
     // the wallpaper moves for as long as the picture may
     if (alive) materials.display.uniforms.uTime.value += delta
+    const follow = alive ? 1 - Math.exp(-GLOW_FADE * delta) : 1
+    glow.colour.lerp(nextGlow.colour, follow)
+    glow.level += (nextGlow.level - glow.level) * follow
 
     draw()
     // something in this frame may already have asked for the next one
@@ -380,9 +391,20 @@ export function createStage({
     const { width, height } = dimensions.display
     setDisplayPicture(materials.display, picture, width / height)
     // the room takes the colour of what the display shows
-    glowColour.set(GLOW_COLOUR)
-    if (picture) averageColour(picture.image as CanvasImageSource, glowColour)
+    nextGlow.colour.set(GLOW_COLOUR)
+    nextGlow.level = 1
+    if (picture) averageColour(picture.image as CanvasImageSource, nextGlow.colour)
   }
+  const setPicture = (next: THREE.Texture | null) => {
+    if (picture !== next) picture?.dispose()
+    picture = next
+    showPicture()
+    invalidate()
+  }
+  const live = createLivePicture()
+  let looked = 0
+  /** Counts the wishes for a picture, so that a slow one cannot replace a newer one. */
+  let wish = 0
   const showMark = () => {
     model.logo.visible = mark !== null
     if (!mark) return
@@ -454,17 +476,37 @@ export function createStage({
       invalidate()
     },
     setWallpaper: (url: string | undefined) => {
-      picture?.dispose()
-      picture = null
-      showPicture()
+      wish += 1
+      if (!url) return setPicture(null)
+      const mine = wish
+      // the picture before stays until this one is there
+      loader.load(
+        url,
+        (loaded) => {
+          if (mine !== wish) return loaded.dispose()
+          loaded.colorSpace = THREE.SRGBColorSpace
+          loaded.anisotropy = 8
+          setPicture(loaded)
+        },
+        undefined,
+        () => mine === wish && setPicture(null),
+      )
+    },
+    /** Shows what is on a canvas right now. Call it right after each time the canvas is drawn. */
+    showFrame: (canvas: HTMLCanvasElement) => {
+      live.copy(canvas)
+      if (picture !== live.texture) {
+        wish += 1
+        looked = 0
+        setPicture(live.texture)
+      }
+      const now = performance.now()
+      if (now - looked > GLOW_EVERY) {
+        looked = now
+        const bright = averageColour(live.texture.image, nextGlow.colour)
+        nextGlow.level = Math.min(1, bright / GLOW_FULL)
+      }
       invalidate()
-      if (!url) return
-      loader.load(url, (loaded) => {
-        loaded.colorSpace = THREE.SRGBColorSpace
-        picture = loaded
-        showPicture()
-        invalidate()
-      })
     },
     setLogo: (url: string | undefined) => {
       mark?.dispose()
@@ -484,6 +526,7 @@ export function createStage({
       invalidate()
     },
     dispose: () => {
+      wish += 1
       cancelAnimationFrame(frame)
       cancelAnimationFrame(glideFrame)
       resize.disconnect()
@@ -508,17 +551,21 @@ export function createStage({
   }
 }
 
-/** Writes the mean colour of a picture into `into`, made a little lighter, as light from it would be. */
+/**
+ * Writes the mean colour of a picture into `into`, made a little lighter, as light from it would be.
+ * Returns how bright the picture is, from 0 to 1.
+ */
 function averageColour(image: CanvasImageSource, into: THREE.Color) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 8
   const context = canvas.getContext('2d')
-  if (!context) return
+  if (!context) return 1
   context.drawImage(image, 0, 0, 8, 8)
   const { data } = context.getImageData(0, 0, 8, 8)
   const sum = [0, 0, 0]
   for (let i = 0; i < data.length; i += 4) for (const c of [0, 1, 2]) sum[c] += data[i + c]
   const top = Math.max(...sum, 1)
   into.setRGB(sum[0] / top, sum[1] / top, sum[2] / top, THREE.SRGBColorSpace).lerp(WHITE, 0.25)
+  return top / (64 * 255)
 }
 const WHITE = new THREE.Color('#ffffff')

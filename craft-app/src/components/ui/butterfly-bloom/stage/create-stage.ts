@@ -11,7 +11,7 @@ import {
 } from '../butterfly-bloom.timeline'
 import type { PartPose } from '../butterfly-bloom.types'
 import { createBackdropMaterial } from './backdrop-material'
-import { createPanel, placeCamera } from './panel'
+import { coverCamera, createPanel, placeCamera } from './panel'
 import { createPartMaterial, setPartPose, toScene } from './part-material'
 
 /** Field of view inside the picture: enough for a wing to come towards us. */
@@ -23,6 +23,9 @@ const BREATH = 5.2
 type StageOptions = {
   host: HTMLElement
   src: string
+  /** Off, the picture covers the canvas by itself. */
+  hasRoom: boolean
+  onFrame: (canvas: HTMLCanvasElement) => void
   onTime: (second: number) => void
   onPlaying: (playing: boolean) => void
 }
@@ -34,7 +37,14 @@ export type BloomStage = Awaited<ReturnType<typeof createStage>>
  * Every frame is worked out from one number, the second, so any moment can be drawn by itself.
  * Rejects without WebGL or when a part cannot be loaded.
  */
-export async function createStage({ host, src, onTime, onPlaying }: StageOptions) {
+export async function createStage({
+  host,
+  src,
+  hasRoom,
+  onFrame,
+  onTime,
+  onPlaying,
+}: StageOptions) {
   const loader = new THREE.TextureLoader()
   const load = (name: string) => loader.loadAsync(`${src}/${name}.webp`)
   const names = ['backdrop', 'veil', ...PARTS.map((part) => part.name)]
@@ -156,7 +166,8 @@ export async function createStage({ host, src, onTime, onPlaying }: StageOptions
     uniforms.uField.value = scene.field
     uniforms.uWarm.value = scene.warm
     uniforms.uTime.value = second
-    panel.set(scene.lid, scene.power, scene.rim)
+    if (hasRoom) panel.set(scene.lid, scene.power, scene.rim)
+    else panel.set(90, scene.power, 0)
 
     // shut, the panel hides the picture: nothing to draw yet
     if (scene.power > 0) {
@@ -165,6 +176,7 @@ export async function createStage({ host, src, onTime, onPlaying }: StageOptions
       renderer.setRenderTarget(null)
     }
     renderer.render(room, outer)
+    onFrame(renderer.domElement)
   }
 
   let frame = 0
@@ -204,7 +216,8 @@ export async function createStage({ host, src, onTime, onPlaying }: StageOptions
     if (!width || !height) return
     sized = true
     renderer.setSize(width, height, false)
-    placeCamera(outer, width / height)
+    if (hasRoom) placeCamera(outer, width / height)
+    else coverCamera(outer, width / height)
     draw()
   })
   resize.observe(host)

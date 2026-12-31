@@ -36,6 +36,7 @@ export function MacBookModel({
   onPlayingChange,
   onCameraChange,
   wallpaper,
+  screen,
   logo,
   animated = true,
   className,
@@ -89,7 +90,11 @@ export function MacBookModel({
     builtSize.current = size
     stage.setSize(size)
   }, [stage, size])
-  useEffect(() => stage?.setWallpaper(wallpaper), [stage, wallpaper])
+  const isLive = screen !== undefined
+  // a live screen brings its own frames, and the picture before stays until the first one
+  useEffect(() => {
+    if (!isLive) stage?.setWallpaper(wallpaper)
+  }, [stage, wallpaper, isLive])
   useEffect(() => stage?.setLogo(logo), [stage, logo])
   useEffect(() => {
     settled.current = stage
@@ -130,6 +135,21 @@ export function MacBookModel({
       )}
       {...props}
     >
+      {/* it is only here to be copied: behind the model, but on screen, or it would stop drawing */}
+      {stage && screen ? (
+        <div
+          aria-hidden
+          inert
+          data-slot="macbook-screen"
+          className="pointer-events-none absolute top-0 left-0 -z-10 aspect-[1512/982] w-3xl opacity-0 sm:w-5xl"
+        >
+          {screen({
+            onFrame: stage.showFrame,
+            autoPlay: alive,
+            className: 'aspect-auto size-full',
+          })}
+        </div>
+      ) : null}
       {failed ? (
         <p className="absolute inset-0 grid place-items-center p-6 text-sm">
           This browser cannot show 3D.

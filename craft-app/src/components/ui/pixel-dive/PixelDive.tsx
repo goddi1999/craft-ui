@@ -17,11 +17,13 @@ export function PixelDive({
   loop = true,
   speed = 1,
   fade = true,
+  room = true,
   ease,
   src = '/pixel-dive',
   label = 'Glossy, furry and silver shapes fill a display in a dark room, and the view dives in between them.',
   onTimeChange,
   onPlayingChange,
+  onFrame,
   className,
   ref,
   ...props
@@ -35,6 +37,8 @@ export function PixelDive({
   const handleTime = useEffectEvent((second: number) => onTimeChange?.(second))
   const handlePlaying = useEffectEvent((playing: boolean) => onPlayingChange?.(playing))
 
+  const handleFrame = useEffectEvent((canvas: HTMLCanvasElement) => onFrame?.(canvas))
+
   useEffect(() => {
     let mounted = true
     let created: DiveStage | undefined
@@ -45,6 +49,8 @@ export function PixelDive({
         return createStage({
           host: host.current,
           src,
+          hasRoom: room,
+          onFrame: (canvas) => handleFrame(canvas),
           onProgress: (share) => mounted && setProgress(share),
           onTime: (second) => handleTime(second),
           onPlaying: (playing) => handlePlaying(playing),
@@ -63,7 +69,7 @@ export function PixelDive({
       created?.dispose()
       setStage(null)
     }
-  }, [src])
+  }, [src, room])
 
   useEffect(() => stage?.setSpeed(speed), [stage, speed])
   useEffect(() => stage?.setLoop(loop && !reduced), [stage, loop, reduced])

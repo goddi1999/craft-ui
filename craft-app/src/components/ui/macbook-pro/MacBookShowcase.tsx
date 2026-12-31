@@ -6,6 +6,7 @@ import { Segmented } from '@/components/ui/segmented-control'
 import { cn } from '@/lib/utils'
 
 import { CameraBar } from './CameraBar'
+import { DisplayPicker } from './DisplayPicker'
 import { FINISH_NAMES, MACBOOK_FINISHES, MACBOOK_SIZES } from './macbook-pro.constants'
 import { PARTS, specsOf } from './macbook-pro.specs'
 import type {
@@ -27,6 +28,8 @@ const SWATCHES: Record<MacBookFinish, string> = {
 const SIZE_OPTIONS = MACBOOK_SIZES.map((value) => ({ value, label: `${value}″` }))
 const FILM_LABELS: Record<MacBookFilm, string> = { film: 'Play film', reveal: 'Play reveal' }
 const FILM_NAMES = Object.keys(FILM_LABELS) as MacBookFilm[]
+/** From here the display is in the picture. */
+const SEES_DISPLAY: readonly MacBookView[] = ['hero', 'display', 'keyboard']
 const press =
   'transition-transform duration-150 ease-out active:scale-[0.97] motion-reduce:transition-none'
 const ring = 'outline-none focus-visible:ring-2 focus-visible:ring-white/70'
@@ -39,6 +42,8 @@ export function MacBookShowcase({
   defaultSize = '14',
   defaultFinish = 'space-black',
   defaultSpecsOpen = false,
+  displays = [],
+  defaultDisplay,
   wallpaper,
   logo,
   animated,
@@ -50,6 +55,8 @@ export function MacBookShowcase({
   const [view, setView] = useState<MacBookView>('hero')
   const [playing, setPlaying] = useState<MacBookFilm | null>(null)
   const [specsOpen, setSpecsOpen] = useState(defaultSpecsOpen)
+  const [displayId, setDisplayId] = useState(defaultDisplay)
+  const display = displays.find(({ id }) => id === displayId) ?? displays[0]
   const specsId = useId()
   const model = useRef<MacBookModelHandle>(null)
   const cameraText = useRef<HTMLSpanElement>(null)
@@ -61,6 +68,12 @@ export function MacBookShowcase({
     setView(next)
     const match = PARTS.find((entry) => entry.view === next)
     if (match) setPart(match)
+  }
+
+  const handleDisplay = (id: string) => {
+    setDisplayId(id)
+    // a new picture on a display nobody sees would look like a button that does nothing
+    if (!playing && !SEES_DISPLAY.includes(view)) handleView('hero')
   }
 
   const handleFilm = (name: MacBookFilm) => {
@@ -126,7 +139,8 @@ export function MacBookShowcase({
           onCameraChange={(camera) => {
             if (cameraText.current) cameraText.current.textContent = cameraLine(camera)
           }}
-          wallpaper={wallpaper}
+          wallpaper={display ? display.wallpaper : wallpaper}
+          screen={display?.screen}
           logo={logo}
           animated={animated}
           className={cn(
@@ -187,6 +201,9 @@ export function MacBookShowcase({
           className="max-w-none animate-in border-t border-white/10 px-4 pb-3 duration-200 fade-in-0 @2xl:px-6"
         />
       )}
+      {displays.length > 1 && display ? (
+        <DisplayPicker displays={displays} value={display.id} onValueChange={handleDisplay} />
+      ) : null}
       <CameraBar
         lineRef={cameraText}
         onZoom={(factor) => model.current?.zoomBy(factor)}

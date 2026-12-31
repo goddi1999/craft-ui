@@ -14,6 +14,26 @@ const VIEW = 13
 /** The panel's place on the screen, in pixels from the top left. */
 export type PanelRect = { left: number; top: number; width: number; height: number }
 
+/** The picture by itself: it covers the screen, and the dive ends in the middle of it. */
+export function coverScreen(width: number, height: number, zoom: number): PanelRect {
+  const cover = Math.max(width / SIZE.width, height / SIZE.height)
+  const [wide, tall] = [SIZE.width * cover, SIZE.height * cover]
+  const fall = toScene(FOCUS)
+  const [shareX, shareY] = [0.5 + fall.x / SIZE.width, 0.5 - fall.y / SIZE.height]
+  /** Where one side starts. It never lets a gap show. */
+  const start = (screen: number, side: number, share: number) => {
+    const first = (screen - side) / 2 + side * share
+    const now = screen / 2 + (first - screen / 2) / zoom
+    return Math.min(0, Math.max(screen - side * zoom, now - side * zoom * share))
+  }
+  return {
+    left: start(width, wide, shareX),
+    top: start(height, tall, shareY),
+    width: wide * zoom,
+    height: tall * zoom,
+  }
+}
+
 /** A display standing on a satin floor in the dark. The floor is lit by `picture` and nothing else. */
 export function createRoom(moment: Moment, picture: THREE.Texture) {
   const camera = new THREE.PerspectiveCamera(VIEW, 1, 0.01, 60)

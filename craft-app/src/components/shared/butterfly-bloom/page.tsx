@@ -44,6 +44,17 @@ const PROPS: DemoPropDoc[] = [
     description: '1 is the speed of the reference: 3.8 seconds.',
   },
   {
+    name: 'room',
+    type: 'boolean',
+    default: 'true',
+    description: 'Off, only the picture is drawn, over the whole element, without the display and the floor.',
+  },
+  {
+    name: 'onFrame',
+    type: '(canvas: HTMLCanvasElement) => void',
+    description: 'Called right after each frame is drawn, so that the picture can be shown somewhere else.',
+  },
+  {
     name: 'breathe',
     type: 'boolean',
     default: 'true',

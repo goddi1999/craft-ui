@@ -9,10 +9,12 @@ export {
 export { PARTS, specsOf } from './macbook-pro.specs'
 export type {
   MacBookCamera,
+  MacBookDisplay,
   MacBookFilm,
   MacBookFinish,
   MacBookModelHandle,
   MacBookModelProps,
+  MacBookScreenProps,
   MacBookShowcaseProps,
   MacBookSize,
   MacBookView,
