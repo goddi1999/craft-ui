@@ -25,6 +25,8 @@ export type ImagePinDockProps = {
   className?: string
 }
 
+const BORDER = 1
+
 type Size = { width: number; height: number }
 
 /**
@@ -42,7 +44,8 @@ export function ImagePinDock({ label, pin, className }: ImagePinDockProps) {
     if (!node) return
 
     const read = () => {
-      const next = { width: node.offsetWidth, height: node.offsetHeight }
+      // the pill's own border takes its width from the inside
+      const next = { width: node.offsetWidth + BORDER * 2, height: node.offsetHeight + BORDER * 2 }
       setSize((prev) =>
         prev.width === next.width && prev.height === next.height ? prev : next,
       )

@@ -11,6 +11,8 @@ export type { ImagePinDockProps } from "./ImagePinDock";
 export { ImagePinLibrary } from "./ImagePinLibrary";
 export type { ImagePinLibraryProps } from "./ImagePinLibrary";
 export { ImagePinRegionStage } from "./ImagePinRegionStage";
+export { ImagePinRegionFields } from "./ImagePinRegionFields";
+export type { ImagePinRegionFieldsProps } from "./ImagePinRegionFields";
 export type { ImagePinRegionStageProps } from "./ImagePinRegionStage";
 export type {
   ImagePinLibraryImage,

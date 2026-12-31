@@ -32,16 +32,7 @@ import {
 } from "./image-pin-scan";
 import { ImagePinDock } from "./ImagePinDock";
 import { ImagePinFrame } from "./ImagePinFrame";
-import {
-  REGION_CORNER_RADIUS,
-  REGION_DASH,
-  REGION_FILL,
-  REGION_FILL_SELECTED,
-  REGION_STROKE_IDLE,
-  REGION_STROKE_SELECTED,
-  REGION_STROKE_WIDTH_ACTIVE,
-  REGION_STROKE_WIDTH_IDLE,
-} from "./image-pin.region-style";
+import { ImagePinRegionShape } from "./ImagePinRegionShape";
 import type { ImagePinPoint, ImagePinRegion } from "./image-pin.types";
 import {
   clamp01,
@@ -49,6 +40,9 @@ import {
   resolveImagePinShape,
   toElementPoint,
 } from "./image-pin.utils";
+
+const PIN_BUTTON =
+  "touch-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
 
 export type ImagePinBoardProps = {
   imageSrc: string;
@@ -146,6 +140,10 @@ export function ImagePinBoard({
   const resultRef = useRef<HTMLSpanElement>(null);
   const neutralRef = useRef<HTMLSpanElement>(null);
   const pinRef = useRef(pin);
+  const boardRef = useRef<HTMLDivElement>(null);
+  const pressedImage = useRef(false);
+  /** A key moved the pin to its other place, where it is a new button: focus goes along. */
+  const followPin = useRef(false);
   const burstRef = useRef({ shatter: false, pop: () => {} });
   const onCheckedRef = useRef(onChecked);
   const onScanEndRef = useRef(onScanEnd);
@@ -162,6 +160,12 @@ export function ImagePinBoard({
   onCheckedRef.current = onChecked;
   onScanEndRef.current = onScanEnd;
   optionsRef.current = options;
+
+  useEffect(() => {
+    if (!followPin.current) return;
+    followPin.current = false;
+    boardRef.current?.querySelector<HTMLElement>("[data-pin-button]")?.focus();
+  }, [pin]);
 
   const natural = image
     ? { width: image.naturalWidth, height: image.naturalHeight }
@@ -381,6 +385,7 @@ export function ImagePinBoard({
     if (!pin) {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
+        followPin.current = true;
         onPinChange({ x: 0.5, y: 0.5 });
       }
       return;
@@ -391,6 +396,7 @@ export function ImagePinBoard({
       event.key === "Backspace"
     ) {
       event.preventDefault();
+      followPin.current = true;
       onPinChange(null);
       return;
     }
@@ -409,10 +415,9 @@ export function ImagePinBoard({
 
   const pinButtonProps = {
     type: "button" as const,
+    "data-pin-button": true,
     onPointerDown: handlePinPointerDown,
     onKeyDown: handlePinKeyDown,
-    className:
-      "touch-none rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
   };
 
   const fallback =
@@ -424,6 +429,7 @@ export function ImagePinBoard({
 
   return (
     <div
+      ref={boardRef}
       data-slot="image-pin-board"
       className={cn("flex w-full flex-col gap-3", className)}
     >
@@ -440,49 +446,41 @@ export function ImagePinBoard({
           frameClassName,
         )}
       >
-        {() => (
-          <div ref={surfaceRef} className="absolute inset-0 select-none">
+        {(fitted) => (
+          <div
+            ref={surfaceRef}
+            className="absolute inset-0 select-none"
+            // a click puts the pin there too, for everyone who cannot drag
+            onPointerDown={(event) => {
+              pressedImage.current = !(event.target as Element).closest("button");
+            }}
+            onClick={(event) => {
+              if (!pressedImage.current || scanning || burst) return;
+              const point = toElementPoint(event.currentTarget, event.clientX, event.clientY);
+              if (point) onPinChange(point);
+            }}
+          >
             {showRegions && natural ? (
-              <svg
-                aria-hidden
-                className="pointer-events-none absolute inset-0 size-full"
-                viewBox={`0 0 ${natural.width} ${natural.height}`}
-                preserveAspectRatio="none"
-              >
-                {regions.map((region) => {
-                  const isHit = hit?.id === region.id;
-                  const common = {
-                    fill: isHit
-                      ? REGION_FILL_SELECTED
-                      : REGION_FILL,
-                    stroke: isHit ? REGION_STROKE_SELECTED : REGION_STROKE_IDLE,
-                    strokeWidth: isHit
-                      ? REGION_STROKE_WIDTH_ACTIVE
-                      : REGION_STROKE_WIDTH_IDLE,
-                    strokeDasharray: REGION_DASH.join(" "),
-                    vectorEffect: "non-scaling-stroke" as const,
-                  };
-                  return resolveImagePinShape(region) === "circle" ? (
-                    <circle
+              <div aria-hidden className="pointer-events-none absolute inset-0">
+                {regions.map((region, index) => {
+                  const scale = fitted.width / natural.width;
+                  const box = { width: region.width * scale, height: region.height * scale };
+                  return (
+                    <div
                       key={region.id}
-                      cx={region.x + region.width / 2}
-                      cy={region.y + region.width / 2}
-                      r={region.width / 2}
-                      {...common}
-                    />
-                  ) : (
-                    <rect
-                      key={region.id}
-                      x={region.x}
-                      y={region.y}
-                      width={region.width}
-                      height={region.height}
-                      rx={REGION_CORNER_RADIUS}
-                      {...common}
-                    />
+                      className="absolute"
+                      style={{ left: region.x * scale, top: region.y * scale, ...box }}
+                    >
+                      <ImagePinRegionShape
+                        box={box}
+                        shape={resolveImagePinShape(region)}
+                        label={region.label || String(index + 1)}
+                        selected={hit?.id === region.id}
+                      />
+                    </div>
                   );
                 })}
-              </svg>
+              </div>
             ) : null}
 
             {pin && !drag && !burst ? (
@@ -495,7 +493,7 @@ export function ImagePinBoard({
                       : "Pin on the image, outside every region. Arrow keys move it, Escape returns it to the dock."
                     : "Pin on the image. Arrow keys move it, Escape returns it to the dock."
                 }
-                className={cn(pinButtonProps.className, "absolute cursor-grab")}
+                className={cn(PIN_BUTTON, "absolute cursor-grab")}
                 style={{
                   left: `${pin.x * 100}%`,
                   top: `${pin.y * 100}%`,
@@ -561,7 +559,7 @@ export function ImagePinBoard({
               <button
                 {...pinButtonProps}
                 aria-label="Pin. Drag it onto the image, or press Enter to place it in the centre."
-                className={cn(pinButtonProps.className, "cursor-grab")}
+                className={cn(PIN_BUTTON, "cursor-grab")}
               >
                 <ImagePin size={PIN_SIZE} />
               </button>

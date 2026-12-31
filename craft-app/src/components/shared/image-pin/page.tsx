@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Circle, MapPin, PenTool, Square } from 'lucide-react'
+import { Check, Circle, MapPin, PenTool, RotateCcw, Square, Undo2 } from 'lucide-react'
 
 import {
   DemoControlGroup,
@@ -9,11 +9,11 @@ import {
 } from '@/components/shared/demo-controls'
 import { type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { Button } from '@/components/ui/button'
 import {
   IMAGE_PIN_SCAN_DEFAULTS,
   ImagePinBoard,
   ImagePinLibrary,
+  ImagePinRegionFields,
   ImagePinRegionStage,
   findHitRegion,
   readImageFile,
@@ -27,8 +27,16 @@ import {
 import { FileDrop } from '@/components/ui/file-drop'
 import { ImagePinPlaceholder } from '@/components/ui/image-pin-empty'
 import { RubberDock, type RubberDockItem } from '@/components/ui/rubber-dock'
+import { cn } from '@/lib/utils'
 
 type Tab = 'draw' | 'pin'
+
+// The same track and tab size as the RubberDock beside it.
+const TRACK =
+  'flex h-17 shrink-0 items-center gap-1 rounded-full bg-muted p-1.5 ring-1 ring-border dark:ring-0'
+const TRACK_BUTTON =
+  'flex h-14 items-center justify-center gap-2 rounded-full text-sm font-medium outline-none transition-[scale,opacity,background-color] duration-150 ease-out active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 motion-reduce:transition-none'
+const NO_REGIONS: ImagePinRegion[] = []
 
 const BEAM_COLORS = {
   gray: 'var(--color-neutral-400)',
@@ -163,9 +171,10 @@ const LIBRARY: ImagePinLibraryImage[] = [
 const PROPS: DemoPropDoc[] = [
   { name: 'imageSrc', type: 'string', description: 'Both: the image regions and pins sit on.' },
   { name: 'regions', type: 'ImagePinRegion[]', description: 'Both: target shapes in the image’s natural pixel space.' },
-  { name: 'onRegionsChange', type: '(next) => void', description: 'Stage: fires after a draw, move or resize.' },
-  { name: 'selectedRegionId / onSelectedRegionIdChange', type: 'string | null', description: 'Stage: the region the transformer is attached to.' },
+  { name: 'onRegionsChange', type: '(next) => void', description: 'Stage: fires once at the end of a draw, move or resize, on each key press, and on delete.' },
+  { name: 'selectedRegionId / onSelectedRegionIdChange', type: 'string | null', description: 'Stage: the region with handles.' },
   { name: 'drawMode', type: "'rectangle' | 'circle'", default: "'rectangle'", description: 'Stage: shape created by the next click-drag on the image.' },
+  { name: 'ImagePinRegionFields region / image / onChange / onDelete', type: 'ImagePinRegion, ImagePinSize', description: 'Fields: the selected region in numbers, to size and place it without dragging.' },
   { name: 'pin / onPinChange', type: 'ImagePinPoint | null', description: 'Board: pin centre in 0..1 image space. Drag from the dock onto the image; drop outside to return it (null).' },
   { name: 'dockLabel', type: 'string', default: "'Drag the pin onto the image'", description: 'Board: hint beside the docked pin.' },
   { name: 'className (stage) / frameClassName (board)', type: 'string', default: "'h-[min(70dvh,52rem)]'", description: 'Sizes the image frame. The image always fits inside; empty bands show a blurred copy.' },
@@ -212,7 +221,16 @@ export function ImagePinPage() {
   const [imageSrc, setImageSrc] = useState(LIBRARY[0].src)
   const importedUrls = useRef<string[]>([])
   const [drawMode, setDrawMode] = useState<ImagePinShape>('rectangle')
-  const [regions, setRegions] = useState<ImagePinRegion[]>([])
+  // every image keeps its own regions, and the states before each change
+  const [drawn, setDrawn] = useState<Record<string, ImagePinRegion[][]>>({})
+  const past = drawn[imageSrc] ?? []
+  const regions = past.at(-1) ?? NO_REGIONS
+  const setRegions = (next: ImagePinRegion[]) =>
+    setDrawn((all) => ({ ...all, [imageSrc]: [...(all[imageSrc] ?? []), next] }))
+  const undo = () => {
+    setDrawn((all) => ({ ...all, [imageSrc]: (all[imageSrc] ?? []).slice(0, -1) }))
+    setSelectedId(null)
+  }
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [scene, setScene] = useState<ImagePinSize | null>(null)
   const [pin, setPin] = useState<ImagePinPoint | null>(null)
@@ -237,7 +255,6 @@ export function ImagePinPage() {
 
   const showImage = (src: string) => {
     setImageSrc(src)
-    setRegions([])
     setSelectedId(null)
     setPin(null)
   }
@@ -258,20 +275,7 @@ export function ImagePinPage() {
     insertImage(read[0])
   }
 
-  useEffect(() => {
-    if (tab !== 'draw' || !selectedId) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null
-      if (target?.closest('input, textarea, [contenteditable="true"]')) return
-      if (event.key !== 'Delete' && event.key !== 'Backspace') return
-      event.preventDefault()
-      setRegions((current) => current.filter((region) => region.id !== selectedId))
-      setSelectedId(null)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [tab, selectedId])
-
+  const selected = regions.find((region) => region.id === selectedId)
   const hit = pin && scene ? findHitRegion(pin, regions, scene) : null
   const hitNumber = hit ? regions.findIndex((region) => region.id === hit.id) + 1 : 0
   const pinStatus = !imageSrc
@@ -279,7 +283,7 @@ export function ImagePinPage() {
     : !pin
       ? missed
         ? 'Miss: the pin burst and is back in the dock.'
-        : 'Drag the pin from the dock onto the image.'
+        : 'Drag the pin onto the image, or click where it should go.'
       : !read
         ? pending
           ? 'Checking the pin.'
@@ -311,7 +315,7 @@ export function ImagePinPage() {
     <DemoPage
       eyebrow="ui / image-pin"
       title="Image Pin"
-      description="Click an image in the library to put it on the canvas (the round button on its corner expands a full preview), or drop your own. Draw rectangle and circle targets on it, then switch to the pin tab and drag the pin from its dock onto the image to test the hit. The image always fits a screen-height frame, with a blurred fill behind it. Only the image part of the game: no questions, points or chat."
+      description="Click an image in the library to put it on the canvas (the round button on its corner expands a full preview), or drop your own. Draw rectangle and circle targets on it; while you size one, guide lines show its width, height and centre. Then switch to the pin tab and drag the pin from its dock onto the image to test the hit. The image always fits a screen-height frame, with a blurred fill behind it. Only the image part of the game: no questions, points or chat."
       align="stretch"
       settings={
         tab === 'pin' ? (
@@ -368,44 +372,44 @@ export function ImagePinPage() {
           />
 
           {tab === 'draw' ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <RubberDock
-                aria-label="Shape"
-                items={SHAPE_ITEMS}
-                value={drawMode}
-                onValueChange={(next) => {
-                  if (isShape(next)) setDrawMode(next)
-                }}
-              />
-            </div>
+            <RubberDock
+              aria-label="Shape"
+              items={SHAPE_ITEMS}
+              value={drawMode}
+              onValueChange={(next) => {
+                if (isShape(next)) setDrawMode(next)
+              }}
+            />
           ) : (
-            <div className="flex items-center gap-3">
-              <p aria-live="polite" className="text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+              <p role="status" className="text-sm text-muted-foreground">
                 {pinStatus}
               </p>
-              <Button
-                type="button"
-                variant="check"
-                size="sm"
-                disabled={!pin || pending}
-                onClick={() => {
-                  setRead(false)
-                  setPending(true)
-                  setCheckSignal((n) => n + 1)
-                }}
-              >
-                <Check />
-                Check
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={!pin}
-                onClick={() => placePin(null)}
-              >
-                Reset pin
-              </Button>
+              <div role="group" aria-label="Pin" className={TRACK}>
+                <button
+                  type="button"
+                  aria-label="Reset pin"
+                  title="Reset pin"
+                  disabled={!pin}
+                  onClick={() => placePin(null)}
+                  className={cn(TRACK_BUTTON, 'w-14 text-muted-foreground hover:text-foreground')}
+                >
+                  <RotateCcw className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  disabled={!pin || pending}
+                  onClick={() => {
+                    setRead(false)
+                    setPending(true)
+                    setCheckSignal((n) => n + 1)
+                  }}
+                  className={cn(TRACK_BUTTON, 'bg-primary px-6 text-primary-foreground')}
+                >
+                  <Check className="size-5" />
+                  Check
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -426,11 +430,36 @@ export function ImagePinPage() {
             ) : (
               imageDrop
             )}
-            <p className="text-sm text-muted-foreground">
-              Click and drag on the image to draw. Click a region to select, move or resize it.
-              Delete or Backspace removes it. {regions.length} region
-              {regions.length === 1 ? '' : 's'}.
-            </p>
+            {/* one height for both, so the page does not move when a region is selected */}
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+              {selected && scene ? (
+                <ImagePinRegionFields
+                  region={selected}
+                  image={scene}
+                  onChange={(next) =>
+                    setRegions(regions.map((region) => (region.id === next.id ? next : region)))
+                  }
+                  onDelete={() => {
+                    setRegions(regions.filter((region) => region.id !== selected.id))
+                    setSelectedId(null)
+                  }}
+                />
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Drag on the image to draw a region, or click to add one. Hold Shift for a square.{' '}
+                  {regions.length} region{regions.length === 1 ? '' : 's'}.
+                </p>
+              )}
+              <button
+                type="button"
+                disabled={past.length === 0}
+                onClick={undo}
+                className="flex h-11 items-center gap-2 rounded-full bg-muted px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+              >
+                <Undo2 className="size-4" />
+                Undo
+              </button>
+            </div>
             <ImagePinLibrary
               images={library}
               value={imageSrc}
