@@ -9,6 +9,7 @@ import {
   NewFolderPage,
   PullToUnsendPage,
   EditTimelinePage,
+  GlyphRosePage,
   ShotListPage,
   SlowShutterPage,
   GlowDashboardPage,
@@ -433,6 +434,16 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     page: SlowShutterPage,
   },
   {
+    slug: 'glyph-rose',
+    addedAt: '2026-12-31T00:40',
+    title: 'Glyph Rose',
+    description:
+      'A rose written in more than twenty thousand letters. The stem grows, letters stream up into a bud, the bud opens in 3D and single letters come loose, while the code types itself below. In every colour, and with your own words.',
+    tech: 'React · three.js · GLSL',
+    categories: ['animation', 'effects'],
+    page: GlyphRosePage,
+  },
+  {
     slug: 'edit-timeline',
     addedAt: '2026-12-30T12:05',
     title: 'Edit Timeline',
@@ -457,7 +468,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-30T12:01',
     title: 'New Folder',
     description:
-      'A dashed outline that becomes the folder itself: its front rises with a text field, the typed name slides into place, and the first works come up from behind the frosted front.',
+      'A dashed outline that becomes the folder itself: its front rises with a text field, the typed name slides into place, and PDFs, photos, notes and voice messages look out from behind the frosted front. In every colour of the palette, and as a compact list.',
     tech: 'React · Motion',
     categories: ['layout', 'animation'],
     page: NewFolderPage,
@@ -3613,7 +3624,7 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     addedAt: '2026-12-15T21:59',
     title: 'Invite Card',
     description:
-      'A notification that reads as one sentence, with the two pictures set into the text like words and lines that rise in one by one.',
+      'A notification that reads as one sentence, with an event, a PDF, photos, a voice message or a note set into the text like a word. Also as a small sheet for folders.',
     tech: 'React · Motion',
     categories: ['layout', 'animation'],
     page: InviteCardPage,

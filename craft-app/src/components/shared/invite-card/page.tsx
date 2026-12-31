@@ -2,41 +2,66 @@ import { useState } from 'react'
 
 import {
   DemoAction,
+  DemoControlGroup,
   DemoSettings,
   DemoSlider,
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { DEFAULT_AVATAR, DEFAULT_PICTURE, InviteCard } from '@/components/ui/invite-card'
+import { InviteCard, type InviteCardMedia } from '@/components/ui/invite-card'
 
-const DEFAULTS = { stagger: 0.06 }
+import { INVITE_SAMPLES, type InviteSample } from './invite-card.samples'
+
+const SAMPLE_NAMES = Object.keys(INVITE_SAMPLES) as InviteSample[]
+const LABELS: Record<InviteSample, string> = {
+  event: 'Event',
+  pdf: 'PDF',
+  doc: 'Document',
+  sheet: 'Table',
+  slides: 'Slides',
+  photos: 'Photos',
+  voice: 'Voice',
+  note: 'Note',
+}
+
+const DEFAULTS = { sample: 'pdf' as InviteSample, stagger: 0.06 }
 
 const PROPS: DemoPropDoc[] = [
-  { name: 'guest', type: 'string', description: 'Who is coming.' },
+  { name: 'guest', type: 'string', description: 'Who it comes from.' },
   { name: 'avatar', type: 'InviteCardPicture', description: 'The round picture before the name.' },
+  {
+    name: 'subject',
+    type: 'string',
+    description: 'The event, the name of the file or the album, or the words of the note.',
+  },
+  {
+    name: 'media',
+    type: 'InviteCardMedia',
+    description:
+      "What the card is about: `{ kind: 'event', picture }`, `{ kind: 'file', type }` with pdf, doc, sheet, slides or zip, `{ kind: 'photos', photos }`, `{ kind: 'voice', levels }` or `{ kind: 'note', paper? }`.",
+  },
   {
     name: 'message',
     type: 'string',
-    default: "'is going to join you for:'",
-    description: 'The muted line between the guest and the event.',
-  },
-  { name: 'event', type: 'string', description: 'What they are coming to.' },
-  {
-    name: 'picture',
-    type: 'InviteCardPicture',
-    description: 'The tilted picture after the event.',
+    description: 'The muted line in the middle. Every kind of media has its own.',
   },
   {
     name: 'details',
     type: 'string[]',
-    description: 'Muted lines under the rule: the day, the time, the place.',
+    description: 'Muted lines under the rule: the day, the size, the place.',
+  },
+  {
+    name: 'size',
+    type: "'full' | 'mini'",
+    default: "'full'",
+    description: 'Mini is the same content as a small sheet, for a folder or a stack.',
   },
   {
     name: 'stagger',
     type: 'number',
     default: '0.06',
-    description: 'Seconds between one line and the next as the card comes in.',
+    description: 'Seconds between one line and the next as the full card comes in.',
   },
   {
     name: '...props',
@@ -45,28 +70,41 @@ const PROPS: DemoPropDoc[] = [
   },
 ]
 
-const INVITE = {
-  guest: 'Lena Moss',
-  event: 'Yoga: Sunset class',
-  details: ['Sun Jun 21', '8:00 pm – 9:00 pm', 'Riverside studio'],
+function toMediaUsage(media: InviteCardMedia) {
+  switch (media.kind) {
+    case 'event':
+      return "{ kind: 'event', picture }"
+    case 'file':
+      return `{ kind: 'file', type: '${media.type}' }`
+    case 'photos':
+      return "{ kind: 'photos', photos }"
+    case 'voice':
+      return "{ kind: 'voice', levels }"
+    case 'note':
+      return "{ kind: 'note' }"
+  }
 }
 
 export function InviteCardPage() {
   const settings = useDemoSettings(DEFAULTS)
+  const { sample, stagger } = settings.values
   const [run, setRun] = useState(0)
+  const card = INVITE_SAMPLES[sample]
 
   const usage = toUsageSnippet({
     component: 'InviteCard',
     from: '@/components/ui/invite-card',
     props: {
-      guest: INVITE.guest,
+      guest: card.guest,
       avatar: { expression: 'avatar' },
-      event: INVITE.event,
-      picture: { expression: 'picture' },
-      details: { expression: "['Sun Jun 21', '8:00 pm – 9:00 pm', 'Riverside studio']" },
-      ...settings.values,
+      subject: card.subject,
+      media: {
+        expression: toMediaUsage(card.media),
+      },
+      details: { expression: `[${card.details.map((detail) => `'${detail}'`).join(', ')}]` },
+      stagger,
     },
-    defaults: DEFAULTS,
+    defaults: { stagger: DEFAULTS.stagger },
   })
 
   return (
@@ -74,12 +112,19 @@ export function InviteCardPage() {
       eyebrow="ui / invite-card"
       title="Invite Card"
       align="stretch"
-      description="A notification that reads as one sentence: who is coming, to what, and when. The two pictures sit in the text like words, and the lines rise into focus one after another."
+      description="A notification that reads as one sentence: who it comes from and what it is about. An event, a PDF, photos, a voice message or a note sits in the text like a word, and the lines rise into focus one after another."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoControlGroup
+            title="About"
+            options={SAMPLE_NAMES}
+            value={sample}
+            onChange={(next) => settings.set('sample', next)}
+            format={(name) => LABELS[name]}
+          />
           <DemoSlider
             label="Stagger"
-            value={settings.values.stagger}
+            value={stagger}
             onValueChange={(next) => settings.set('stagger', next)}
             min={0}
             max={0.2}
@@ -89,16 +134,24 @@ export function InviteCardPage() {
           <DemoAction onClick={() => setRun(run + 1)}>Replay</DemoAction>
         </DemoSettings>
       }
-      docs={{ paths: ['src/components/ui/invite-card/'], usage, props: PROPS }}
+      docs={{ paths: ['src/components/ui/invite-card/', 'src/lib/colors.ts'], usage, props: PROPS }}
     >
-      <div className="flex w-full justify-center py-4">
-        <InviteCard
-          key={run}
-          {...INVITE}
-          avatar={DEFAULT_AVATAR}
-          picture={DEFAULT_PICTURE}
-          {...settings.values}
-        />
+      <div className="flex w-full flex-col items-center gap-10 py-4">
+        <InviteCard key={`${sample}-${run}`} {...card} stagger={stagger} />
+        <ul
+          aria-label="The same cards, small"
+          className="flex max-w-132 flex-wrap justify-center gap-3 sm:gap-4"
+        >
+          {SAMPLE_NAMES.map((name) => (
+            <li key={name}>
+              <InviteCard
+                size="mini"
+                {...INVITE_SAMPLES[name]}
+                className="shadow-md ring-1 shadow-foreground/10 ring-foreground/8"
+              />
+            </li>
+          ))}
+        </ul>
       </div>
     </DemoPage>
   )

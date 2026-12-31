@@ -8,6 +8,9 @@ export const FOLDER = { width: 240, height: 176 } as const
 export const FOLDER_PATH =
   'M20 .5H78C96 .5 97 17.5 116 17.5H220A19.5 19.5 0 0 1 239.5 37V156A19.5 19.5 0 0 1 220 175.5H20A19.5 19.5 0 0 1 .5 156V20A19.5 19.5 0 0 1 20 .5Z'
 
+/** The folder in a compact row: 60 x 44 px. */
+export const COMPACT_SCALE = 0.25
+
 /** Where the front starts, in px from the top of the folder. */
 export const FRONT_TOP = { new: 100, naming: 54, folder: 80 } as const
 /** How far the front gives way and the works come up under a pointer, in px. */
@@ -28,8 +31,8 @@ export const WORK_SPOTS = {
     { x: 36, y: 22, rotate: 3 },
   ],
   3: [
-    { x: -60, y: 33, rotate: -7 },
-    { x: 60, y: 31, rotate: 7 },
+    { x: -52, y: 33, rotate: -6 },
+    { x: 52, y: 31, rotate: 6 },
     { x: 0, y: 22, rotate: -1 },
   ],
 } as const

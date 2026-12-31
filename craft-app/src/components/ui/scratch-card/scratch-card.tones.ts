@@ -1,4 +1,4 @@
-import { PALETTE, contrast, type PaletteColor } from '@/lib/colors'
+import { PALETTE, contrast, mixColors, mixUntilReadable, type PaletteColor } from '@/lib/colors'
 
 /** Light, ground and shade of the card, and the colour of what is written on it. */
 type Tone = { light: string; base: string; shade: string; text: string }
@@ -9,38 +9,22 @@ const READABLE = 4.5
 /** From here on a colour takes white print; a brighter one takes ink. */
 const TAKES_WHITE = 3.4
 
-const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16)
-
-/** `share` of the way from one `#rrggbb` colour to another. */
-const mix = (from: string, to: string, share: number) =>
-  `#${[1, 3, 5]
-    .map((at) => Math.round(channel(from, at) + (channel(to, at) - channel(from, at)) * share))
-    .map((value) => value.toString(16).padStart(2, '0'))
-    .join('')}`
-
-/** Moves `color` towards `target`, step by step, until `text` can be read on it. */
-function untilReadable(color: string, target: string, text: string) {
-  let share = 0
-  while (contrast(mix(color, target, share), text) < READABLE && share < 1) share += 0.02
-  return mix(color, target, share)
-}
-
 /** Turns one palette colour into a card. White print darkens the card, ink print keeps it bright. */
 function toTone(color: string): Tone {
   if (contrast(color, WHITE) >= TAKES_WHITE) {
-    const lifted = mix(color, WHITE, 0.12)
+    const lifted = mixColors(color, WHITE, 0.12)
     // a lifted colour that has to be darkened again would turn dull
     const light =
-      contrast(lifted, WHITE) >= READABLE ? lifted : untilReadable(color, '#000000', WHITE)
+      contrast(lifted, WHITE) >= READABLE ? lifted : mixUntilReadable(color, '#000000', WHITE)
     return {
       light,
-      base: mix(light, '#000000', 0.1),
-      shade: mix(light, '#000000', 0.45),
+      base: mixColors(light, '#000000', 0.1),
+      shade: mixColors(light, '#000000', 0.45),
       text: WHITE,
     }
   }
-  const shade = untilReadable(mix(color, '#000000', 0.2), WHITE, PALETTE.ink)
-  return { light: mix(color, WHITE, 0.28), base: color, shade, text: PALETTE.ink }
+  const shade = mixUntilReadable(mixColors(color, '#000000', 0.2), WHITE, PALETTE.ink)
+  return { light: mixColors(color, WHITE, 0.28), base: color, shade, text: PALETTE.ink }
 }
 
 /** The card's own five, mixed by hand. Its green and blue are deeper than those of the palette. */

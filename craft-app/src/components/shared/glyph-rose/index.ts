@@ -1,0 +1,1 @@
+export { GlyphRosePage } from './page'

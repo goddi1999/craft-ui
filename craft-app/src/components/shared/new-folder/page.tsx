@@ -1,30 +1,89 @@
 import { useEffect, useRef, useState } from 'react'
 
 import {
+  DemoControlGroup,
   DemoSettings,
+  DemoSwatches,
   DemoSwitch,
   DemoTextField,
   useDemoSettings,
 } from '@/components/shared/demo-controls'
 import { toUsageSnippet, type DemoPropDoc } from '@/components/shared/demo-docs'
 import { DemoPage } from '@/components/shared/demo-page'
-import { NewFolder, type FolderData } from '@/components/ui/new-folder'
+import { INVITE_SAMPLES } from '@/components/shared/invite-card'
+import {
+  FOLDER_TONES,
+  NewFolder,
+  type FolderColor,
+  type NewFolderSize,
+} from '@/components/ui/new-folder'
 
-import { toWork } from './new-folder.art'
+import { FolderContents, type CardFolder } from './FolderContents'
 
-const START: FolderData[] = [
-  { id: 'rooms', name: 'Rooms', works: [toWork('chair', 5), toWork('plant', 4)] },
+const COLOR_NAMES = Object.keys(FOLDER_TONES) as FolderColor[]
+const SWATCHES = Object.fromEntries(
+  COLOR_NAMES.map((name) => [name, FOLDER_TONES[name].front]),
+) as Record<FolderColor, string>
+/** What new folders are, one after another, while every folder has its own colour. */
+const RUN: readonly FolderColor[] = ['purple', 'amber', 'rose', 'turquoise', 'navy', 'lime', 'plum']
+
+const { event, pdf, doc, sheet, slides, photos, voice, note } = INVITE_SAMPLES
+
+const START: CardFolder[] = [
+  {
+    id: 'studio',
+    name: 'Studio papers',
+    color: 'blue',
+    works: [
+      { id: 'sheet', card: sheet },
+      { id: 'slides', card: slides },
+      { id: 'pdf', card: pdf },
+    ],
+  },
+  {
+    id: 'vietnam',
+    name: 'Vietnam',
+    color: 'coral',
+    works: [
+      { id: 'doc', card: doc },
+      { id: 'event', card: event },
+      { id: 'photos', card: photos },
+    ],
+  },
+  {
+    id: 'band',
+    name: 'Band',
+    color: 'green',
+    works: [
+      { id: 'note', card: note },
+      { id: 'voice', card: voice },
+    ],
+  },
+]
+/** What arrives in a new folder, and when, in ms. */
+const ARRIVALS = [
+  { card: photos, delay: 900 },
+  { card: note, delay: 1700 },
+  { card: pdf, delay: 2500 },
 ]
 
-const DEFAULTS = { label: 'New collection', fillsItself: true }
-/** When the first works arrive in a new folder, in ms. */
-const ARRIVALS = [900, 1700, 2500]
+const SIZES: readonly NewFolderSize[] = ['default', 'compact']
+const SIZE_LABELS: Record<NewFolderSize, string> = { default: 'Default', compact: 'Compact' }
+
+const DEFAULTS = {
+  size: 'default' as NewFolderSize,
+  color: 'paper' as FolderColor,
+  mixed: true,
+  label: 'New collection',
+  fillsItself: true,
+}
 
 const PROPS: DemoPropDoc[] = [
   {
     name: 'folders',
     type: 'FolderData[]',
-    description: 'The folders in order: `{ id, name, works: { id, art }[] }`.',
+    description:
+      'The folders in order: `{ id, name, color?, works }`. A work is `{ id, card }` with the content of an Invite Card, or `{ id, art }` with a picture of your own.',
   },
   {
     name: 'onCreate',
@@ -35,6 +94,18 @@ const PROPS: DemoPropDoc[] = [
     name: 'onOpen',
     type: '(folder: FolderData) => void',
     description: 'Makes the folders pressable.',
+  },
+  {
+    name: 'size',
+    type: "'default' | 'compact'",
+    default: "'default'",
+    description: 'Compact is a list of slim rows, for a sidebar or a menu.',
+  },
+  {
+    name: 'color',
+    type: 'FolderColor',
+    default: "'paper'",
+    description: `The colour of folders without one of their own, and of the next one. One of ${COLOR_NAMES.length}: ${COLOR_NAMES.join(', ')}.`,
   },
   {
     name: 'label',
@@ -59,9 +130,9 @@ const PROPS: DemoPropDoc[] = [
 
 export function NewFolderPage() {
   const settings = useDemoSettings(DEFAULTS)
-  const { label, fillsItself } = settings.values
+  const { size, color, mixed, label, fillsItself } = settings.values
   const [folders, setFolders] = useState(START)
-  const nextArt = useRef(0)
+  const [openId, setOpenId] = useState<string | null>(null)
   const timers = useRef<number[]>([])
 
   useEffect(() => {
@@ -69,23 +140,23 @@ export function NewFolderPage() {
     return () => running.forEach((timer) => window.clearTimeout(timer))
   }, [])
 
-  const addWork = (folderId: string) => {
-    const art = nextArt.current++
-    setFolders((current) =>
-      current.map((folder) =>
-        folder.id === folderId
-          ? { ...folder, works: [...folder.works, toWork(`work-${art}`, art)] }
-          : folder,
-      ),
-    )
-  }
+  const nextColor = mixed ? RUN[(folders.length - START.length) % RUN.length] : color
+  const shown = mixed ? folders : folders.map((folder) => ({ ...folder, color }))
+  const open = folders.find((folder) => folder.id === openId)
 
   const handleCreate = (name: string) => {
     const id = `folder-${folders.length}`
-    setFolders((current) => [...current, { id, name, works: [] }])
+    setFolders((current) => [...current, { id, name, color: nextColor, works: [] }])
     if (!fillsItself) return
-    ARRIVALS.forEach((delay) => {
-      timers.current.push(window.setTimeout(() => addWork(id), delay))
+    ARRIVALS.forEach(({ card, delay }, index) => {
+      const work = { id: `${id}-${index}`, card }
+      const arrive = () =>
+        setFolders((current) =>
+          current.map((folder) =>
+            folder.id === id ? { ...folder, works: [...folder.works, work] } : folder,
+          ),
+        )
+      timers.current.push(window.setTimeout(arrive, delay))
     })
   }
 
@@ -93,9 +164,31 @@ export function NewFolderPage() {
     <DemoPage
       eyebrow="ui / new-folder"
       title="New Folder"
-      description="The dashed outline is the folder that is about to exist. Press it and its front rises with a text field, press Create and the name slides to its place while the next outline steps in beside it."
+      description="The dashed outline is the folder that is about to exist. Press it and its front rises with a text field, press Create and the name slides to its place. Folders come in every colour of the palette, and PDFs, photos, notes and voice messages look out of them."
       settings={
         <DemoSettings onReset={settings.reset} canReset={settings.isDirty}>
+          <DemoControlGroup
+            title="Size"
+            options={SIZES}
+            value={size}
+            onChange={(next) => settings.set('size', next)}
+            format={(name) => SIZE_LABELS[name]}
+          />
+          <DemoSwatches
+            label="Colour"
+            colors={SWATCHES}
+            separatorBefore="ink"
+            value={mixed ? undefined : color}
+            onChange={(next) => {
+              settings.set('color', next)
+              settings.set('mixed', false)
+            }}
+          />
+          <DemoSwitch
+            label="Each its own colour"
+            checked={mixed}
+            onCheckedChange={(next) => settings.set('mixed', next)}
+          />
           <DemoTextField
             label="Label"
             value={label}
@@ -110,16 +203,23 @@ export function NewFolderPage() {
         </DemoSettings>
       }
       docs={{
-        paths: ['src/components/ui/new-folder/'],
+        paths: [
+          'src/components/ui/new-folder/',
+          'src/components/ui/invite-card/',
+          'src/lib/colors.ts',
+        ],
         usage: toUsageSnippet({
           component: 'NewFolder',
           from: '@/components/ui/new-folder',
           props: {
             folders: { expression: 'folders' },
             onCreate: { expression: 'addFolder' },
+            onOpen: { expression: 'openFolder' },
+            size,
+            color,
             label,
           },
-          defaults: { label: 'New collection' },
+          defaults: { size: DEFAULTS.size, color: DEFAULTS.color, label: DEFAULTS.label },
         }),
         props: PROPS,
       }}
@@ -127,14 +227,24 @@ export function NewFolderPage() {
       <div className="flex w-full flex-col items-center gap-2 py-8">
         <NewFolder
           aria-label="Collections"
-          folders={folders}
+          folders={shown}
           onCreate={handleCreate}
-          onOpen={(folder) => addWork(folder.id)}
+          onOpen={({ id }) => setOpenId(id === openId ? null : id)}
+          size={size}
+          color={nextColor}
           label={label}
+          copy={{
+            count: (cards) => (cards === 0 ? 'Empty' : cards === 1 ? '1 card' : `${cards} cards`),
+          }}
+          className={size === 'default' ? 'sm:flex-wrap sm:justify-center' : 'mb-4'}
         />
-        <p className="px-6 text-center text-sm text-balance text-muted-foreground">
-          Name a collection. Press a folder to put one more work in.
-        </p>
+        {open ? (
+          <FolderContents key={open.id} folder={open} />
+        ) : (
+          <p className="px-6 text-center text-sm text-balance text-muted-foreground">
+            Name a collection, or press a folder to see its cards.
+          </p>
+        )}
       </div>
     </DemoPage>
   )

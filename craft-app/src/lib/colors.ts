@@ -220,3 +220,19 @@ export function contrast(a: string, b: string) {
 export function readableOn(background: string, least = 3) {
   return contrast('#ffffff', background) >= least ? '#ffffff' : PALETTE.ink
 }
+
+const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16)
+
+/** `share` of the way from one `#rrggbb` colour to another. */
+export const mixColors = (from: string, to: string, share: number) =>
+  `#${[1, 3, 5]
+    .map((at) => Math.round(channel(from, at) + (channel(to, at) - channel(from, at)) * share))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`
+
+/** Moves `color` towards `target`, step by step, until `other` has a contrast of `least` to it. */
+export function mixUntilReadable(color: string, target: string, other: string, least = 4.5) {
+  let share = 0
+  while (contrast(mixColors(color, target, share), other) < least && share < 1) share += 0.02
+  return mixColors(color, target, share)
+}

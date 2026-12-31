@@ -54,3 +54,22 @@ export function InvitePicture({ picture, delay, tilt = 0, className }: InvitePic
     />
   )
 }
+
+type InviteTokenProps = { delay: number; tilt?: number; className?: string; children: ReactNode }
+
+/** Anything else that stands in the sentence like a word: it lands with the same small bounce. */
+export function InviteToken({ delay, tilt = 0, className, children }: InviteTokenProps) {
+  const reduced = useReducedMotion() === true
+  const rest = `scale(1) rotate(${tilt}deg)`
+  return (
+    <motion.span
+      aria-hidden
+      className={cn('shrink-0', className)}
+      initial={{ opacity: 0, transform: reduced ? rest : `scale(0.6) rotate(${tilt * -2}deg)` }}
+      animate={{ opacity: 1, transform: rest }}
+      transition={{ ...POP, delay: delay + POP_LAG }}
+    >
+      {children}
+    </motion.span>
+  )
+}

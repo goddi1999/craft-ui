@@ -1,5 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 
+import { InviteCard } from '@/components/ui/invite-card'
+
 import { EASE_OUT, PEEK, RISE, WORK, WORK_SPOTS } from './new-folder.constants'
 import type { FolderWork } from './new-folder.types'
 
@@ -42,7 +44,7 @@ export function FolderWorks({ works, isPeeking }: FolderWorksProps) {
               zIndex: works.length - shown.length + index,
             }}
           >
-            {work.art}
+            {'card' in work ? <InviteCard size="mini" {...work.card} /> : work.art}
           </motion.div>
         )
       })}
