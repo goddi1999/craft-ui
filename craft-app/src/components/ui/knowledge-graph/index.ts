@@ -1,2 +1,7 @@
 export { KnowledgeGraph } from './KnowledgeGraph'
-export type { KnowledgeGraphNote, KnowledgeGraphProperty, KnowledgeGraphProps } from './knowledge-graph.types'
+export type {
+  KnowledgeGraphKind,
+  KnowledgeGraphNote,
+  KnowledgeGraphProperty,
+  KnowledgeGraphProps,
+} from './knowledge-graph.types'

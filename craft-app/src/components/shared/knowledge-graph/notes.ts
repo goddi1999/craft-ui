@@ -1,10 +1,25 @@
+import { BookOpen, FlaskConical, Newspaper, Target, TriangleAlert } from 'lucide-react'
+
 import type { KnowledgeGraphNote } from '@/components/ui/knowledge-graph'
+
+export const KIND_ICONS = {
+  Incidents: TriangleAlert,
+  Guides: BookOpen,
+  Stories: Newspaper,
+  Projects: FlaskConical,
+  Objectives: Target,
+}
+
+export type NoteKind = keyof typeof KIND_ICONS
+
+export const KIND_NAMES = Object.keys(KIND_ICONS) as NoteKind[]
 
 // a made-up mission team's notes: incidents, runbooks, projects and objectives that link up
 export const NOTES: KnowledgeGraphNote[] = [
   {
     id: 'drill',
     title: 'Relay Outage Drill',
+    kind: 'Incidents',
     tag: 'graph.notes',
     properties: [
       { label: 'Date', value: '2026-01-26' },
@@ -22,6 +37,7 @@ export const NOTES: KnowledgeGraphNote[] = [
   {
     id: 'library',
     title: 'Incident Library Index',
+    kind: 'Guides',
     properties: [{ label: 'Type', value: 'Index' }],
     summary: 'Every incident write-up in one place, grouped by system and severity.',
     links: ['ion-drive', 'thermal', 'propulsion', 'runbook'],
@@ -29,6 +45,7 @@ export const NOTES: KnowledgeGraphNote[] = [
   {
     id: 'cross-mission',
     title: 'Cross-Mission Story: From Incident to Policy',
+    kind: 'Stories',
     properties: [
       { label: 'Date', value: '2026-02-04' },
       { label: 'Type', value: 'Essay' },
@@ -39,6 +56,7 @@ export const NOTES: KnowledgeGraphNote[] = [
   {
     id: 'thermal',
     title: 'Thermal Shield Investigation Report',
+    kind: 'Incidents',
     tag: 'graph.reports',
     properties: [
       { label: 'Date', value: '2026-01-19' },
@@ -47,7 +65,11 @@ export const NOTES: KnowledgeGraphNote[] = [
     ],
     heading: 'Shield temperature spike during burn',
     summary: 'Sensors read a 40° jump on the aft panels for nine seconds before the burn was cut.',
-    bullets: ['Root cause: a stuck coolant valve', 'Fix: valve swap and a new pre-burn check', 'Follow-up review in March'],
+    bullets: [
+      'Root cause: a stuck coolant valve',
+      'Fix: valve swap and a new pre-burn check',
+      'Follow-up review in March',
+    ],
     links: ['ion-drive', 'propulsion', 'control', 'risk', 'runbook'],
   },
   {
@@ -78,6 +100,7 @@ export const NOTES: KnowledgeGraphNote[] = [
   {
     id: 'playbooks',
     title: 'Standard Incident Playbooks',
+    kind: 'Guides',
     properties: [{ label: 'Type', value: 'Guide' }],
     summary: 'One playbook per failure mode, written so a new crew member can follow it alone.',
     links: ['runbook'],
@@ -93,7 +116,11 @@ export const NOTES: KnowledgeGraphNote[] = [
     ],
     heading: 'What it is',
     summary: 'The shared map of notes, people and systems that the control room works from.',
-    bullets: ['Links every report to the systems it touches', 'Shows who owns what', 'Feeds the morning briefing'],
+    bullets: [
+      'Links every report to the systems it touches',
+      'Shows who owns what',
+      'Feeds the morning briefing',
+    ],
     links: ['risk', 'runbook', 'briefing', 'telemetry', 'comms', 'ground'],
   },
   {
@@ -110,6 +137,7 @@ export const NOTES: KnowledgeGraphNote[] = [
   {
     id: 'runbook',
     title: 'Mission Control Graph Runbook',
+    kind: 'Guides',
     tag: 'graph.runbooks',
     properties: [
       { label: 'Date', value: '2026-01-26' },
@@ -117,12 +145,17 @@ export const NOTES: KnowledgeGraphNote[] = [
     ],
     heading: 'Daily checks',
     summary: 'Step-by-step checks the duty lead runs at the start of each shift.',
-    bullets: ['Start at an incident note', 'Expand two links to find nearby work', 'Log anything that looks orphaned'],
+    bullets: [
+      'Start at an incident note',
+      'Expand two links to find nearby work',
+      'Log anything that looks orphaned',
+    ],
     links: ['briefing'],
   },
   {
     id: 'briefing',
     title: 'Morning Briefing Template',
+    kind: 'Guides',
     properties: [{ label: 'Type', value: 'Template' }],
     summary: 'Five headings, read aloud at 08:00: weather, burns, incidents, people, asks.',
     links: ['comms'],
@@ -130,6 +163,7 @@ export const NOTES: KnowledgeGraphNote[] = [
   {
     id: 'telemetry',
     title: 'Telemetry Gap Postmortem',
+    kind: 'Incidents',
     properties: [
       { label: 'Date', value: '2026-02-11' },
       { label: 'Type', value: 'Postmortem' },
