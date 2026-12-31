@@ -5,8 +5,16 @@ import type { VoiceSandGrain } from '@/components/ui/voice-sand'
 
 import { HALF_STAGE, LENGTH, type Plan, SAND } from './logo-blueprint.constants'
 import { lightAt, type Pose, sidePath } from './logo-blueprint.motion'
-import { createBrush, createSand, flightAt, leftAt, pileAt, windsOf } from './logo-blueprint.sand'
-import type { BlueprintLogo, BlueprintSandColor } from './logo-blueprint.types'
+import {
+  createBrush,
+  createSand,
+  flightAt,
+  leftAt,
+  pileAt,
+  type SandInk,
+  windsOf,
+} from './logo-blueprint.sand'
+import type { BlueprintLogo } from './logo-blueprint.types'
 
 type SandLayerProps = {
   logo: BlueprintLogo
@@ -15,14 +23,14 @@ type SandLayerProps = {
   /** Size of the mark and of the word while each is filled. */
   scales: { mark: number; word: number }
   grain: VoiceSandGrain
-  color: BlueprintSandColor
+  ink: SandInk
 }
 
 /**
  * A pile of sand whose grains fly into the outlines and fill them from the foot up. The pile loses
  * what the letters gain. It lies over the film as a canvas: that many grains are too much for SVG.
  */
-export function SandLayer({ logo, plan, pose, scales, grain, color }: SandLayerProps) {
+export function SandLayer({ logo, plan, pose, scales, grain, ink }: SandLayerProps) {
   const { mark, word } = plan
   // a few thousand grains: worked out once, not with every change of a switch
   const grains = useMemo(
@@ -50,7 +58,7 @@ export function SandLayer({ logo, plan, pose, scales, grain, color }: SandLayerP
     const scale = width / HALF_STAGE.width
     context.setTransform(scale, 0, 0, scale, 0, 0)
     context.clearRect(0, 0, HALF_STAGE.width, HALF_STAGE.height)
-    const paint = createBrush(context, grain, color, frame)
+    const paint = createBrush(context, grain, ink, frame)
 
     const left = leftAt(grains, frame)
     const winds = windsOf(word ? [mark, word] : [mark])

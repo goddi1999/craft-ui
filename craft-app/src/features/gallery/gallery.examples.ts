@@ -14,6 +14,7 @@ import {
   TextDnaPage,
   LogoGatePage,
   LogoBlueprintPage,
+  EvenLearnLogoPage,
   ShotListPage,
   SlowShutterPage,
   GlowDashboardPage,
@@ -438,11 +439,21 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     page: SlowShutterPage,
   },
   {
+    slug: 'evenlearn-logo',
+    addedAt: '2026-12-31T21:00',
+    title: 'EvenLearn Logo',
+    description:
+      'The EvenLearn logo as a construction drawing, with helper lines, without them, or solid. It stands still or draws itself, first the E and then the name, and follows light and dark mode.',
+    tech: 'React · SVG · CSS',
+    categories: ['animation', 'effects'],
+    page: EvenLearnLogoPage,
+  },
+  {
     slug: 'logo-blueprint',
     addedAt: '2026-12-31T20:00',
     title: 'Logo Blueprint',
     description:
-      'How a logo is constructed: helper lines run out, a pen draws each outline and sets its points, and a bar of light fills it, or a pile of sand builds it grain by grain. Plays the mark, the whole name, or one after the other.',
+      'How a logo is constructed: helper lines run out, a pen draws each outline and sets its points, and a bar of light fills it, or a pile of sand builds it grain by grain. Plays the mark, the whole name, or one after the other, in black and white or in the Renaissance colours, light and dark.',
     tech: 'React · SVG',
     categories: ['animation', 'effects'],
     page: LogoBlueprintPage,

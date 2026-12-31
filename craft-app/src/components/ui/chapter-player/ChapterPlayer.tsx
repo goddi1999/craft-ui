@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -25,9 +25,14 @@ export function ChapterPlayer({
   loop = true,
   navigation = 'buttons',
   tapToPause = true,
+  pauseMark = 'center',
   color = 'neutral',
   label = 'Chapter player',
   onChapterChange,
+  onTimeChange,
+  speed = 1,
+  active: isActive = true,
+  still = 0,
   className,
   ...props
 }: ChapterPlayerProps) {
@@ -53,6 +58,7 @@ export function ChapterPlayer({
   const onFrame = (time: number) => {
     const progress = duration > 0 ? Math.min(time / duration, 1) : 0
     if (playhead.current) playhead.current.style.transform = `translateX(${progress * 100}%)`
+    onTimeChange?.(time)
 
     const index = chapterAt(starts, time)
     if (index !== activeRef.current) {
@@ -79,8 +85,17 @@ export function ChapterPlayer({
     autoPlay: autoPlay && !reduced,
     videoRef: video,
     hasVideo,
+    speed,
+    active: isActive,
     onFrame,
   })
+
+  const rest = useEffectEvent(() => {
+    if (still > 0) clock.seek(still)
+  })
+  useEffect(() => {
+    if (reduced) rest()
+  }, [reduced])
 
   const scene = sorted[active]
 
@@ -138,7 +153,7 @@ export function ChapterPlayer({
           aria-label={clock.playing ? 'Pause' : 'Play'}
           className="absolute inset-0 cursor-pointer rounded-2xl outline-none [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         >
-          <PauseMark playing={clock.playing} />
+          <PauseMark playing={clock.playing} place={pauseMark} />
         </button>
         )}
       </div>

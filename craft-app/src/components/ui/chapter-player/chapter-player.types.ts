@@ -7,6 +7,9 @@ export type ChapterPlayerColor = (typeof CHAPTER_COLORS)[number]
 /** `buttons`: a row of chapter buttons. `stepper`: a progress stepper with the chapter titles. */
 export type ChapterPlayerNavigation = 'buttons' | 'stepper'
 
+/** Where the play mark stands while paused. In the `corner` it leaves the picture free. */
+export type PauseMarkPlace = 'center' | 'corner'
+
 export type Chapter = {
   /** Chapter name, e.g. `Typography`. */
   label: string
@@ -46,9 +49,22 @@ export type ChapterPlayerProps = Omit<ComponentProps<'div'>, 'children' | 'color
   navigation?: ChapterPlayerNavigation
   /** Tapping the stage pauses and resumes. Turn off when the stage holds links or controls. @default true */
   tapToPause?: boolean
+  /** @default 'center' */
+  pauseMark?: PauseMarkPlace
   /** Theme accent for the current chapter and the progress bars; `neutral` keeps the default foreground. @default 'neutral' */
   color?: ChapterPlayerColor
   /** Accessible name for the player. @default 'Chapter player' */
   label?: string
   onChapterChange?: (index: number) => void
+  /**
+   * Runs on every frame with the time in seconds, for a stage that draws itself. Write to the
+   * DOM or a canvas here, not to state.
+   */
+  onTimeChange?: (time: number) => void
+  /** 1 is normal speed. Not for `src`. @default 1 */
+  speed?: number
+  /** Time only runs while this is true, e.g. while the player is on screen. Not for `src`. @default true */
+  active?: boolean
+  /** The second to stand at for viewers who prefer reduced motion. @default 0 */
+  still?: number
 }

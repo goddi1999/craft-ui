@@ -159,6 +159,73 @@ export const BLUEPRINT_THEMES = {
 export type BlueprintTheme = keyof typeof BLUEPRINT_THEMES
 
 /**
+ * Renaissance: oil paint, gilded frames and washed cloth. The plain colours by name, each measured
+ * from a picture of clothes hung in a painting gallery.
+ */
+export const RENAISSANCE_COLORS = {
+  oxblood: '#52000d',
+  cardinal: '#700000',
+  velvet: '#451416',
+  gilt: '#927b53',
+  vellum: '#c9bba6',
+  marble: '#fbfbf9',
+  fresco: '#919eab',
+  lapis: '#2e314b',
+  cypress: '#222a1f',
+  walnut: '#553725',
+  umber: '#2f190c',
+  sable: '#13100f',
+} as const
+
+export type RenaissanceColor = keyof typeof RENAISSANCE_COLORS
+
+/**
+ * The three Renaissance hues from light to dark, for surfaces, text and lines. One OKLCH hue each:
+ * oxblood 21, gilt 81, and marble, a grey with a little vellum in it.
+ */
+export const RENAISSANCE_RAMPS = {
+  oxblood: {
+    50: '#fff2f1',
+    100: '#fee0de',
+    200: '#fec3c1',
+    300: '#fe9b98',
+    400: '#ee7374',
+    500: '#d5575a',
+    600: '#b33e43',
+    700: '#922c32',
+    800: '#6f2024',
+    900: '#4b1114',
+    950: '#2d0608',
+  },
+  gilt: {
+    50: '#faf4eb',
+    100: '#f1e6d4',
+    200: '#e5d2b0',
+    300: '#d3b686',
+    400: '#ba995f',
+    500: '#a28043',
+    600: '#85662c',
+    700: '#6b501d',
+    800: '#513c13',
+    900: '#352608',
+    950: '#1e1403',
+  },
+  marble: {
+    50: '#f9f4ee',
+    100: '#ece7df',
+    200: '#dad3ca',
+    300: '#c1b9ae',
+    400: '#a59d91',
+    500: '#8d8579',
+    600: '#726b5f',
+    700: '#5b544a',
+    800: '#453f36',
+    900: '#2d2821',
+    950: '#191510',
+  },
+} as const
+
+/**
  * Paints for modelled products: the main surface of each finish. They are quieter than the
  * palette, which is why `coral` here is not the palette's coral. A product adds its own trims.
  */

@@ -1,12 +1,22 @@
 import { between, easeInOut, easeOut, lerp, MONO_GLYPHS, round } from '@/components/ui/text-dna'
-import { mixColors } from '@/lib/colors'
+import { mixColors, mixUntilReadable, PALETTE, type PaletteColor } from '@/lib/colors'
 
+import { INKS } from './hello-film.constants'
 import type { Edges } from './hello-film.types'
 
 export { between, easeInOut, easeOut, lerp, round }
 
+/** The accent on black, lifted until it reads, and as a thin line on paper. */
+export function accentsOf(color: PaletteColor) {
+  const accent = mixUntilReadable(PALETTE[color], '#ffffff', INKS.black, 5)
+  return { accent, accentLine: mixColors(accent, INKS.paper, 0.6) }
+}
+
 /** Writes an attribute only if it changed, so what stands still costs nothing. */
-export function write(element: Element | null | undefined, values: Record<string, string | number>) {
+export function write(
+  element: Element | null | undefined,
+  values: Record<string, string | number>,
+) {
   if (!element) return
   for (const [name, value] of Object.entries(values)) {
     const next = String(typeof value === 'number' ? round(value) : value)
@@ -28,7 +38,10 @@ export function writeEdges(rect: Element | null, [left, top, right, bottom]: Edg
 }
 
 /** A colour that runs through key colours. */
-export function colorAt(frame: number, stops: readonly (readonly [frame: number, color: string])[]) {
+export function colorAt(
+  frame: number,
+  stops: readonly (readonly [frame: number, color: string])[],
+) {
   const next = stops.findIndex(([at]) => at > frame)
   if (next === 0) return stops[0][1]
   if (next < 0) return stops[stops.length - 1][1]
@@ -40,7 +53,10 @@ const PAIR = /(-?[\d.]+) (-?[\d.]+)/g
 
 /** Moves and scales a path whose numbers all come in x y pairs. */
 export const placePath = (path: string, x: number, y: number, scale: number) =>
-  path.replace(PAIR, (_, px, py) => `${round(x + Number(px) * scale)} ${round(y + Number(py) * scale)}`)
+  path.replace(
+    PAIR,
+    (_, px, py) => `${round(x + Number(px) * scale)} ${round(y + Number(py) * scale)}`,
+  )
 
 type TypeOptions = { size: number; x?: number; y?: number; align?: 'start' | 'middle' | 'end' }
 

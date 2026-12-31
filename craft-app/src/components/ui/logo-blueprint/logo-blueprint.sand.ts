@@ -1,7 +1,9 @@
 import { SAND_GLYPHS, SANDS, type VoiceSandGrain } from '@/components/ui/voice-sand'
+import { mixUntilReadable } from '@/lib/colors'
 import { clamp, dice } from '@/lib/film'
 
 import { HALF_STAGE, type Pass, SAND } from './logo-blueprint.constants'
+import type { LogoRoles } from './logo-blueprint.themes'
 import type { BlueprintSandColor } from './logo-blueprint.types'
 
 type Size = { width: number; height: number }
@@ -148,15 +150,31 @@ const noise = (x: number, y: number, seed: number) => {
   return wave - Math.floor(wave)
 }
 
+type Channels = readonly number[]
+export type SandInk = { top: Channels; foot: Channels }
+
+const toHex = (channels: Channels) =>
+  `#${channels.map((value) => value.toString(16).padStart(2, '0')).join('')}`
+const toChannels = (hex: string): Channels =>
+  [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16))
+
+/** The sand for a theme: its own, or one of `VoiceSand` moved towards the logo until it reads. */
+export function sandInkOf(color: BlueprintSandColor, roles: LogoRoles): SandInk {
+  if (color === 'theme')
+    return { top: toChannels(roles.sand.top), foot: toChannels(roles.sand.foot) }
+  const readable = (channels: Channels) =>
+    toChannels(mixUntilReadable(toHex(channels), roles.shape, roles.ground, 3))
+  return { top: readable(SANDS[color].top), foot: readable(SANDS[color].foot) }
+}
+
 /** Paints grains in the look of `VoiceSand`: characters, round dots or square tiles. */
 export function createBrush(
   context: CanvasRenderingContext2D,
   grain: VoiceSandGrain,
-  color: BlueprintSandColor,
+  { top, foot }: SandInk,
   frame: number,
 ) {
   const cell = SAND.cell[grain]
-  const { top, foot } = SANDS[color]
   context.font = `600 ${cell.y * 1.02}px ui-monospace, SFMono-Regular, Menlo, monospace`
   context.textAlign = 'center'
   context.textBaseline = 'middle'

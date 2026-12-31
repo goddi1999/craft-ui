@@ -4,6 +4,8 @@ import type { PaletteColor } from '@/lib/colors'
 
 export type Draw = (frame: number) => void
 
+export type FilmStageHandle = { show: Draw }
+
 /** Left, top, right, bottom. */
 export type Edges = readonly [left: number, top: number, right: number, bottom: number]
 

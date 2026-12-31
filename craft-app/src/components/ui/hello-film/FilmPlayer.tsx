@@ -1,14 +1,14 @@
 import { Pause, Play } from 'lucide-react'
 import { useInView, useReducedMotion } from 'motion/react'
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
+import { useEffect, useEffectEvent, useRef } from 'react'
 
 import { usePlayhead } from '@/hooks'
-import { mixColors, mixUntilReadable, PALETTE } from '@/lib/colors'
 import { cn } from '@/lib/utils'
 
-import { FilmContext } from './film-context'
-import { DEFAULT_ACCENT, FILM_END, FPS, INKS, STAGE } from './hello-film.constants'
-import type { Draw, FilmPlayerProps } from './hello-film.types'
+import { FilmStage } from './FilmStage'
+import { DEFAULT_ACCENT, FILM_END, FPS } from './hello-film.constants'
+import type { FilmPlayerProps, FilmStageHandle } from './hello-film.types'
+import { accentsOf } from './hello-film.utils'
 
 /**
  * The stage and its clock. The parts inside draw themselves for a given frame, so the slider can go
@@ -19,7 +19,7 @@ export function FilmPlayer({
   from = 0,
   to = FILM_END,
   still = to - 1,
-  crop = [0, 0, STAGE.width, STAGE.height],
+  crop,
   accent = DEFAULT_ACCENT,
   autoPlay = true,
   loop = false,
@@ -33,14 +33,14 @@ export function FilmPlayer({
 }: FilmPlayerProps) {
   const root = useRef<HTMLElement>(null)
   const slider = useRef<HTMLInputElement>(null)
-  const draws = useRef(new Set<Draw>())
+  const stage = useRef<FilmStageHandle>(null)
   const frame = useRef(from)
   const reduced = useReducedMotion() === true
   const inView = useInView(root, { amount: 0.3 })
 
   const show = (time: number) => {
     frame.current = from + time * FPS
-    for (const draw of draws.current) draw(frame.current)
+    stage.current?.show(frame.current)
     if (slider.current) {
       slider.current.value = String(Math.round(frame.current))
       slider.current.setAttribute('aria-valuetext', `${(frame.current / FPS).toFixed(1)} seconds`)
@@ -54,16 +54,6 @@ export function FilmPlayer({
     speed,
     onFrame: show,
   })
-
-  const add = useCallback((draw: Draw) => {
-    draws.current.add(draw)
-    draw(frame.current)
-    return () => void draws.current.delete(draw)
-  }, [])
-  const film = useMemo(() => {
-    const onBlack = mixUntilReadable(PALETTE[accent], '#ffffff', INKS.black, 5)
-    return { add, accent: onBlack, accentLine: mixColors(onBlack, INKS.paper, 0.6) }
-  }, [add, accent])
 
   const showFirst = useEffectEvent(() => {
     show(clock.move((time) => (reduced && time === 0 ? (still - from) / FPS : time)))
@@ -97,20 +87,16 @@ export function FilmPlayer({
       )}
       {...props}
     >
-      <FilmContext value={film}>
-        <div className="relative">
-          <svg
-            role="img"
-            aria-label={label}
-            viewBox={crop.join(' ')}
-            className="block w-full"
-            style={{ aspectRatio: `${crop[2]} / ${crop[3]}`, background: INKS.black }}
-          >
-            {children}
-          </svg>
-          {overlay}
-        </div>
-      </FilmContext>
+      <FilmStage
+        ref={stage}
+        label={label}
+        from={from}
+        crop={crop}
+        accent={accent}
+        overlay={overlay}
+      >
+        {children}
+      </FilmStage>
       <figcaption className="flex items-center gap-3 border-t border-white/12 px-3 py-2">
         {playButton}
         {isBar ? (
@@ -127,7 +113,7 @@ export function FilmPlayer({
               clock.seek(time)
               show(time)
             }}
-            style={{ accentColor: film.accent }}
+            style={{ accentColor: accentsOf(accent).accent }}
             className="h-10 min-w-0 flex-1 cursor-pointer rounded outline-none focus-visible:ring-2 focus-visible:ring-white"
           />
         ) : (

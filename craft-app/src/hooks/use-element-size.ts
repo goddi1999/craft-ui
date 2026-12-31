@@ -4,7 +4,7 @@ export type ElementSize = { width: number; height: number };
 
 /** Live content-box size of an element, via ResizeObserver. `null` until measured. */
 export function useElementSize(
-  ref: RefObject<HTMLElement | null>,
+  ref: RefObject<Element | null>,
 ): ElementSize | null {
   const [size, setSize] = useState<ElementSize | null>(null);
 

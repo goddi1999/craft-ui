@@ -1,0 +1,73 @@
+/*
+ * The styles below are the finished logo. Animations only play towards them, so without motion
+ * the logo is simply there.
+ */
+@keyframes evenlearn-logo-draw {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+}
+
+@keyframes evenlearn-logo-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes evenlearn-logo-fade-out {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes evenlearn-logo-point-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes evenlearn-logo-slide {
+  from {
+    transform: translateX(var(--evenlearn-logo-from));
+  }
+}
+
+[data-slot='evenlearn-logo'] [data-play] {
+  animation: var(--duration) var(--ease) var(--delay) both;
+  animation-play-state: paused;
+}
+
+[data-slot='evenlearn-logo'][data-playing] [data-play] {
+  animation-play-state: running;
+}
+
+[data-slot='evenlearn-logo'] [data-play='draw'] {
+  animation-name: evenlearn-logo-draw;
+  stroke-dasharray: 1.02 1.02;
+}
+
+[data-slot='evenlearn-logo'] [data-play='fade-in'] {
+  animation-name: evenlearn-logo-fade-in;
+}
+
+[data-slot='evenlearn-logo'] [data-play='fade-out'] {
+  animation-name: evenlearn-logo-fade-out;
+  opacity: 0;
+}
+
+[data-slot='evenlearn-logo'] [data-play='point-in'] {
+  animation-name: evenlearn-logo-point-in;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-slot='evenlearn-logo'] [data-play='slide'] {
+  animation-name: evenlearn-logo-slide;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='evenlearn-logo'] [data-play] {
+    animation: none;
+  }
+}
