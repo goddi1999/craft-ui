@@ -1,0 +1,1 @@
+export { CommandPalettePage } from './page'

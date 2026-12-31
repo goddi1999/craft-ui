@@ -1,0 +1,310 @@
+@layer components {
+  .command-palette {
+    --command-accent: var(--foreground);
+    --command-highlight: color-mix(in oklab, var(--command-accent) 12%, transparent);
+    --command-surface: color-mix(in oklab, var(--popover) 82%, transparent);
+    --command-edge: color-mix(in oklab, var(--foreground) 12%, transparent);
+
+    --item-size: 44px;
+    --bar-size: 56px;
+    --bar-gap: 8px;
+    --bar-width: min(32rem, 100%);
+    --panel-gap: 12px;
+    --panel-radius: 28px;
+
+    --glide: cubic-bezier(0.32, 0.72, 0, 1);
+    --settle: cubic-bezier(0.23, 1, 0.32, 1);
+
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
+  }
+
+  @media (min-width: 640px) {
+    .command-palette {
+      --item-size: 52px;
+      --bar-size: 64px;
+      --bar-gap: 12px;
+    }
+  }
+}
+
+/* The bubbles are the shape of the bar. While it arrives, a spring writes their size and place. */
+.command-palette [data-slot='command-palette-bubble'] {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: 100%;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--command-surface);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    0 0 0 1px var(--command-edge),
+    0 12px 32px -8px rgb(0 0 0 / 0.22);
+  transition: background-color 200ms ease;
+}
+
+/* On the move the two bubbles are one solid body with one outline, so no seam shows inside it. */
+.command-palette [data-moving] {
+  filter: drop-shadow(0 0 0.75px color-mix(in oklab, var(--foreground) 45%, transparent))
+    drop-shadow(0 12px 20px rgb(0 0 0 / 0.16));
+}
+
+.command-palette [data-moving] [data-slot='command-palette-bubble'] {
+  background: var(--popover);
+  backdrop-filter: none;
+  box-shadow: none;
+  transition: none;
+}
+
+/*
+ * The pill grows into the input and pushes the round button to the edge of the results. Width, not
+ * a scale: the round ends and the text must keep their shape.
+ */
+.command-palette [data-slot='command-palette-pill'] {
+  width: min(var(--items-width, 0px) + 12px, var(--bar-width) - var(--bar-size) - var(--bar-gap));
+  transition: width 280ms var(--glide);
+}
+
+.command-palette [data-searching] [data-slot='command-palette-pill'] {
+  width: calc(var(--bar-width) - var(--bar-size) - var(--bar-gap));
+  transition-duration: 320ms;
+}
+
+/* The items make room at once; the input comes in while the pill is still growing. */
+.command-palette :is([data-slot='command-palette-items'], [data-slot='command-palette-field']) {
+  transition:
+    opacity 180ms ease 90ms,
+    transform 280ms var(--glide),
+    filter 180ms ease 90ms;
+}
+
+.command-palette [data-searching] [data-slot='command-palette-items'],
+.command-palette
+  [data-slot='command-palette-row']:not([data-searching])
+  [data-slot='command-palette-field'] {
+  opacity: 0;
+  filter: blur(3px);
+  transition:
+    opacity 110ms ease,
+    transform 280ms var(--glide),
+    filter 110ms ease;
+}
+
+.command-palette [data-searching] [data-slot='command-palette-items'] {
+  transform: scale(0.94);
+}
+
+.command-palette
+  [data-slot='command-palette-row']:not([data-searching])
+  [data-slot='command-palette-field'] {
+  transform: translateX(12px);
+}
+
+.command-palette
+  [data-instant]
+  :is(
+    [data-slot='command-palette-pill'],
+    [data-slot='command-palette-items'],
+    [data-slot='command-palette-field']
+  ) {
+  transition: none;
+}
+
+.command-palette [data-part='button-bubble'] {
+  left: 0;
+  transform: none;
+}
+
+.command-palette [data-slot='command-palette-highlight'] {
+  opacity: 0;
+  transition:
+    transform 240ms var(--glide),
+    opacity 120ms ease;
+}
+
+.command-palette [data-slot='command-palette-highlight'][data-visible='true'] {
+  opacity: 1;
+}
+
+/* Every button answers the finger itself, before anything else happens. */
+.command-palette :is([data-slot='command-palette-item'], [data-slot='command-palette-action']) {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 120ms ease;
+}
+
+.command-palette :is([data-slot='command-palette-item'], [data-slot='command-palette-action']) svg {
+  transition:
+    scale 160ms var(--settle),
+    opacity 160ms ease,
+    filter 160ms ease;
+}
+
+.command-palette
+  :is([data-slot='command-palette-item'], [data-slot='command-palette-action']):active
+  svg {
+  scale: 0.86;
+  transition-duration: 80ms;
+}
+
+.command-palette [data-slot='command-palette-action']:active {
+  background: var(--command-highlight);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .command-palette
+    :is([data-slot='command-palette-item'], [data-slot='command-palette-action']):hover {
+    color: var(--command-accent);
+  }
+}
+
+/* The round button turns into the way out. */
+.command-palette [data-slot='command-palette-action'][data-open='false'] svg:last-child,
+.command-palette [data-slot='command-palette-action'][data-open='true'] svg:first-child {
+  opacity: 0;
+  scale: 0.6;
+  filter: blur(3px);
+}
+
+/* The shadow follows the shape of the panel, which a box-shadow under a clip-path cannot do. */
+.command-palette [data-slot='command-palette-shadow'] {
+  position: absolute;
+  z-index: 1;
+  bottom: calc(var(--bar-size) + var(--panel-gap));
+  width: min(32rem, calc(100% - 16px));
+  filter: drop-shadow(0 0 0.75px color-mix(in oklab, var(--foreground) 45%, transparent))
+    drop-shadow(0 14px 28px rgb(0 0 0 / 0.2));
+}
+
+/*
+ * Closed, the panel is a drop of the size of its button, right behind it. Open, it is the whole
+ * card. These are transitions, so a panel that is called back halfway turns round from there.
+ */
+.command-palette [data-slot='command-palette-panel'] {
+  height: var(--panel-height, 0px);
+  max-height: calc(100dvh - var(--bar-size) - 48px - var(--keyboard-inset, 0px));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  background: var(--popover);
+  clip-path: inset(0 0 0 0 round var(--panel-radius));
+  pointer-events: auto;
+  transition:
+    transform 300ms var(--glide),
+    clip-path 340ms var(--glide),
+    visibility 0s;
+}
+
+.command-palette [data-slot='command-palette-panel'][data-state='closed'] {
+  --half: calc(var(--bar-size) / 2);
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(
+    calc(100% - var(--bar-size)) calc(100% - var(--origin, 50%) - var(--half)) 0
+      calc(var(--origin, 50%) - var(--half)) round var(--half)
+  );
+  transform: translateY(calc(var(--bar-size) + var(--panel-gap)));
+  transition:
+    transform 260ms var(--glide) 40ms,
+    clip-path 260ms var(--glide),
+    visibility 0s linear 300ms;
+}
+
+.command-palette [data-slot='command-palette-panel']:is([data-idle], [data-instant]) {
+  transition: none;
+}
+
+.command-palette [data-slot='command-palette-panel'][data-switching] {
+  transition:
+    transform 300ms var(--glide),
+    clip-path 340ms var(--glide),
+    height 280ms var(--glide),
+    visibility 0s;
+}
+
+.command-palette [data-slot='command-palette-view'] {
+  transition: opacity 180ms ease 70ms;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.command-palette [data-state='closed'] > [data-slot='command-palette-view'] {
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+
+.command-palette [data-instant] > [data-slot='command-palette-view'] {
+  transition: none;
+}
+
+.command-palette [data-slot='command-palette-handle'] {
+  transition: opacity 140ms ease;
+  cursor: grab;
+}
+
+.command-palette [data-slot='command-palette-handle']:active {
+  cursor: grabbing;
+}
+
+.command-palette [data-slot='command-palette-handle'][data-hidden] {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .command-palette [data-slot='command-palette-pill'] {
+    transition: none;
+  }
+
+  .command-palette
+    [data-slot='command-palette-row']
+    :is([data-slot='command-palette-items'], [data-slot='command-palette-field']) {
+    transform: none;
+    filter: none;
+    transition: opacity 140ms ease;
+  }
+
+  .command-palette [data-slot='command-palette-panel'],
+  .command-palette [data-slot='command-palette-panel'][data-switching] {
+    transition:
+      opacity 140ms ease,
+      visibility 0s;
+  }
+
+  .command-palette [data-slot='command-palette-panel'][data-state='closed'] {
+    opacity: 0;
+    clip-path: inset(0 0 0 0 round var(--panel-radius));
+    transform: none;
+    transition:
+      opacity 140ms ease,
+      visibility 0s linear 140ms;
+  }
+
+  .command-palette [data-slot='command-palette-panel']:is([data-idle], [data-instant]) {
+    transition: none;
+  }
+
+  .command-palette [data-slot='command-palette-highlight'] {
+    transition: opacity 120ms ease;
+  }
+
+  .command-palette svg {
+    transition: opacity 120ms ease;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .command-palette [data-slot='command-palette-bubble'] {
+    background: var(--popover);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .command-palette {
+    --command-edge: var(--foreground);
+    --command-surface: var(--popover);
+  }
+}
