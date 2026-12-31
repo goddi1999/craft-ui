@@ -1,0 +1,1 @@
+export { HelloFilmPage } from './page'

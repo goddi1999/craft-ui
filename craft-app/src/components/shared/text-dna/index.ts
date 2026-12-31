@@ -1,0 +1,1 @@
+export { TextDnaPage } from './page'

@@ -10,6 +10,8 @@ import {
   PullToUnsendPage,
   EditTimelinePage,
   GlyphRosePage,
+  HelloFilmPage,
+  TextDnaPage,
   ShotListPage,
   SlowShutterPage,
   GlowDashboardPage,
@@ -432,6 +434,26 @@ export const GALLERY_EXAMPLES: GalleryExample[] = sortNewestFirst([
     tech: 'React · Canvas 2D',
     categories: ['media', 'effects'],
     page: SlowShutterPage,
+  },
+  {
+    slug: 'text-dna',
+    addedAt: '2026-12-31T12:30',
+    title: 'Text DNA',
+    description:
+      'Nine small blocks of moving text: caret, block typing, selection, missing-font boxes, morphing letters, a wheel of lines, construction guides, hanging text and manuscript cells. Each stands alone and is changed through its props.',
+    tech: 'React · CSS · SVG',
+    categories: ['animation', 'effects'],
+    page: TextDnaPage,
+  },
+  {
+    slug: 'hello-film',
+    addedAt: '2026-12-31T12:00',
+    title: 'Hello Film',
+    description:
+      'Ten seconds of motion design in SVG: a wall of code loses its letters, they bend into empty boxes, and the boxes come back as other languages. With every part on a stage of its own.',
+    tech: 'React · SVG',
+    categories: ['animation', 'effects'],
+    page: HelloFilmPage,
   },
   {
     slug: 'glyph-rose',
