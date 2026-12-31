@@ -3,6 +3,8 @@ export type {
   BlueprintFill,
   BlueprintLines,
   BlueprintLogo,
+  LogoMode,
+  LogoTheme,
   BlueprintSandColor,
   LogoBlueprintProps,
 } from './logo-blueprint.types'

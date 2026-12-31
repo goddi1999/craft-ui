@@ -106,8 +106,6 @@ function Stepper({
   return (
     <StepperContext.Provider value={contextValue}>
       <div
-        role="tablist"
-        aria-orientation={orientation}
         data-slot="stepper"
         className={cn('w-full', className)}
         data-orientation={orientation}
@@ -194,15 +192,11 @@ function StepperTrigger({
     if (btnRef.current) {
       registerTrigger(btnRef.current)
     }
-  }, [btnRef.current])
-
-  // Find our index among triggers for navigation
-  const myIdx = useMemo(
-    () => triggerNodes.findIndex((n: HTMLButtonElement) => n === btnRef.current),
-    [triggerNodes, btnRef.current],
-  )
+  }, [registerTrigger])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    // our place among the triggers
+    const myIdx = triggerNodes.indexOf(e.currentTarget)
     switch (e.key) {
       case 'ArrowRight':
       case 'ArrowDown':
@@ -314,11 +308,11 @@ function StepperSeparator({ className }: React.ComponentProps<'div'>) {
   )
 }
 
-function StepperTitle({ children, className }: React.ComponentProps<'h3'>) {
+function StepperTitle({ children, className }: React.ComponentProps<'div'>) {
   const { state } = useStepItem()
 
   return (
-    <h3
+    <div
       data-slot="stepper-title"
       data-state={state}
       className={cn(
@@ -327,7 +321,7 @@ function StepperTitle({ children, className }: React.ComponentProps<'h3'>) {
       )}
     >
       {children}
-    </h3>
+    </div>
   )
 }
 
@@ -348,11 +342,13 @@ function StepperDescription({ children, className }: React.ComponentProps<'div'>
   )
 }
 
-function StepperNav({ children, className }: React.ComponentProps<'nav'>) {
+function StepperNav({ children, className }: React.ComponentProps<'div'>) {
   const { activeStep, orientation } = useStepper()
 
   return (
-    <nav
+    <div
+      role="tablist"
+      aria-orientation={orientation}
       data-slot="stepper-nav"
       data-state={activeStep}
       data-orientation={orientation}
@@ -362,7 +358,7 @@ function StepperNav({ children, className }: React.ComponentProps<'nav'>) {
       )}
     >
       {children}
-    </nav>
+    </div>
   )
 }
 
@@ -395,6 +391,9 @@ function StepperContent({ value, forceMount, children, className }: StepperConte
 
   return (
     <div
+      role="tabpanel"
+      id={`stepper-panel-${value}`}
+      aria-labelledby={`stepper-tab-${value}`}
       data-slot="stepper-content"
       data-state={activeStep}
       className={cn('w-full', className, !isActive && forceMount && 'hidden')}

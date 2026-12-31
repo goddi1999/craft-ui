@@ -10,6 +10,9 @@ type ClockOptions = {
   /** When set, the video is the clock and this hook only mirrors it. */
   videoRef: RefObject<HTMLVideoElement | null>
   hasVideo: boolean
+  /** Without a video: how fast time runs, and whether it runs at all. */
+  speed: number
+  active: boolean
   /** Runs every frame with the current time; write to the DOM here, not to state. */
   onFrame: (time: number) => void
 }
@@ -24,6 +27,8 @@ export function useChapterClock({
   autoPlay,
   videoRef,
   hasVideo,
+  speed,
+  active,
   onFrame,
 }: ClockOptions) {
   const time = useRef(0)
@@ -38,7 +43,7 @@ export function useChapterClock({
 
   // the frame loop only runs while playing
   useEffect(() => {
-    if (!playing) return
+    if (!playing || (!hasVideo && !active)) return
     let raf = 0
     let last = performance.now()
 
@@ -47,7 +52,7 @@ export function useChapterClock({
       if (hasVideo) {
         if (video) time.current = video.currentTime
       } else {
-        const step = Math.min((now - last) / 1000, MAX_STEP)
+        const step = Math.min((now - last) / 1000, MAX_STEP) * speed
         let next = time.current + step
         if (next >= duration) {
           if (!loop) {
@@ -67,7 +72,7 @@ export function useChapterClock({
 
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [playing, duration, loop, hasVideo, videoRef, report])
+  }, [playing, duration, loop, hasVideo, speed, active, videoRef, report])
 
   // keep the video element in step with `playing`
   useEffect(() => {

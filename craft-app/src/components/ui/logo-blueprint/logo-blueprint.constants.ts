@@ -5,11 +5,12 @@ export const HALF_STAGE = { width: 960, height: 540 } as const
 /** The largest box a logo may fill. */
 export const FIT = { width: 740, height: 290 } as const
 
+/** The colours on the stage. `LogoBlueprint` sets these variables from its theme. */
 export const INKS = {
-  ground: '#0b0c0d',
-  shape: '#fbfcfa',
-  line: '#8b9092',
-  light: '#dfe6e6',
+  ground: 'var(--blueprint-ground)',
+  shape: 'var(--blueprint-shape)',
+  line: 'var(--blueprint-line)',
+  light: 'var(--blueprint-light)',
 } as const
 
 /** Shapes that are drawn and filled together. */

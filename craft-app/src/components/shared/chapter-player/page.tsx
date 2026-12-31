@@ -98,6 +98,31 @@ const PROPS: DemoPropDoc[] = [
     type: '(index: number) => void',
     description: 'Called when playback, a chapter pick or the scrubber moves into another chapter.',
   },
+  {
+    name: 'onTimeChange',
+    type: '(time: number) => void',
+    description:
+      'Runs on every frame with the time in seconds, for a stage that draws itself, such as Logo Blueprint.',
+  },
+  { name: 'speed', type: 'number', default: '1', description: '1 is normal speed. Not for `src`.' },
+  {
+    name: 'active',
+    type: 'boolean',
+    default: 'true',
+    description: 'Time only runs while this is true, e.g. while the player is on screen. Not for `src`.',
+  },
+  {
+    name: 'still',
+    type: 'number',
+    default: '0',
+    description: 'The second to stand at for viewers who prefer reduced motion.',
+  },
+  {
+    name: 'pauseMark',
+    type: "'center' | 'corner'",
+    default: "'center'",
+    description: 'Where the play mark stands while paused. In the corner it leaves the picture free.',
+  },
   { name: 'className', type: 'string', description: 'Merged onto the root.' },
 ]
 

@@ -1,3 +1,4 @@
+export { useDarkMode } from './use-dark-mode'
 export { useDisclosure } from './use-disclosure'
 export type { UseDisclosureReturn } from './use-disclosure'
 export { useElementSize } from './use-element-size'

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, type KeyboardEvent, type PointerEvent, type
 
 import { StepperProgressBarTitles } from '@/components/shared/steppers'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 import {
   KEY_STEP,
@@ -12,7 +13,7 @@ import {
   STEPPER_COLORS,
   TICK_GAP,
 } from './chapter-player.constants'
-import type { Chapter, ChapterPlayerColor } from './chapter-player.types'
+import type { Chapter, ChapterPlayerColor, PauseMarkPlace } from './chapter-player.types'
 import { clamp, formatTime } from './chapter-player.utils'
 
 type ChapterNavProps = {
@@ -76,7 +77,7 @@ const STEPS = [
   'max-w-none min-w-[28rem] space-y-0',
   '[&_[data-slot=stepper-nav]]:mb-0 [&_[data-slot=stepper-panel]]:hidden',
   '[&_[data-slot=stepper-item]]:min-w-0 [&_[data-slot=stepper-trigger]]:min-w-0 [&_[data-slot=stepper-trigger]]:py-2',
-  '[&_[data-slot=stepper-title]]:w-full [&_[data-slot=stepper-title]]:truncate [&_[data-slot=stepper-title]]:text-sm',
+  '[&_[data-slot=stepper-title]]:w-full [&_[data-slot=stepper-title]]:truncate [&_[data-slot=stepper-title]]:text-sm [&_[data-slot=stepper-title]]:leading-snug',
   '[&_[data-slot=stepper-indicator]]:transition-colors [&_[data-slot=stepper-indicator]]:duration-300',
 ].join(' ')
 
@@ -227,8 +228,8 @@ export function Scrubber({
   )
 }
 
-/** A quiet play / pause mark in the middle of the stage, shown only while paused. */
-export function PauseMark({ playing }: { playing: boolean }) {
+/** A quiet play mark on the stage, shown only while paused. */
+export function PauseMark({ playing, place }: { playing: boolean; place: PauseMarkPlace }) {
   return (
     <AnimatePresence initial={false}>
       {!playing && (
@@ -239,9 +240,18 @@ export function PauseMark({ playing }: { playing: boolean }) {
           animate={{ opacity: 1, transform: 'scale(1)' }}
           exit={{ opacity: 0, transform: 'scale(0.9)' }}
           transition={PAUSE_FADE}
-          className="pointer-events-none absolute top-1/2 left-1/2 -mt-7 -ml-7 grid size-14 place-items-center rounded-full bg-black/45 text-white backdrop-blur-md"
+          className={cn(
+            'pointer-events-none absolute grid place-items-center rounded-full bg-black/45 text-white backdrop-blur-md',
+            place === 'corner' ? 'bottom-3 left-3 size-10' : 'top-1/2 left-1/2 -mt-7 -ml-7 size-14',
+          )}
         >
-          <Play className="size-6 translate-x-0.5 fill-current" strokeWidth={0} />
+          <Play
+            className={cn(
+              'fill-current',
+              place === 'corner' ? 'size-4 translate-x-px' : 'size-6 translate-x-0.5',
+            )}
+            strokeWidth={0}
+          />
         </motion.span>
       )}
     </AnimatePresence>

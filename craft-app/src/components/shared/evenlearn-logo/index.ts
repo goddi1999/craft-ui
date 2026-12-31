@@ -1,0 +1,1 @@
+export { EvenLearnLogoPage } from './page'
